@@ -3,12 +3,30 @@
 .kotlin/
 build/
 
-# 로컬 설정 파일 (설정값)
+# 로컬 설정 파일 (설정값, Android SDK 경로)
 local.properties
 
 # IDE
 .idea/
 *.iml
+
+# Android
+*.apk
+*.aab
+*.jks
+*.keystore
+.cxx/
+.externalNativeBuild/
+captures/
+google-services.json
+
+# iOS·Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcworkspace/xcshareddata/swiftpm/
+iosApp/Pods/
+GoogleService-Info.plist
 
 # Node·Cloudflare
 node_modules/
