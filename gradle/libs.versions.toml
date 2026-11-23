@@ -1,10 +1,10 @@
 [versions]
 kotlin = "2.4.21"
-agp = "9.0.1"
+agp = "9.1.1"
 composeMultiplatform = "1.12.2"
 composeMaterial3 = "1.9.0"
 androidxActivity = "1.9.3"
-androidCompileSdk = "36"
+androidCompileSdk = "37"
 androidMinSdk = "26"
 androidTargetSdk = "36"
 
