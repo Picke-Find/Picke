@@ -81,6 +81,8 @@ kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(generateAppConfig.map { it.outputDir })
+            kotlin.srcDir(rootProject.file("synced/domain"))
+            kotlin.srcDir(rootProject.file("synced/theme"))
             dependencies {
                 implementation(libs.compose.runtime)
                 implementation(libs.compose.foundation)
