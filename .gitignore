@@ -1,0 +1,22 @@
+# Gradle·Kotlin
+.gradle/
+.kotlin/
+build/
+
+# 로컬 설정 파일 (설정값)
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Node·Cloudflare
+node_modules/
+.wrangler/
+
+# Python 가상환경 (폰트 서브셋)
+.venv/
+
+# 로그·OS
+*.log
+.DS_Store
