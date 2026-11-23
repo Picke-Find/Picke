@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.io.StringReader
 import java.util.Properties
@@ -51,10 +52,23 @@ val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig
 }
 
 kotlin {
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("mobile") {
+                withCompilations { compilation -> compilation.target.name == "android" }
+                group("ios")
+            }
+        }
+    }
+
     androidLibrary {
         namespace = "com.picke.shared"
         compileSdk = libs.versions.androidCompileSdk.get().toInt()
         minSdk = libs.versions.androidMinSdk.get().toInt()
+        androidResources {
+            enable = true
+        }
     }
 
     listOf(
@@ -88,7 +102,12 @@ kotlin {
                 implementation(libs.compose.foundation)
                 implementation(libs.compose.ui)
                 implementation(libs.compose.material3)
+                implementation(libs.compose.components.resources)
             }
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.picke.resources"
 }
