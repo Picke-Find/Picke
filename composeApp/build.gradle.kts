@@ -1,10 +1,53 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import java.io.StringReader
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+}
+
+val appConfigKeys = listOf(
+    "API_BASE_URL"
+)
+
+abstract class GenerateAppConfigTask : DefaultTask() {
+    @get:Input
+    abstract val values: MapProperty<String, String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val constants = values.get().toSortedMap().entries.joinToString("\n") { (key, value) ->
+            val escaped = value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("$", "\\$")
+            "    const val $key: String = \"$escaped\""
+        }
+        val file = outputDir.get().file("com/picke/config/AppConfig.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText("package com.picke.config\n\nobject AppConfig {\n$constants\n}")
+    }
+}
+
+val localPropertiesText = providers.fileContents(
+    rootProject.layout.projectDirectory.file("local.properties")
+).asText
+
+val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig") {
+    values.set(
+        localPropertiesText.orElse("").map { text ->
+            val properties = Properties()
+            properties.load(StringReader(text))
+            appConfigKeys.associateWith { key -> properties.getProperty(key, "") }
+        }
+    )
+    outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
 }
 
 kotlin {
@@ -36,11 +79,14 @@ kotlin {
     }
 
     sourceSets {
-        commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.ui)
-            implementation(libs.compose.material3)
+        commonMain {
+            kotlin.srcDir(generateAppConfig.map { it.outputDir })
+            dependencies {
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.material3)
+            }
         }
     }
 }
