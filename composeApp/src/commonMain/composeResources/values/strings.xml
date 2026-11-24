@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 댓글 입력창 -->
+    <string name="comment_submit">등록</string>
+</resources>
