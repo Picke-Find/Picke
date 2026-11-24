@@ -44,6 +44,8 @@ import com.picke.resources.ic_send
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val INPUT_MAX_LINES = 3
+
 private object PickeCommentInputDimens {
     val shadowElevation = 12.dp
     val inputMinHeight = 52.dp
@@ -114,7 +116,7 @@ fun PickeCommentInput(
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
                         textStyle = PickeTheme.typography.bodyXsMedium.copy(color = PickeTheme.colors.textDefault),
-                        lineLimits = TextFieldLineLimits.MultiLine()
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = INPUT_MAX_LINES)
                     )
                 }
 
