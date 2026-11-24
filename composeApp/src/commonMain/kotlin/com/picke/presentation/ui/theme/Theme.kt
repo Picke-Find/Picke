@@ -18,7 +18,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun PickeTheme(
-    fontFamily: FontFamily,
+    fontFamily: FontFamily = rememberPretendardFontFamily() ?: FontFamily.Default,
     content: @Composable () -> Unit
 ) {
     val typography = remember(fontFamily) { pickeTypography(fontFamily) }
