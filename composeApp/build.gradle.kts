@@ -106,6 +106,11 @@ kotlin {
                 implementation(libs.compose.components.resources)
             }
         }
+        androidMain {
+            dependencies {
+                implementation(libs.androidx.media3.exoplayer)
+            }
+        }
     }
 }
 

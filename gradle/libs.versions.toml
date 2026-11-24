@@ -4,6 +4,7 @@ agp = "9.1.1"
 composeMultiplatform = "1.12.2"
 composeMaterial3 = "1.9.0"
 androidxActivity = "1.9.3"
+androidxMedia3 = "1.11.1"
 androidCompileSdk = "37"
 androidMinSdk = "26"
 androidTargetSdk = "36"
@@ -17,6 +18,7 @@ compose-ui-tooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-to
 compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMaterial3" }
 compose-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
+androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "androidxMedia3" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
