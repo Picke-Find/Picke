@@ -3,4 +3,11 @@
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
     <string name="comment_submit">등록</string>
+
+    <!-- 시나리오 -->
+    <string name="scenario_audio_skip_15_seconds">15초</string>
+    <string name="scenario_audio_play">재생</string>
+    <string name="scenario_audio_pause">일시정지</string>
+    <string name="scenario_audio_replay">다시듣기</string>
+    <string name="scenario_audio_playback_speed">배속</string>
 </resources>
