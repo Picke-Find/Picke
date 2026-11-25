@@ -11,7 +11,9 @@ plugins {
 }
 
 val appConfigKeys = listOf(
-    "API_BASE_URL"
+    "API_BASE_URL",
+    "SCENARIO_TEST_AUDIO_URL_A",
+    "SCENARIO_TEST_AUDIO_URL_B"
 )
 
 abstract class GenerateAppConfigTask : DefaultTask() {
