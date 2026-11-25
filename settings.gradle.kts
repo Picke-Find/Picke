@@ -16,4 +16,5 @@ dependencyResolutionManagement {
 rootProject.name = "Picke"
 include(":composeApp")
 include(":domain")
+include(":data")
 include(":androidApp")

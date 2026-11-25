@@ -15,6 +15,7 @@ composeApp/                 # 공용 모듈
     ├── iosMain/            # iOS 전용: MainViewController
     └── wasmJsMain/         # 웹 전용: 진입점, index.html, 서브셋 폰트
 domain/                     # domain 모듈 (빌드 파일만 있고 소스는 synced/domain)
+data/                       # data 모듈: API 호출, 저장소 (domain에만 의존)
 androidApp/                 # Android 앱 껍데기 (MainActivity)
 iosApp/                     # iOS 앱 껍데기 (Xcode 프로젝트)
 synced/                     # Picke-android에서 복사한 소스 (직접 고치지 않음)
