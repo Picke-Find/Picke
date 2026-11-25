@@ -14,11 +14,12 @@ composeApp/                 # 공용 모듈
     ├── mobileMain/         # Android·iOS 공용: 전체 폰트
     ├── iosMain/            # iOS 전용: MainViewController
     └── wasmJsMain/         # 웹 전용: 진입점, index.html, 서브셋 폰트
+domain/                     # domain 모듈 (빌드 파일만 있고 소스는 synced/domain)
 androidApp/                 # Android 앱 껍데기 (MainActivity)
 iosApp/                     # iOS 앱 껍데기 (Xcode 프로젝트)
 synced/                     # Picke-android에서 복사한 소스 (직접 고치지 않음)
-├── domain/
-└── theme/
+├── domain/                 # domain 모듈의 소스
+└── theme/                  # composeApp에 소스 폴더로 붙여 씀
 tools/
 ├── sync-from-android.sh    # synced/ 다시 복사
 └── import-fonts.sh         # 폰트 복사와 웹용 서브셋 만들기
