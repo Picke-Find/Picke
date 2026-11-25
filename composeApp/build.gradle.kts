@@ -11,7 +11,9 @@ plugins {
 }
 
 val appConfigKeys = listOf(
-    "API_BASE_URL"
+    "API_BASE_URL",
+    "SCENARIO_TEST_AUDIO_URL_A",
+    "SCENARIO_TEST_AUDIO_URL_B"
 )
 
 abstract class GenerateAppConfigTask : DefaultTask() {
@@ -104,6 +106,13 @@ kotlin {
                 implementation(libs.compose.ui.tooling.preview)
                 implementation(libs.compose.material3)
                 implementation(libs.compose.components.resources)
+                implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+                implementation(libs.jetbrains.lifecycle.runtime.compose)
+            }
+        }
+        androidMain {
+            dependencies {
+                implementation(libs.androidx.media3.exoplayer)
             }
         }
     }

@@ -1,7 +1,7 @@
 package com.picke.presentation
 
 import androidx.compose.runtime.Composable
-import com.picke.presentation.ui.perspective.PerspectiveScreen
+import com.picke.presentation.ui.scenario.ScenarioScreen
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.rememberPretendardFontFamily
 
@@ -11,7 +11,7 @@ fun App() {
 
     if (fontFamily != null) {
         PickeTheme(fontFamily = fontFamily) {
-            PerspectiveScreen()
+            ScenarioScreen()
         }
     }
 }

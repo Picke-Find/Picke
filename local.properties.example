@@ -2,3 +2,6 @@
 # 웹 빌드에 들어간 값은 모두 브라우저에 공개됩니다. 공개돼도 되는 값만 넣습니다.
 # 키를 추가할 때는 composeApp/build.gradle.kts의 appConfigKeys에도 추가합니다.
 API_BASE_URL=
+# 시나리오 오디오 검증 화면에서 재생할 테스트용 오디오 주소 (A·B 경로)
+SCENARIO_TEST_AUDIO_URL_A=
+SCENARIO_TEST_AUDIO_URL_B=
