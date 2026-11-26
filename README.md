@@ -103,9 +103,6 @@ npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --pr
 
 서버 주소 같은 값은 루트의 `local.properties`(커밋하지 않음)에 두고, 빌드가 `com.picke.config.AppConfig` 상수로 만듭니다. 세 플랫폼이 같은 값을 씁니다.
 
-1. `local.properties.example`의 키를 `local.properties`에 넣고 값을 채웁니다.
-2. 키를 추가할 때는 `local.properties.example`과 `composeApp/build.gradle.kts`의 `appConfigKeys`에 함께 추가합니다.
-
 웹 빌드에 들어간 값은 모두 브라우저에 공개됩니다. 공개돼도 되는 값만 넣습니다. 파일이나 키가 없으면 빈 문자열로 빌드됩니다.
 
 ## Picke-android에서 가져오는 것
