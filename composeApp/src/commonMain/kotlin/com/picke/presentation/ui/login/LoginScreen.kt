@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
-import com.picke.presentation.ui.component.TermsOfServiceBottomSheet
+import com.picke.presentation.ui.login.component.TermsOfServiceBottomSheet
 import com.picke.presentation.ui.login.model.LoginUiAction
 import com.picke.presentation.ui.login.model.LoginUiEvent
 import com.picke.presentation.ui.login.model.LoginUiState
