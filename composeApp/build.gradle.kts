@@ -14,6 +14,7 @@ val appConfigKeys = listOf(
     "KAKAO_REST_API_KEY",
     "KAKAO_DEBUG_APPKEY",
     "GOOGLE_WEB_CLIENT_ID",
+    "GOOGLE_OAUTH_REDIRECT_URL",
     "SCENARIO_TEST_AUDIO_URL_A",
     "SCENARIO_TEST_AUDIO_URL_B"
 )
@@ -127,6 +128,11 @@ kotlin {
             dependencies {
                 implementation(libs.androidx.media3.exoplayer)
                 implementation(libs.kakao.sdk.user)
+                implementation(libs.androidx.activity.compose)
+                implementation(libs.androidx.credentials)
+                implementation(libs.androidx.credentials.play.services.auth)
+                implementation(libs.google.googleid)
+                implementation(libs.google.play.services.auth)
             }
         }
         matching { it.name.startsWith("ios") }.configureEach {
