@@ -14,6 +14,10 @@ internal fun reduce(state: LoginUiState, action: LoginUiAction): LoginUiState = 
         if (state.isRequesting) state else state.copy(isRequesting = true)
     }
 
+    LoginUiAction.TermsAgreeClick -> {
+        state.copy(isNewUser = null)
+    }
+
     is LoginUiAction.SocialLoginResultReceive -> {
         if (action.result is SocialLoginResult.Success) state.copy(isRequesting = true) else state
     }
@@ -24,6 +28,10 @@ internal fun reduce(state: LoginUiState, mutation: LoginMutation): LoginUiState 
         LoginMutation.RequestFailed -> state
 
         LoginMutation.SocialLoginCancelled -> state
+
+        is LoginMutation.TermsAgreementRequired -> {
+            state.copy(isNewUser = mutation.isNewUser)
+        }
     }
     return if (mutation is LoginMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

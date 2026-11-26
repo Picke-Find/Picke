@@ -7,4 +7,6 @@ internal sealed interface LoginMutation {
     data object RequestFailed : RequestFinished
 
     data object SocialLoginCancelled : RequestFinished
+
+    data class TermsAgreementRequired(val isNewUser: Boolean) : RequestFinished
 }

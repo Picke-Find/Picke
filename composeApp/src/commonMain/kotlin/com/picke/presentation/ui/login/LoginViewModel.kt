@@ -46,6 +46,10 @@ class LoginViewModel(
                 if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.GOOGLE))
             }
 
+            LoginUiAction.TermsAgreeClick -> {
+                state.isNewUser?.let { isNewUser -> agreeTerms(isNewUser) }
+            }
+
             is LoginUiAction.SocialLoginResultReceive -> {
                 handleSocialLoginResult(action.result)
             }
@@ -54,6 +58,11 @@ class LoginViewModel(
 
     private fun sendEvent(event: LoginUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun agreeTerms(isNewUser: Boolean) {
+        preferencesUseCases.saveTermsAgreed()
+        sendEvent(LoginUiEvent.NavigateToMain(isNewUser = isNewUser))
     }
 
     private fun handleSocialLoginResult(result: SocialLoginResult) {
@@ -84,9 +93,20 @@ class LoginViewModel(
                 provider = provider.name,
                 authCode = authCode
             ).onSuccess { authToken ->
+                val needsTermsAgreement =
+                    authToken.isNewUser || !preferencesUseCases.checkTermsAgreed()
                 preferencesUseCases.saveUserTag(authToken.userTag)
                 preferencesUseCases.saveLoginProvider(provider.name)
-                sendEvent(LoginUiEvent.NavigateToMain(isNewUser = authToken.isNewUser))
+                if (needsTermsAgreement) {
+                    _uiState.update {
+                        reduce(
+                            it,
+                            LoginMutation.TermsAgreementRequired(isNewUser = authToken.isNewUser)
+                        )
+                    }
+                } else {
+                    sendEvent(LoginUiEvent.NavigateToMain(isNewUser = authToken.isNewUser))
+                }
             }.onFailure {
                 _uiState.update { reduce(it, LoginMutation.RequestFailed) }
                 sendEvent(LoginUiEvent.ShowLoginFailedToast)

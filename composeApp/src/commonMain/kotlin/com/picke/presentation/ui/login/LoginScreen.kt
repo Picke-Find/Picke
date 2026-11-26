@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
+import com.picke.presentation.ui.component.TermsOfServiceBottomSheet
 import com.picke.presentation.ui.login.model.LoginUiAction
 import com.picke.presentation.ui.login.model.LoginUiEvent
 import com.picke.presentation.ui.login.model.LoginUiState
@@ -108,60 +109,83 @@ private fun LoginContent(
             .background(PickeTheme.colors.backgroundSubtle),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(Res.string.login_your_think),
-                color = PickeTheme.colors.gray200,
-                style = PickeTheme.typography.headingSm
-            )
-            Image(
-                painter = painterResource(Res.drawable.logo_picke),
-                contentDescription = stringResource(Res.string.app_name),
-                modifier = Modifier.size(
-                    width = LoginScreenDimens.logoWidth,
-                    height = LoginScreenDimens.logoHeight
-                )
-            )
-            Spacer(modifier = Modifier.height(LoginScreenDimens.logoBottomSpace))
-        }
+        LoginLogoSection()
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = SpacingTokens.s24)
-                .padding(bottom = SpacingTokens.s32),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (uiState.isRequesting) {
-                CircularProgressIndicator(color = PickeTheme.colors.primary900)
-                Spacer(modifier = Modifier.height(SpacingTokens.s16))
-            } else {
-                PickeButton(
-                    text = stringResource(Res.string.login_with_kakao),
-                    onClick = { onAction(LoginUiAction.KakaoLoginClick) },
-                    backgroundColor = SocialBrandColors.kakaoYellow,
-                    textColor = PickeTheme.colors.textDefault,
-                    iconRes = Res.drawable.logo_login_kakao
-                )
-                Spacer(modifier = Modifier.height(SpacingTokens.s16))
-                PickeButton(
-                    text = stringResource(Res.string.login_with_google),
-                    onClick = { onAction(LoginUiAction.GoogleLoginClick) },
-                    backgroundColor = SocialBrandColors.googleWhite,
-                    textColor = PickeTheme.colors.textDefault,
-                    iconRes = Res.drawable.logo_login_google
-                )
-            }
+        LoginButtonSection(
+            isRequesting = uiState.isRequesting,
+            onKakaoClick = { onAction(LoginUiAction.KakaoLoginClick) },
+            onGoogleClick = { onAction(LoginUiAction.GoogleLoginClick) },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+
+        uiState.isNewUser?.let {
+            TermsOfServiceBottomSheet(onConfirm = { onAction(LoginUiAction.TermsAgreeClick) })
         }
     }
 }
 
-@Preview(showSystemUi = true, name = "Login - 기본")
+@Composable
+private fun LoginLogoSection(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(Res.string.login_your_think),
+            color = PickeTheme.colors.gray200,
+            style = PickeTheme.typography.headingSm
+        )
+        Image(
+            painter = painterResource(Res.drawable.logo_picke),
+            contentDescription = stringResource(Res.string.app_name),
+            modifier = Modifier.size(
+                width = LoginScreenDimens.logoWidth,
+                height = LoginScreenDimens.logoHeight
+            )
+        )
+        Spacer(modifier = Modifier.height(LoginScreenDimens.logoBottomSpace))
+    }
+}
+
+@Composable
+private fun LoginButtonSection(
+    isRequesting: Boolean,
+    onKakaoClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = SpacingTokens.s24)
+            .padding(bottom = SpacingTokens.s32),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (isRequesting) {
+            CircularProgressIndicator(color = PickeTheme.colors.primary900)
+            Spacer(modifier = Modifier.height(SpacingTokens.s16))
+        } else {
+            PickeButton(
+                text = stringResource(Res.string.login_with_kakao),
+                onClick = onKakaoClick,
+                backgroundColor = SocialBrandColors.kakaoYellow,
+                textColor = PickeTheme.colors.textDefault,
+                iconRes = Res.drawable.logo_login_kakao
+            )
+            Spacer(modifier = Modifier.height(SpacingTokens.s16))
+            PickeButton(
+                text = stringResource(Res.string.login_with_google),
+                onClick = onGoogleClick,
+                backgroundColor = SocialBrandColors.googleWhite,
+                textColor = PickeTheme.colors.textDefault,
+                iconRes = Res.drawable.logo_login_google
+            )
+        }
+    }
+}
+
+@Preview(name = "Login - 기본")
 @Composable
 private fun LoginScreenPreview() {
     PickeTheme {
@@ -172,7 +196,7 @@ private fun LoginScreenPreview() {
     }
 }
 
-@Preview(showSystemUi = true, name = "Login - 로딩중")
+@Preview(name = "Login - 로딩중")
 @Composable
 private fun LoginScreenLoadingPreview() {
     PickeTheme {
