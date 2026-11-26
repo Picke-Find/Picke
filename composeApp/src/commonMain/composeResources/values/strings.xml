@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Picke 픽케</string>
+
+    <!-- 로그인 -->
+    <string name="login_your_think">당신의 생각을</string>
+    <string name="login_with_kakao">카카오로 로그인</string>
+    <string name="login_kakao_failed">카카오 로그인에 실패했습니다.</string>
+    <string name="login_retry">다시 시도해주세요.</string>
+
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
     <string name="comment_submit">등록</string>

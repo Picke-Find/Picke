@@ -11,10 +11,16 @@ plugins {
 }
 
 val appConfigKeys = listOf(
-    "API_BASE_URL",
+    "KAKAO_REST_API_KEY",
     "SCENARIO_TEST_AUDIO_URL_A",
     "SCENARIO_TEST_AUDIO_URL_B"
 )
+
+val releaseTaskMarkers = listOf("Distribution", "Production", "Release")
+val isReleaseBuild = gradle.startParameter.taskNames.any { taskName ->
+    releaseTaskMarkers.any { marker -> taskName.contains(marker, ignoreCase = true) }
+} || providers.environmentVariable("CONFIGURATION").orNull == "Release"
+val apiBaseUrlKey = if (isReleaseBuild) "BASE_URL_RELEASE" else "BASE_URL_DEBUG"
 
 abstract class GenerateAppConfigTask : DefaultTask() {
     @get:Input
@@ -47,7 +53,8 @@ val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig
         localPropertiesText.orElse("").map { text ->
             val properties = Properties()
             properties.load(StringReader(text))
-            appConfigKeys.associateWith { key -> properties.getProperty(key, "") }
+            appConfigKeys.associateWith { key -> properties.getProperty(key, "") } +
+                ("API_BASE_URL" to properties.getProperty(apiBaseUrlKey, ""))
         }
     )
     outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
@@ -111,6 +118,7 @@ kotlin {
                 implementation(libs.jetbrains.lifecycle.runtime.compose)
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose)
+                implementation(libs.koin.compose.viewmodel)
             }
         }
         androidMain {

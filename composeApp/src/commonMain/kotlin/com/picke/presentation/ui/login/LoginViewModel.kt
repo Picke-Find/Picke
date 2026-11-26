@@ -1,0 +1,92 @@
+package com.picke.presentation.ui.login
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.picke.domain.common.local.LocalPreferencesUseCases
+import com.picke.domain.feature.auth.usecase.LoginUseCase
+import com.picke.presentation.ui.login.model.LoginMutation
+import com.picke.presentation.ui.login.model.LoginUiAction
+import com.picke.presentation.ui.login.model.LoginUiEvent
+import com.picke.presentation.ui.login.model.LoginUiState
+import com.picke.presentation.ui.login.model.Provider
+import com.picke.presentation.ui.login.model.SocialLoginResult
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class LoginViewModel(
+    private val loginUseCase: LoginUseCase,
+    private val preferencesUseCases: LocalPreferencesUseCases
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    private val _uiEvent = Channel<LoginUiEvent>(Channel.BUFFERED)
+    val uiEvent: Flow<LoginUiEvent> = _uiEvent.receiveAsFlow()
+
+    fun onAction(action: LoginUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: LoginUiState, action: LoginUiAction) {
+        when (action) {
+            LoginUiAction.KakaoLoginClick -> {
+                if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.KAKAO))
+            }
+
+            is LoginUiAction.SocialLoginResultReceive -> {
+                handleSocialLoginResult(action.result)
+            }
+        }
+    }
+
+    private fun sendEvent(event: LoginUiEvent) {
+        _uiEvent.trySend(event)
+    }
+
+    private fun handleSocialLoginResult(result: SocialLoginResult) {
+        when (result) {
+            is SocialLoginResult.Success -> {
+                login(
+                    provider = result.provider,
+                    authCode = result.authCode,
+                    redirectUri = result.redirectUri
+                )
+            }
+
+            is SocialLoginResult.Failure -> {
+                _uiState.update { reduce(it, LoginMutation.RequestFailed) }
+                sendEvent(LoginUiEvent.ShowKakaoLoginFailedToast)
+            }
+
+            SocialLoginResult.Cancelled -> {
+                _uiState.update { reduce(it, LoginMutation.SocialLoginCancelled) }
+            }
+        }
+    }
+
+    private fun login(provider: Provider, authCode: String, redirectUri: String) {
+        viewModelScope.launch {
+            loginUseCase(
+                redirectUri = redirectUri,
+                provider = provider.name,
+                authCode = authCode
+            ).onSuccess { authToken ->
+                preferencesUseCases.saveUserTag(authToken.userTag)
+                preferencesUseCases.saveLoginProvider(provider.name)
+                sendEvent(LoginUiEvent.NavigateToMain(isNewUser = authToken.isNewUser))
+            }.onFailure {
+                _uiState.update { reduce(it, LoginMutation.RequestFailed) }
+                sendEvent(LoginUiEvent.ShowLoginFailedToast)
+            }
+        }
+    }
+}
