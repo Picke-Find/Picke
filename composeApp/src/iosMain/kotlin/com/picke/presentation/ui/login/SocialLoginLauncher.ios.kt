@@ -20,6 +20,7 @@ import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
 import platform.Foundation.stringByRemovingPercentEncoding
 import platform.UIKit.UIBarButtonItem
 import platform.UIKit.UIBarButtonSystemItem
+import platform.UIKit.UIDevice
 import platform.UIKit.UIModalPresentationFullScreen
 import platform.UIKit.UINavigationController
 import platform.UIKit.UIViewController
@@ -35,11 +36,16 @@ import platform.objc.sel_registerName
 
 private const val KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
 private const val KAKAO_REDIRECT_PATH = "oauth/kakao"
+private const val GOOGLE_AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+private const val GOOGLE_REDIRECT_PATH = "oauth/google"
+private const val GOOGLE_SCOPE = "email profile"
 private const val PARAMETER_CODE = "code"
 private const val PARAMETER_STATE = "state"
 private const val PARAMETER_ERROR = "error"
 private const val ERROR_ACCESS_DENIED = "access_denied"
 private const val PROMPT_LOGIN = "login"
+private const val PROMPT_SELECT_ACCOUNT = "select_account"
+private const val ACCESS_TYPE_OFFLINE = "offline"
 private const val CLOSE_ACTION = "close"
 
 private class OAuthNavigationDelegate(
@@ -84,7 +90,7 @@ private class IosSocialLoginLauncher(
     override fun launch(provider: Provider) {
         when (provider) {
             Provider.KAKAO -> loginWithKakao()
-            Provider.GOOGLE -> onResult(SocialLoginResult.Failure(provider))
+            Provider.GOOGLE -> loginWithGoogle()
         }
     }
 
@@ -106,9 +112,39 @@ private class IosSocialLoginLauncher(
         presentWebView(
             provider = Provider.KAKAO,
             authorizeUrl = authorizeUrl,
-            redirectUri = redirectUri
+            redirectUri = redirectUri,
+            customUserAgent = null,
+            isEphemeralSession = true
         ) { url ->
             onResult(redirectResult(Provider.KAKAO, url, state, redirectUri))
+        }
+    }
+
+    private fun loginWithGoogle() {
+        val clientId = AppConfig.GOOGLE_WEB_CLIENT_ID
+        if (clientId.isEmpty() || AppConfig.API_BASE_URL.isEmpty()) {
+            onResult(SocialLoginResult.Failure(Provider.GOOGLE))
+            return
+        }
+
+        val redirectUri = AppConfig.API_BASE_URL + GOOGLE_REDIRECT_PATH
+        val state = NSUUID().UUIDString
+        val authorizeUrl = "$GOOGLE_AUTHORIZE_URL?response_type=code" +
+                "&client_id=${clientId.percentEncoded()}" +
+                "&redirect_uri=${redirectUri.percentEncoded()}" +
+                "&scope=${GOOGLE_SCOPE.percentEncoded()}" +
+                "&state=$state" +
+                "&prompt=$PROMPT_SELECT_ACCOUNT" +
+                "&access_type=$ACCESS_TYPE_OFFLINE"
+
+        presentWebView(
+            provider = Provider.GOOGLE,
+            authorizeUrl = authorizeUrl,
+            redirectUri = redirectUri,
+            customUserAgent = mobileSafariUserAgent(),
+            isEphemeralSession = false
+        ) { url ->
+            onResult(redirectResult(Provider.GOOGLE, url, state, redirectUri))
         }
     }
 
@@ -116,6 +152,8 @@ private class IosSocialLoginLauncher(
         provider: Provider,
         authorizeUrl: String,
         redirectUri: String,
+        customUserAgent: String?,
+        isEphemeralSession: Boolean,
         onRedirect: (NSURL) -> Unit
     ) {
         val authorizeNsUrl = NSURL.URLWithString(authorizeUrl)
@@ -126,9 +164,12 @@ private class IosSocialLoginLauncher(
         }
 
         val configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
+        if (isEphemeralSession) {
+            configuration.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
+        }
         val webView =
             WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
+        webView.customUserAgent = customUserAgent
         val webViewController = UIViewController()
         webViewController.setView(webView)
         val navigationController = UINavigationController(rootViewController = webViewController)
@@ -192,6 +233,13 @@ private class IosSocialLoginLauncher(
                 )
             }
         }
+    }
+
+    private fun mobileSafariUserAgent(): String {
+        val systemVersion = UIDevice.currentDevice.systemVersion
+        val osVersion = systemVersion.replace('.', '_')
+        return "Mozilla/5.0 (iPhone; CPU iPhone OS $osVersion like Mac OS X) " +
+                "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/$systemVersion Mobile/15E148 Safari/604.1"
     }
 
     private fun String.percentEncoded(): String =
