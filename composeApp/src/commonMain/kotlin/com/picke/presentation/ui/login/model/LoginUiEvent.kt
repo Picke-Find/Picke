@@ -8,5 +8,7 @@ sealed interface LoginUiEvent {
 
     data object ShowKakaoLoginFailedToast : LoginUiEvent
 
+    data object ShowGoogleLoginFailedToast : LoginUiEvent
+
     data object ShowLoginFailedToast : LoginUiEvent
 }

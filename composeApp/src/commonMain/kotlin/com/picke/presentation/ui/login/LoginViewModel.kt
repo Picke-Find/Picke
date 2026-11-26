@@ -42,6 +42,10 @@ class LoginViewModel(
                 if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.KAKAO))
             }
 
+            LoginUiAction.GoogleLoginClick -> {
+                if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.GOOGLE))
+            }
+
             is LoginUiAction.SocialLoginResultReceive -> {
                 handleSocialLoginResult(action.result)
             }
@@ -64,7 +68,7 @@ class LoginViewModel(
 
             is SocialLoginResult.Failure -> {
                 _uiState.update { reduce(it, LoginMutation.RequestFailed) }
-                sendEvent(LoginUiEvent.ShowKakaoLoginFailedToast)
+                sendEvent(socialLoginFailedEvent(result.provider))
             }
 
             SocialLoginResult.Cancelled -> {
@@ -88,5 +92,10 @@ class LoginViewModel(
                 sendEvent(LoginUiEvent.ShowLoginFailedToast)
             }
         }
+    }
+
+    private fun socialLoginFailedEvent(provider: Provider): LoginUiEvent = when (provider) {
+        Provider.KAKAO -> LoginUiEvent.ShowKakaoLoginFailedToast
+        Provider.GOOGLE -> LoginUiEvent.ShowGoogleLoginFailedToast
     }
 }

@@ -13,6 +13,7 @@ plugins {
 val appConfigKeys = listOf(
     "KAKAO_REST_API_KEY",
     "KAKAO_DEBUG_APPKEY",
+    "GOOGLE_WEB_CLIENT_ID",
     "SCENARIO_TEST_AUDIO_URL_A",
     "SCENARIO_TEST_AUDIO_URL_B"
 )

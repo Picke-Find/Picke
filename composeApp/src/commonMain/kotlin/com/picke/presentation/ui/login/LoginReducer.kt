@@ -6,10 +6,17 @@ import com.picke.presentation.ui.login.model.LoginUiState
 import com.picke.presentation.ui.login.model.SocialLoginResult
 
 internal fun reduce(state: LoginUiState, action: LoginUiAction): LoginUiState = when (action) {
-    LoginUiAction.KakaoLoginClick -> if (state.isRequesting) state else state.copy(isRequesting = true)
+    LoginUiAction.KakaoLoginClick -> {
+        if (state.isRequesting) state else state.copy(isRequesting = true)
+    }
 
-    is LoginUiAction.SocialLoginResultReceive ->
+    LoginUiAction.GoogleLoginClick -> {
+        if (state.isRequesting) state else state.copy(isRequesting = true)
+    }
+
+    is LoginUiAction.SocialLoginResultReceive -> {
         if (action.result is SocialLoginResult.Success) state.copy(isRequesting = true) else state
+    }
 }
 
 internal fun reduce(state: LoginUiState, mutation: LoginMutation): LoginUiState {

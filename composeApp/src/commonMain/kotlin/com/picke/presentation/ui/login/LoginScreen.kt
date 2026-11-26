@@ -31,10 +31,13 @@ import com.picke.presentation.ui.theme.SocialBrandColors
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.resources.Res
 import com.picke.resources.app_name
+import com.picke.resources.login_google_failed
 import com.picke.resources.login_kakao_failed
 import com.picke.resources.login_retry
+import com.picke.resources.login_with_google
 import com.picke.resources.login_with_kakao
 import com.picke.resources.login_your_think
+import com.picke.resources.logo_login_google
 import com.picke.resources.logo_login_kakao
 import com.picke.resources.logo_picke
 import org.jetbrains.compose.resources.getString
@@ -74,6 +77,10 @@ fun LoginScreen(
 
                 LoginUiEvent.ShowKakaoLoginFailedToast -> {
                     toastState.show(getString(Res.string.login_kakao_failed))
+                }
+
+                LoginUiEvent.ShowGoogleLoginFailedToast -> {
+                    toastState.show(getString(Res.string.login_google_failed))
                 }
 
                 LoginUiEvent.ShowLoginFailedToast -> {
@@ -140,6 +147,14 @@ private fun LoginContent(
                     backgroundColor = SocialBrandColors.kakaoYellow,
                     textColor = PickeTheme.colors.textDefault,
                     iconRes = Res.drawable.logo_login_kakao
+                )
+                Spacer(modifier = Modifier.height(SpacingTokens.s16))
+                PickeButton(
+                    text = stringResource(Res.string.login_with_google),
+                    onClick = { onAction(LoginUiAction.GoogleLoginClick) },
+                    backgroundColor = SocialBrandColors.googleWhite,
+                    textColor = PickeTheme.colors.textDefault,
+                    iconRes = Res.drawable.logo_login_google
                 )
             }
         }

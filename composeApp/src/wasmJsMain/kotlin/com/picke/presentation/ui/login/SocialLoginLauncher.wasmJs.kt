@@ -11,6 +11,9 @@ import com.picke.presentation.ui.login.model.SocialLoginResult
 
 private const val KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
 private const val KAKAO_REDIRECT_PATH = "/oauth/kakao"
+private const val GOOGLE_AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+private const val GOOGLE_REDIRECT_PATH = "/oauth/google"
+private const val GOOGLE_SCOPE = "email profile"
 private const val HOME_PATH = "/"
 private const val STATE_STORAGE_KEY = "social_login_state"
 private const val PARAMETER_CODE = "code"
@@ -18,6 +21,8 @@ private const val PARAMETER_STATE = "state"
 private const val PARAMETER_ERROR = "error"
 private const val ERROR_ACCESS_DENIED = "access_denied"
 private const val PROMPT_LOGIN = "login"
+private const val PROMPT_SELECT_ACCOUNT = "select_account"
+private const val ACCESS_TYPE_OFFLINE = "offline"
 
 private fun locationOrigin(): String = js("window.location.origin")
 
@@ -47,27 +52,18 @@ private class BrowserSocialLoginLauncher(
 ) : SocialLoginLauncher {
 
     override fun launch(provider: Provider) {
-        val authorizeUrl = when (provider) {
-            Provider.KAKAO -> KAKAO_AUTHORIZE_URL
-            Provider.GOOGLE -> return onResult(SocialLoginResult.Failure(provider))
-        }
-        val clientId = AppConfig.KAKAO_REST_API_KEY
+        val clientId = clientId(provider)
         if (clientId.isEmpty()) return onResult(SocialLoginResult.Failure(provider))
 
         val state = createRandomState()
         saveSessionValue(STATE_STORAGE_KEY, state)
-        navigateTo(
-            "$authorizeUrl?response_type=code" +
-                "&client_id=${encodeUriComponent(clientId)}" +
-                "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
-                "&state=$state" +
-                "&prompt=$PROMPT_LOGIN"
-        )
+        navigateTo(authorizeUrl(provider, clientId, state))
     }
 
     fun consumeRedirectResult(): SocialLoginResult? {
         val provider = when (locationPathname()) {
             KAKAO_REDIRECT_PATH -> Provider.KAKAO
+            GOOGLE_REDIRECT_PATH -> Provider.GOOGLE
             else -> return null
         }
         val authCode = queryParameter(PARAMETER_CODE)
@@ -78,21 +74,51 @@ private class BrowserSocialLoginLauncher(
         replacePath(HOME_PATH)
 
         return when {
-            error == ERROR_ACCESS_DENIED -> SocialLoginResult.Cancelled
-            authCode.isEmpty() || state.isEmpty() || state != savedState ->
-                SocialLoginResult.Failure(provider)
+            error == ERROR_ACCESS_DENIED -> {
+                SocialLoginResult.Cancelled
+            }
 
-            else -> SocialLoginResult.Success(
-                provider = provider,
-                authCode = authCode,
-                redirectUri = redirectUri(provider)
-            )
+            authCode.isEmpty() || state.isEmpty() || state != savedState -> {
+                SocialLoginResult.Failure(provider)
+            }
+
+            else -> {
+                SocialLoginResult.Success(
+                    provider = provider,
+                    authCode = authCode,
+                    redirectUri = redirectUri(provider)
+                )
+            }
+        }
+    }
+
+    private fun clientId(provider: Provider): String = when (provider) {
+        Provider.KAKAO -> AppConfig.KAKAO_REST_API_KEY
+        Provider.GOOGLE -> AppConfig.GOOGLE_WEB_CLIENT_ID
+    }
+
+    private fun authorizeUrl(provider: Provider, clientId: String, state: String): String {
+        val query = "response_type=code" +
+                "&client_id=${encodeUriComponent(clientId)}" +
+                "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
+                "&state=$state"
+        return when (provider) {
+            Provider.KAKAO -> {
+                "$KAKAO_AUTHORIZE_URL?$query&prompt=$PROMPT_LOGIN"
+            }
+
+            Provider.GOOGLE -> {
+                "$GOOGLE_AUTHORIZE_URL?$query" +
+                        "&scope=${encodeUriComponent(GOOGLE_SCOPE)}" +
+                        "&prompt=$PROMPT_SELECT_ACCOUNT" +
+                        "&access_type=$ACCESS_TYPE_OFFLINE"
+            }
         }
     }
 
     private fun redirectUri(provider: Provider): String = when (provider) {
         Provider.KAKAO -> locationOrigin() + KAKAO_REDIRECT_PATH
-        Provider.GOOGLE -> locationOrigin()
+        Provider.GOOGLE -> locationOrigin() + GOOGLE_REDIRECT_PATH
     }
 }
 
