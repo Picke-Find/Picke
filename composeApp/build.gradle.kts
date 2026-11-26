@@ -12,6 +12,7 @@ plugins {
 
 val appConfigKeys = listOf(
     "KAKAO_REST_API_KEY",
+    "KAKAO_DEBUG_APPKEY",
     "SCENARIO_TEST_AUDIO_URL_A",
     "SCENARIO_TEST_AUDIO_URL_B"
 )
@@ -124,6 +125,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(libs.androidx.media3.exoplayer)
+                implementation(libs.kakao.sdk.user)
             }
         }
     }

@@ -10,6 +10,7 @@ ktor = "3.6.1"
 kotlinxSerializationJson = "1.13.0"
 multiplatformSettings = "1.3.0"
 koin = "4.2.2"
+kakao = "2.26.0"
 androidCompileSdk = "37"
 androidMinSdk = "26"
 androidTargetSdk = "36"
@@ -39,6 +40,7 @@ multiplatform-settings-no-arg = { group = "com.russhwolf", name = "multiplatform
 koin-core = { group = "io.insert-koin", name = "koin-core", version.ref = "koin" }
 koin-compose = { group = "io.insert-koin", name = "koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel", version.ref = "koin" }
+kakao-sdk-user = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakao" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
