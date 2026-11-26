@@ -25,9 +25,9 @@ internal suspend fun ResponseException.toApiErrorException(): Exception {
         PickeJson.decodeFromString<BaseResponse<JsonElement>>(response.bodyAsText()).error
     } catch (e: CancellationException) {
         throw e
-    } catch (e: SerializationException) {
+    } catch (_: SerializationException) {
         null
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         null
     }
 
