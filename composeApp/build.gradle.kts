@@ -128,6 +128,17 @@ kotlin {
                 implementation(libs.kakao.sdk.user)
             }
         }
+        matching { it.name.startsWith("ios") }.configureEach {
+            languageSettings {
+                optIn("kotlinx.cinterop.ExperimentalForeignApi")
+                optIn("kotlinx.cinterop.BetaInteropApi")
+            }
+        }
+        wasmJsMain {
+            languageSettings {
+                optIn("kotlin.js.ExperimentalWasmJsInterop")
+            }
+        }
     }
 }
 

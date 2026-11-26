@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalWasmJsInterop::class)
-
 package com.picke.presentation.ui.login
 
 import androidx.compose.runtime.Composable

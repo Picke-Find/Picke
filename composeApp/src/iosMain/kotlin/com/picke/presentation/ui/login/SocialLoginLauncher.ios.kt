@@ -8,8 +8,6 @@ import androidx.compose.ui.uikit.LocalUIViewController
 import com.picke.config.AppConfig
 import com.picke.presentation.ui.login.model.Provider
 import com.picke.presentation.ui.login.model.SocialLoginResult
-import kotlinx.cinterop.BetaInteropApi
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCAction
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSCharacterSet
@@ -69,7 +67,6 @@ private class CloseTarget(
     private val onClose: () -> Unit
 ) : NSObject() {
 
-    @OptIn(BetaInteropApi::class)
     @ObjCAction
     fun close() {
         onClose()
@@ -115,7 +112,6 @@ private class IosSocialLoginLauncher(
         }
     }
 
-    @OptIn(ExperimentalForeignApi::class)
     private fun presentWebView(
         provider: Provider,
         authorizeUrl: String,
@@ -198,13 +194,11 @@ private class IosSocialLoginLauncher(
         }
     }
 
-    @OptIn(BetaInteropApi::class)
     private fun String.percentEncoded(): String =
         NSString.create(string = this).stringByAddingPercentEncodingWithAllowedCharacters(
             NSCharacterSet.alphanumericCharacterSet
         ) ?: this
 
-    @OptIn(BetaInteropApi::class)
     private fun NSURL.queryParameter(name: String): String {
         val value = (query ?: "").split("&").firstNotNullOfOrNull { pair ->
             if (pair.substringBefore("=") == name) pair.substringAfter("=", "") else null
