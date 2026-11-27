@@ -18,6 +18,8 @@ internal suspend inline fun <T> apiCall(block: () -> Result<T>): Result<T> = try
     e.toApiErrorException().toReportedFailure()
 } catch (e: Exception) {
     e.toReportedFailure()
+} catch (e: Throwable) {
+    (e.toNetworkExceptionOrNull() ?: throw e).toReportedFailure()
 }
 
 internal suspend fun ResponseException.toApiErrorException(): Exception {
