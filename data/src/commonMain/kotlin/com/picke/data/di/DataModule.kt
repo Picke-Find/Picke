@@ -1,0 +1,38 @@
+package com.picke.data.di
+
+import com.picke.data.common.local.LocalPreferencesRepositoryImpl
+import com.picke.data.common.local.PreferencesManager
+import com.picke.data.common.network.TokenRefresher
+import com.picke.data.common.network.createPickeHttpClient
+import com.picke.data.feature.auth.datasource.AuthApi
+import com.picke.data.feature.auth.repository.AuthRepositoryImpl
+import com.picke.domain.common.local.LocalPreferencesRepository
+import com.picke.domain.feature.auth.repository.AuthRepository
+import com.russhwolf.settings.Settings
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+fun dataModule(baseUrl: String): Module = module {
+    single<Settings> { Settings() }
+    single { PreferencesManager(get()) }
+    single { TokenRefresher(baseUrl, get()) }
+    single {
+        createPickeHttpClient(
+            baseUrl = baseUrl,
+            preferencesManager = get(),
+            tokenRefresher = get()
+        )
+    }
+
+    single { AuthApi(get()) }
+
+    single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
+    single<AuthRepository> {
+        AuthRepositoryImpl(
+            authApi = get(),
+            preferencesManager = get(),
+            tokenRefresher = get(),
+            httpClient = get()
+        )
+    }
+}

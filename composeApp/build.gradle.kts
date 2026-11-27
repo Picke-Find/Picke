@@ -11,10 +11,26 @@ plugins {
 }
 
 val appConfigKeys = listOf(
-    "API_BASE_URL",
+    "KAKAO_REST_API_KEY",
+    "KAKAO_DEBUG_APPKEY",
+    "GOOGLE_WEB_CLIENT_ID",
+    "GOOGLE_OAUTH_REDIRECT_URL",
+    "TERMS_OF_SERVICE_URL",
+    "PRIVACY_POLICY_URL",
     "SCENARIO_TEST_AUDIO_URL_A",
     "SCENARIO_TEST_AUDIO_URL_B"
 )
+
+val releaseTaskMarkers = listOf("Distribution", "Production", "Release")
+val isReleaseBuild = gradle.startParameter.taskNames.any { taskName ->
+    releaseTaskMarkers.any { marker -> taskName.contains(marker, ignoreCase = true) }
+} || providers.environmentVariable("CONFIGURATION").orNull == "Release"
+val apiBaseUrlKey = when (val apiServer = providers.gradleProperty("picke.apiServer").orNull) {
+    null -> if (isReleaseBuild) "BASE_URL_RELEASE" else "BASE_URL_DEBUG"
+    "debug" -> "BASE_URL_DEBUG"
+    "release" -> "BASE_URL_RELEASE"
+    else -> throw GradleException("picke.apiServer는 debug 또는 release만 쓸 수 있습니다: $apiServer")
+}
 
 abstract class GenerateAppConfigTask : DefaultTask() {
     @get:Input
@@ -47,7 +63,8 @@ val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig
         localPropertiesText.orElse("").map { text ->
             val properties = Properties()
             properties.load(StringReader(text))
-            appConfigKeys.associateWith { key -> properties.getProperty(key, "") }
+            appConfigKeys.associateWith { key -> properties.getProperty(key, "") } +
+                ("API_BASE_URL" to properties.getProperty(apiBaseUrlKey, ""))
         }
     )
     outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
@@ -97,9 +114,9 @@ kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(generateAppConfig.map { it.outputDir })
-            kotlin.srcDir(rootProject.file("synced/domain"))
-            kotlin.srcDir(rootProject.file("synced/theme"))
             dependencies {
+                implementation(project(":domain"))
+                implementation(project(":data"))
                 implementation(libs.compose.runtime)
                 implementation(libs.compose.foundation)
                 implementation(libs.compose.ui)
@@ -108,11 +125,31 @@ kotlin {
                 implementation(libs.compose.components.resources)
                 implementation(libs.jetbrains.lifecycle.viewmodel.compose)
                 implementation(libs.jetbrains.lifecycle.runtime.compose)
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose)
+                implementation(libs.koin.compose.viewmodel)
             }
         }
         androidMain {
             dependencies {
                 implementation(libs.androidx.media3.exoplayer)
+                implementation(libs.kakao.sdk.user)
+                implementation(libs.androidx.activity.compose)
+                implementation(libs.androidx.credentials)
+                implementation(libs.androidx.credentials.play.services.auth)
+                implementation(libs.google.googleid)
+                implementation(libs.google.play.services.auth)
+            }
+        }
+        matching { it.name.startsWith("ios") }.configureEach {
+            languageSettings {
+                optIn("kotlinx.cinterop.ExperimentalForeignApi")
+                optIn("kotlinx.cinterop.BetaInteropApi")
+            }
+        }
+        wasmJsMain {
+            languageSettings {
+                optIn("kotlin.js.ExperimentalWasmJsInterop")
             }
         }
     }

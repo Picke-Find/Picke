@@ -1,0 +1,72 @@
+package com.picke.di
+
+import com.picke.config.AppConfig
+import com.picke.data.di.dataModule
+import com.picke.domain.common.local.CheckRefreshToken
+import com.picke.domain.common.local.CheckNotificationPermissionAskedUseCase
+import com.picke.domain.common.local.CheckTermsAgreedUseCase
+import com.picke.domain.common.local.ClearAllPreferencesUseCase
+import com.picke.domain.common.local.GetFcmTokenUseCase
+import com.picke.domain.common.local.GetLastAttendanceDateUseCase
+import com.picke.domain.common.local.GetLastAttendanceSheetShownDateUseCase
+import com.picke.domain.common.local.GetLoginProviderUseCase
+import com.picke.domain.common.local.GetUserStatusUseCase
+import com.picke.domain.common.local.GetUserTagUseCase
+import com.picke.domain.common.local.LocalPreferencesUseCases
+import com.picke.domain.common.local.SaveFcmTokenUseCase
+import com.picke.domain.common.local.SaveLastAttendanceDateUseCase
+import com.picke.domain.common.local.SaveLastAttendanceSheetShownDateUseCase
+import com.picke.domain.common.local.SaveLoginProviderUseCase
+import com.picke.domain.common.local.SaveNotificationPermissionAskedUseCase
+import com.picke.domain.common.local.SaveTermsAgreedUseCase
+import com.picke.domain.common.local.SaveUserStatusUseCase
+import com.picke.domain.common.local.SaveUserTagUseCase
+import com.picke.domain.feature.auth.usecase.LoginUseCase
+import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
+import com.picke.presentation.ui.login.LoginViewModel
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+private val useCaseModule = module {
+    factory {
+        LocalPreferencesUseCases(
+            checkRefreshToken = CheckRefreshToken(get()),
+            saveUserStatus = SaveUserStatusUseCase(get()),
+            getUserStatus = GetUserStatusUseCase(get()),
+            saveUserTag = SaveUserTagUseCase(get()),
+            getUserTag = GetUserTagUseCase(get()),
+            saveLoginProvider = SaveLoginProviderUseCase(get()),
+            getLoginProvider = GetLoginProviderUseCase(get()),
+            saveFcmToken = SaveFcmTokenUseCase(get()),
+            getFcmToken = GetFcmTokenUseCase(get()),
+            saveTermsAgreed = SaveTermsAgreedUseCase(get()),
+            checkTermsAgreed = CheckTermsAgreedUseCase(get()),
+            saveNotificationPermissionAsked = SaveNotificationPermissionAskedUseCase(get()),
+            checkNotificationPermissionAsked = CheckNotificationPermissionAskedUseCase(get()),
+            saveLastAttendanceDate = SaveLastAttendanceDateUseCase(get()),
+            getLastAttendanceDate = GetLastAttendanceDateUseCase(get()),
+            saveLastAttendanceSheetShownDate = SaveLastAttendanceSheetShownDateUseCase(get()),
+            getLastAttendanceSheetShownDate = GetLastAttendanceSheetShownDateUseCase(get()),
+            clearAll = ClearAllPreferencesUseCase(get())
+        )
+    }
+    factory { LoginUseCase(get()) }
+    factory { RefreshAccessTokenUseCase(get()) }
+}
+
+private val presentationModule = module {
+    viewModel {
+        LoginViewModel(
+            loginUseCase = get(),
+            refreshAccessTokenUseCase = get(),
+            preferencesUseCases = get()
+        )
+    }
+}
+
+fun appModules(): List<Module> = listOf(
+    dataModule(AppConfig.API_BASE_URL),
+    useCaseModule,
+    presentationModule
+)

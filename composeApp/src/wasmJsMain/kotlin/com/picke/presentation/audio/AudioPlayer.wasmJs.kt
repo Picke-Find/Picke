@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalWasmJsInterop::class)
-
 package com.picke.presentation.audio
 
 import androidx.compose.runtime.Composable

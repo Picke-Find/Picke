@@ -2,7 +2,6 @@ package com.picke.presentation.audio
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +29,6 @@ import platform.darwin.NSObjectProtocol
 
 private const val SEEK_TIMESCALE = 1000
 
-@OptIn(ExperimentalForeignApi::class)
 class AvAudioPlayer : AudioPlayer {
 
     private val _isPlaying = MutableStateFlow(false)

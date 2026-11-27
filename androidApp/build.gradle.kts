@@ -1,6 +1,15 @@
+import java.io.StringReader
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+}
+
+val localProperties = Properties().apply {
+    val text =
+        providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull
+    if (text != null) load(StringReader(text))
 }
 
 android {
@@ -13,6 +22,9 @@ android {
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+
+        manifestPlaceholders["kakaoDebugAppKey"] =
+            localProperties.getProperty("KAKAO_DEBUG_APPKEY", "")
     }
 
     buildTypes {
@@ -32,4 +44,5 @@ dependencies {
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.kakao.sdk.user)
 }
