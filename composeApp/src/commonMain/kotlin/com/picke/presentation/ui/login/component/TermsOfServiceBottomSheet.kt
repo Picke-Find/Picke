@@ -36,12 +36,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.picke.presentation.ui.component.PickeButton
+import com.picke.presentation.ui.my.setting.policy.PolicyViewerHost
+import com.picke.presentation.ui.my.setting.policy.model.PolicyDocument
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.resources.Res
 import com.picke.resources.app_name
+import com.picke.resources.ic_arrow_right_a
 import com.picke.resources.ic_check
 import com.picke.resources.logo_picke
 import com.picke.resources.terms_sheet_agree
@@ -49,6 +52,7 @@ import com.picke.resources.terms_sheet_description
 import com.picke.resources.terms_sheet_required_privacy
 import com.picke.resources.terms_sheet_required_terms
 import com.picke.resources.terms_sheet_title
+import com.picke.resources.terms_sheet_view_detail
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -76,85 +80,89 @@ fun TermsOfServiceBottomSheet(
 
     val isAllAgreed = isServiceTermsAgreed && isPrivacyPolicyAgreed
 
-    ModalBottomSheet(
-        onDismissRequest = {},
-        modifier = modifier,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(
-            topStart = TermsOfServiceBottomSheetDimens.sheetCornerRadius,
-            topEnd = TermsOfServiceBottomSheetDimens.sheetCornerRadius
-        ),
-        containerColor = PickeTheme.colors.surfaceBeigeDefault,
-        dragHandle = { TermsSheetDragHandle() }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SpacingTokens.s24)
-                .padding(top = SpacingTokens.s20)
-                .navigationBarsPadding()
-                .padding(bottom = SpacingTokens.s16),
-            horizontalAlignment = Alignment.CenterHorizontally
+    PolicyViewerHost { openPolicy ->
+        ModalBottomSheet(
+            onDismissRequest = {},
+            modifier = modifier,
+            sheetState = sheetState,
+            shape = RoundedCornerShape(
+                topStart = TermsOfServiceBottomSheetDimens.sheetCornerRadius,
+                topEnd = TermsOfServiceBottomSheetDimens.sheetCornerRadius
+            ),
+            containerColor = PickeTheme.colors.surfaceBeigeDefault,
+            dragHandle = { TermsSheetDragHandle() }
         ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .border(
-                        width = ComponentNumberTokens.borderWidthRegular,
-                        color = PickeTheme.colors.gray50,
-                        shape = RoundedCornerShape(RadiusTokens.max)
-                    )
-                    .background(
-                        color = PickeTheme.colors.backgroundBeige,
-                        shape = RoundedCornerShape(RadiusTokens.max)
-                    )
-                    .padding(SpacingTokens.s8),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = SpacingTokens.s24)
+                    .padding(top = SpacingTokens.s20)
+                    .navigationBarsPadding()
+                    .padding(bottom = SpacingTokens.s16),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.logo_picke),
-                    contentDescription = stringResource(Res.string.app_name),
-                    modifier = Modifier.size(TermsOfServiceBottomSheetDimens.logoSize),
-                    colorFilter = ColorFilter.tint(PickeTheme.colors.primary600)
+                Box(
+                    modifier = Modifier
+                        .border(
+                            width = ComponentNumberTokens.borderWidthRegular,
+                            color = PickeTheme.colors.gray50,
+                            shape = RoundedCornerShape(RadiusTokens.max)
+                        )
+                        .background(
+                            color = PickeTheme.colors.backgroundBeige,
+                            shape = RoundedCornerShape(RadiusTokens.max)
+                        )
+                        .padding(SpacingTokens.s8),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.logo_picke),
+                        contentDescription = stringResource(Res.string.app_name),
+                        modifier = Modifier.size(TermsOfServiceBottomSheetDimens.logoSize),
+                        colorFilter = ColorFilter.tint(PickeTheme.colors.primary600)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(SpacingTokens.s24))
+                Text(
+                    text = stringResource(Res.string.terms_sheet_title),
+                    color = PickeTheme.colors.textDefault,
+                    style = PickeTheme.typography.headingMd
+                )
+
+                Spacer(modifier = Modifier.height(SpacingTokens.s8))
+                Text(
+                    text = stringResource(Res.string.terms_sheet_description),
+                    color = PickeTheme.colors.textMuted,
+                    textAlign = TextAlign.Center,
+                    style = PickeTheme.typography.bodySmRegular
+                )
+
+                Spacer(modifier = Modifier.height(SpacingTokens.s32))
+
+                Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8)) {
+                    TermsItem(
+                        text = stringResource(Res.string.terms_sheet_required_terms),
+                        isAgreed = isServiceTermsAgreed,
+                        onToggle = { isServiceTermsAgreed = !isServiceTermsAgreed },
+                        onViewDetail = { openPolicy(PolicyDocument.TERMS_OF_SERVICE) }
+                    )
+                    TermsItem(
+                        text = stringResource(Res.string.terms_sheet_required_privacy),
+                        isAgreed = isPrivacyPolicyAgreed,
+                        onToggle = { isPrivacyPolicyAgreed = !isPrivacyPolicyAgreed },
+                        onViewDetail = { openPolicy(PolicyDocument.PRIVACY_POLICY) }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(SpacingTokens.s32))
+                PickeButton(
+                    text = stringResource(Res.string.terms_sheet_agree),
+                    onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = isAllAgreed
                 )
             }
-
-            Spacer(modifier = Modifier.height(SpacingTokens.s24))
-            Text(
-                text = stringResource(Res.string.terms_sheet_title),
-                color = PickeTheme.colors.textDefault,
-                style = PickeTheme.typography.headingMd
-            )
-
-            Spacer(modifier = Modifier.height(SpacingTokens.s8))
-            Text(
-                text = stringResource(Res.string.terms_sheet_description),
-                color = PickeTheme.colors.textMuted,
-                textAlign = TextAlign.Center,
-                style = PickeTheme.typography.bodySmRegular
-            )
-
-            Spacer(modifier = Modifier.height(SpacingTokens.s32))
-
-            Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8)) {
-                TermsItem(
-                    text = stringResource(Res.string.terms_sheet_required_terms),
-                    isAgreed = isServiceTermsAgreed,
-                    onToggle = { isServiceTermsAgreed = !isServiceTermsAgreed }
-                )
-                TermsItem(
-                    text = stringResource(Res.string.terms_sheet_required_privacy),
-                    isAgreed = isPrivacyPolicyAgreed,
-                    onToggle = { isPrivacyPolicyAgreed = !isPrivacyPolicyAgreed }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(SpacingTokens.s32))
-            PickeButton(
-                text = stringResource(Res.string.terms_sheet_agree),
-                onClick = onConfirm,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = isAllAgreed
-            )
         }
     }
 }
@@ -186,6 +194,7 @@ private fun TermsItem(
     text: String,
     isAgreed: Boolean,
     onToggle: () -> Unit,
+    onViewDetail: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val itemShape = RoundedCornerShape(TermsOfServiceBottomSheetDimens.itemCornerRadius)
@@ -242,6 +251,14 @@ private fun TermsItem(
             modifier = Modifier.weight(1f),
             color = PickeTheme.colors.textDefault,
             style = PickeTheme.typography.bodySmRegular
+        )
+        Icon(
+            painter = painterResource(Res.drawable.ic_arrow_right_a),
+            contentDescription = stringResource(Res.string.terms_sheet_view_detail),
+            modifier = Modifier
+                .size(ComponentNumberTokens.iconMd)
+                .clickable(interactionSource = null, indication = null, onClick = onViewDetail),
+            tint = PickeTheme.colors.textDefault
         )
     }
 }
