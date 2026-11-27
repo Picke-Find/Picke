@@ -99,6 +99,11 @@ npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --pr
 ```
 
 - `--branch main`이 운영 배포입니다. 다른 이름을 넣으면 미리보기 주소로 올라갑니다. 이 값은 Cloudflare의 배포 구분이고 git 브랜치와는 상관없습니다.
+- 미리보기는 작업 브랜치와 상관없이 항상 `--branch preview`로 올립니다. 같은 이름이면 미리보기 주소가 바뀌지 않아, 로그인 리디렉션과 서버 허용 목록을 한 번만 등록하면 됩니다. 미리보기 빌드는 개발 서버로 만듭니다(`-Ppicke.apiServer=debug`).
+
+  ```bash
+  npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --project-name <프로젝트 이름> --branch preview
+  ```
 - 화면 주소는 `#` 뒤에 붙는 방식이라 호스팅 쪽 경로 설정이 필요 없습니다.
 
 ## 설정값
