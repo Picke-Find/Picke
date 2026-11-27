@@ -120,7 +120,7 @@ private fun LoginContent(
         )
 
         LoginButtonSection(
-            isRequesting = uiState.isRequesting,
+            isProgressVisible = uiState.isProgressVisible,
             onKakaoClick = { onAction(LoginUiAction.KakaoLoginClick) },
             onGoogleClick = { onAction(LoginUiAction.GoogleLoginClick) },
             modifier = Modifier.padding(bottom = SpacingTokens.s40)
@@ -157,7 +157,7 @@ private fun LoginLogoSection(modifier: Modifier = Modifier) {
 
 @Composable
 private fun LoginButtonSection(
-    isRequesting: Boolean,
+    isProgressVisible: Boolean,
     onKakaoClick: () -> Unit,
     onGoogleClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -169,7 +169,7 @@ private fun LoginButtonSection(
             .padding(horizontal = SpacingTokens.s16),
         contentAlignment = Alignment.Center
     ) {
-        if (isRequesting) {
+        if (isProgressVisible) {
             CircularProgressIndicator(color = PickeTheme.colors.primary900)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s16)) {

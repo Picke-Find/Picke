@@ -22,6 +22,7 @@ import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
+import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.presentation.ui.login.LoginViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -51,12 +52,14 @@ private val useCaseModule = module {
         )
     }
     factory { LoginUseCase(get()) }
+    factory { RefreshAccessTokenUseCase(get()) }
 }
 
 private val presentationModule = module {
     viewModel {
         LoginViewModel(
             loginUseCase = get(),
+            refreshAccessTokenUseCase = get(),
             preferencesUseCases = get()
         )
     }

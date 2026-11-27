@@ -27,10 +27,12 @@ internal fun reduce(state: LoginUiState, mutation: LoginMutation): LoginUiState 
     val reduced = when (mutation) {
         LoginMutation.RequestFailed -> state
 
+        LoginMutation.AutoLoginFailed -> state.copy(isLoading = false)
+
         LoginMutation.SocialLoginCancelled -> state
 
         is LoginMutation.TermsAgreementRequired -> {
-            state.copy(isNewUser = mutation.isNewUser)
+            state.copy(isLoading = false, isNewUser = mutation.isNewUser)
         }
     }
     return if (mutation is LoginMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
