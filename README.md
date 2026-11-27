@@ -104,7 +104,7 @@ npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --pr
   ```bash
   npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --project-name <프로젝트 이름> --branch preview
   ```
-- 화면 주소는 `#` 뒤에 붙는 방식이라 호스팅 쪽 경로 설정이 필요 없습니다.
+- 로그인에서 돌아오는 경로(`/oauth/…`)는 Cloudflare Pages가 없는 경로에도 `index.html`을 돌려주는 기본 동작으로 처리됩니다. 다른 호스팅으로 옮기면 같은 설정이 필요합니다.
 
 ## 설정값
 
