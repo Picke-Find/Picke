@@ -14,15 +14,11 @@ composeApp/                 # 공용 모듈
     ├── mobileMain/         # Android·iOS 공용: 전체 폰트
     ├── iosMain/            # iOS 전용: MainViewController
     └── wasmJsMain/         # 웹 전용: 진입점, index.html, 서브셋 폰트
-domain/                     # domain 모듈 (빌드 파일만 있고 소스는 synced/domain)
+domain/                     # domain 모듈: 모델, Repository 인터페이스, UseCase
 data/                       # data 모듈: API 호출, 저장소 (domain에만 의존)
 androidApp/                 # Android 앱 껍데기 (MainActivity)
 iosApp/                     # iOS 앱 껍데기 (Xcode 프로젝트)
-synced/                     # Picke-android에서 복사한 소스 (직접 고치지 않음)
-├── domain/                 # domain 모듈의 소스
-└── theme/                  # composeApp에 소스 폴더로 붙여 씀
 tools/
-├── sync-from-android.sh    # synced/ 다시 복사
 └── import-fonts.sh         # 폰트 복사와 웹용 서브셋 만들기
 ```
 
@@ -107,17 +103,7 @@ npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --pr
 
 ## Picke-android에서 가져오는 것
 
-두 스크립트 모두 기본으로 옆 폴더 `../Picke-android`를 읽고, 다른 위치면 경로를 인자로 줍니다.
-
-### domain·테마 토큰
-
-```bash
-tools/sync-from-android.sh
-```
-
-- `synced/` 안의 파일은 직접 고치지 않습니다. Picke-android에서 고친 뒤 스크립트를 다시 실행합니다.
-- 복사한 원본 커밋은 `synced/SOURCE.md`에 기록됩니다.
-- `Theme.kt`·`Type.kt`는 Android 전용 코드가 있어 복사하지 않고 `commonMain`에 따로 둡니다. Android에서 타이포 값을 바꾸면 이쪽 `Type.kt`도 같이 고칩니다.
+스크립트는 기본으로 옆 폴더 `../Picke-android`를 읽고, 다른 위치면 경로를 인자로 줍니다.
 
 ### 폰트
 
