@@ -25,7 +25,12 @@ val releaseTaskMarkers = listOf("Distribution", "Production", "Release")
 val isReleaseBuild = gradle.startParameter.taskNames.any { taskName ->
     releaseTaskMarkers.any { marker -> taskName.contains(marker, ignoreCase = true) }
 } || providers.environmentVariable("CONFIGURATION").orNull == "Release"
-val apiBaseUrlKey = if (isReleaseBuild) "BASE_URL_RELEASE" else "BASE_URL_DEBUG"
+val apiBaseUrlKey = when (val apiServer = providers.gradleProperty("picke.apiServer").orNull) {
+    null -> if (isReleaseBuild) "BASE_URL_RELEASE" else "BASE_URL_DEBUG"
+    "debug" -> "BASE_URL_DEBUG"
+    "release" -> "BASE_URL_RELEASE"
+    else -> throw GradleException("picke.apiServer는 debug 또는 release만 쓸 수 있습니다: $apiServer")
+}
 
 abstract class GenerateAppConfigTask : DefaultTask() {
     @get:Input

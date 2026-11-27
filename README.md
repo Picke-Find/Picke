@@ -72,6 +72,12 @@ CI가 없어서 로컬에서 빌드한 뒤 CLI로 올립니다. 배포 주소와
 
 결과는 `composeApp/build/dist/wasmJs/productionExecutable/`에 정적 파일(html, js, wasm, 폰트)로 나옵니다.
 
+배포용 빌드는 운영 서버 주소로 만들어집니다. 미리보기 주소에서 개발 서버로 확인할 때는 `-Ppicke.apiServer=debug`를 붙입니다(`release`도 쓸 수 있음).
+
+```bash
+./gradlew :composeApp:wasmJsBrowserDistribution -Ppicke.apiServer=debug
+```
+
 처음 한 번:
 
 1. Cloudflare 계정을 만들고 로그인합니다.
