@@ -19,10 +19,4 @@ kotlin {
     wasmJs {
         browser()
     }
-
-    sourceSets {
-        commonMain {
-            kotlin.srcDir(rootProject.file("synced/domain"))
-        }
-    }
 }
