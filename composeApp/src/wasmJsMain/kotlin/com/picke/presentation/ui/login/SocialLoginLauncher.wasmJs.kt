@@ -1,6 +1,7 @@
 package com.picke.presentation.ui.login
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +47,12 @@ private fun saveSessionValue(key: String, value: String): Unit =
 private fun readSessionValue(key: String): String = js("window.sessionStorage.getItem(key) || ''")
 
 private fun removeSessionValue(key: String): Unit = js("window.sessionStorage.removeItem(key)")
+
+private fun addPageRestoreListener(onRestore: () -> Unit): JsAny =
+    js("(() => { const listener = (event) => { if (event.persisted) onRestore(); }; window.addEventListener('pageshow', listener); return listener; })()")
+
+private fun removePageRestoreListener(listener: JsAny): Unit =
+    js("window.removeEventListener('pageshow', listener)")
 
 private class BrowserSocialLoginLauncher(
     private val onResult: (SocialLoginResult) -> Unit
@@ -130,6 +137,11 @@ actual fun rememberSocialLoginLauncher(onResult: (SocialLoginResult) -> Unit): S
 
     LaunchedEffect(launcher) {
         launcher.consumeRedirectResult()?.let { result -> currentOnResult(result) }
+    }
+    
+    DisposableEffect(Unit) {
+        val listener = addPageRestoreListener { currentOnResult(SocialLoginResult.Cancelled) }
+        onDispose { removePageRestoreListener(listener) }
     }
 
     return launcher
