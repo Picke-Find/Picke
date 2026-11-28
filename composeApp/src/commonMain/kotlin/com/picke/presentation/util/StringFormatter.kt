@@ -1,6 +1,10 @@
 package com.picke.presentation.util
 
+import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private const val THOUSANDS_GROUP_SIZE = 3
+private const val SECONDS_PER_MINUTE = 60
 
 fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
@@ -14,3 +18,11 @@ fun formatSpeed(speed: Float): String {
     val fraction = (hundredths % 100).toString().padStart(2, '0')
     return "${hundredths / 100}.$fraction".removeSuffix("0")
 }
+
+fun formatCount(count: Int): String {
+    val digits = abs(count).toString()
+    val grouped = digits.reversed().chunked(THOUSANDS_GROUP_SIZE).joinToString(",").reversed()
+    return if (count < 0) "-$grouped" else grouped
+}
+
+fun formatMinutes(durationSeconds: Int): String = (durationSeconds / SECONDS_PER_MINUTE).toString()

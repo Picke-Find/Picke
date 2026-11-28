@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
 import com.picke.presentation.ui.scenario.ScenarioScreen
 
@@ -28,12 +29,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) {
             LoginScreen(
                 onNavigateToMain = {
-                    navController.navigate(AppRoute.Scenario.route) {
+                    navController.navigate(AppRoute.Home.route) {
                         popUpTo(AppRoute.Login.route) { inclusive = true }
                     }
                 }
             )
         }
+
+        homeGraph()
 
         composable(AppRoute.Scenario.route) {
             ScenarioScreen()

@@ -29,6 +29,21 @@
     <string name="policy_title_privacy">개인정보처리방침</string>
     <string name="policy_load_error">문서를 불러오지 못했습니다.\n네트워크 연결을 확인해 주세요.</string>
 
+    <!-- 홈 -->
+    <string name="home_section_trending">지금 뜨는 배틀</string>
+    <string name="home_section_best">Best 배틀</string>
+    <string name="home_section_new">새로운 배틀</string>
+    <string name="home_highlight_battle">배틀</string>
+    <string name="home_editor_pick">EDITOR PICK</string>
+    <string name="home_editor_pick_page_total">/%1$d</string>
+    <string name="home_trending_empty">지금 뜨는 배틀이 아직 없어요</string>
+    <string name="home_best_battle_versus">%1$s VS %2$s</string>
+    <string name="home_best_battle_tag">#%1$s</string>
+    <string name="home_audio_minutes">%1$s분</string>
+    <string name="home_new_battle_versus">VS</string>
+    <string name="home_empty">아직 준비된 배틀이 없어요!</string>
+    <string name="home_empty_logo">빈 화면 로고</string>
+
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
     <string name="comment_submit">등록</string>

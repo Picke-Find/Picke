@@ -1,0 +1,22 @@
+package com.picke.presentation.ui.home
+
+import com.picke.presentation.ui.home.model.HomeMutation
+import com.picke.presentation.ui.home.model.HomeUiAction
+import com.picke.presentation.ui.home.model.HomeUiState
+
+internal fun reduce(state: HomeUiState, action: HomeUiAction): HomeUiState = when (action) {
+    HomeUiAction.Refresh -> if (state.isRefreshing) state else state.copy(isRefreshing = true)
+}
+
+internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = when (mutation) {
+    is HomeMutation.HomeLoaded -> state.copy(
+        isLoading = false,
+        isRefreshing = false,
+        editorPicks = mutation.editorPicks,
+        trendingBattles = mutation.trendingBattles,
+        bestBattles = mutation.bestBattles,
+        newBattles = mutation.newBattles
+    )
+
+    HomeMutation.HomeLoadFailed -> state.copy(isLoading = false, isRefreshing = false)
+}

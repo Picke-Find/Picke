@@ -1,0 +1,463 @@
+package com.picke.presentation.ui.home
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.home.component.BestBattleRankItem
+import com.picke.presentation.ui.home.component.EditorPickCard
+import com.picke.presentation.ui.home.component.HomeSectionEmpty
+import com.picke.presentation.ui.home.component.HomeSectionHeader
+import com.picke.presentation.ui.home.component.HomeSkeleton
+import com.picke.presentation.ui.home.component.NewBattleCard
+import com.picke.presentation.ui.home.component.TrendingBattleCard
+import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
+import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
+import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
+import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.home.model.HomeUiAction
+import com.picke.presentation.ui.home.model.HomeUiEvent
+import com.picke.presentation.ui.home.model.HomeUiState
+import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.RadiusTokens
+import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
+import com.picke.resources.Res
+import com.picke.resources.home_editor_pick
+import com.picke.resources.home_editor_pick_page_total
+import com.picke.resources.home_empty
+import com.picke.resources.home_empty_logo
+import com.picke.resources.home_highlight_battle
+import com.picke.resources.home_section_best
+import com.picke.resources.home_section_new
+import com.picke.resources.home_section_trending
+import com.picke.resources.home_trending_empty
+import com.picke.resources.logo_picke
+import com.picke.resources.toast_load_failed
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
+
+private object HomeScreenDimens {
+    val pageCounterCornerRadius = 12.dp
+    val emptyLogoWidth = 160.dp
+    val emptyLogoHeight = 120.dp
+}
+
+private const val EDITOR_PICK_AUTO_SCROLL_MILLIS = 3000
+private const val EDITOR_PICK_SCROLL_ANIMATION_MILLIS = 600
+private const val PAGE_COUNTER_BACKGROUND_ALPHA = 0.8f
+private const val PAGE_TOTAL_ALPHA = 0.6f
+
+@Composable
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val toastState = LocalPickeToastState.current
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                HomeUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+            }
+        }
+    }
+
+    HomeContent(
+        uiState = uiState,
+        onAction = viewModel::onAction,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeContent(
+    uiState: HomeUiState,
+    onAction: (HomeUiAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor = PickeTheme.colors.backgroundBeige
+
+    val scrollState = rememberScrollState()
+    val pullToRefreshState = rememberPullToRefreshState()
+
+    val editorPicks = uiState.editorPicks
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(backgroundColor)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        PickeTopAppBar(
+            backgroundColor = backgroundColor,
+            title = PickeTopAppBarTitle.Logo
+        )
+
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = { onAction(HomeUiAction.Refresh) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            state = pullToRefreshState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullToRefreshState,
+                    isRefreshing = uiState.isRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = PickeTheme.colors.surfaceBeigeDefault,
+                    color = PickeTheme.colors.primary500
+                )
+            }
+        ) {
+            if (uiState.isLoading && editorPicks == null) {
+                HomeSkeleton(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                )
+            } else if (editorPicks != null) {
+                if (uiState.isContentEmpty) {
+                    HomeEmptySection(modifier = Modifier.fillMaxSize())
+                } else {
+                    HomeBodySection(
+                        editorPicks = editorPicks,
+                        trendingBattles = uiState.trendingBattles,
+                        bestBattles = uiState.bestBattles,
+                        newBattles = uiState.newBattles,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scrollState)
+                    )
+                }
+            } else {
+                HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeBodySection(
+    editorPicks: List<HomeEditorPickUiModel>,
+    trendingBattles: List<HomeTrendingBattleUiModel>,
+    bestBattles: List<HomeBestBattleUiModel>,
+    newBattles: List<HomeNewBattleUiModel>,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        if (editorPicks.isNotEmpty()) {
+            EditorPickSection(items = editorPicks)
+            Spacer(modifier = Modifier.height(SpacingTokens.s24))
+        }
+
+        TrendingBattleSection(items = trendingBattles)
+        Spacer(modifier = Modifier.height(SpacingTokens.s40))
+
+        if (bestBattles.isNotEmpty()) {
+            BestBattleSection(items = bestBattles)
+            Spacer(modifier = Modifier.height(SpacingTokens.s32))
+        }
+
+        if (newBattles.isNotEmpty()) {
+            NewBattleSection(items = newBattles)
+        }
+        Spacer(modifier = Modifier.height(SpacingTokens.s40))
+    }
+}
+
+@Composable
+private fun EditorPickSection(
+    items: List<HomeEditorPickUiModel>,
+    modifier: Modifier = Modifier
+) {
+    // TODO: 토큰 동기화 - 에디터 픽 배너 검정(#000000)
+    val bannerBlack = PickeTheme.colors.gray900
+    // TODO: 토큰 동기화 - 에디터 픽 배너 흰색(#FFFFFF)
+    val bannerWhite = PickeTheme.colors.textInverse
+    val pageTotalColor = PickeTheme.colors.surfaceBeigeDefault.copy(alpha = PAGE_TOTAL_ALPHA)
+
+    val pagerState = rememberPagerState(pageCount = { items.size })
+
+    val pageTotalText = stringResource(Res.string.home_editor_pick_page_total, items.size)
+
+    val pageCounterText = buildAnnotatedString {
+        withStyle(style = SpanStyle(color = bannerWhite, fontWeight = FontWeight.Bold)) {
+            append((pagerState.currentPage + 1).toString())
+        }
+        withStyle(style = SpanStyle(color = pageTotalColor)) {
+            append(pageTotalText)
+        }
+    }
+
+    LaunchedEffect(pagerState, items.size) {
+        if (items.size <= 1) return@LaunchedEffect
+        while (true) {
+            delay(EDITOR_PICK_AUTO_SCROLL_MILLIS.milliseconds)
+            val nextPage = (pagerState.currentPage + 1) % items.size
+            pagerState.animateScrollToPage(
+                page = nextPage,
+                animationSpec = tween(
+                    durationMillis = EDITOR_PICK_SCROLL_ANIMATION_MILLIS,
+                    easing = FastOutSlowInEasing
+                )
+            )
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(bannerBlack)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpacingTokens.s16),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = RoundedCornerShape(RadiusTokens.default),
+                color = PickeTheme.colors.primary500
+            ) {
+                Text(
+                    text = stringResource(Res.string.home_editor_pick),
+                    modifier = Modifier.padding(
+                        horizontal = SpacingTokens.s8,
+                        vertical = SpacingTokens.s2
+                    ),
+                    color = PickeTheme.colors.secondary200,
+                    style = PickeTheme.typography.captionMdSemiBold
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(HomeScreenDimens.pageCounterCornerRadius),
+                color = PickeTheme.colors.textSubtler.copy(alpha = PAGE_COUNTER_BACKGROUND_ALPHA)
+            ) {
+                Text(
+                    text = pageCounterText,
+                    modifier = Modifier.padding(
+                        horizontal = SpacingTokens.s8,
+                        vertical = SpacingTokens.s2
+                    ),
+                    style = PickeTheme.typography.captionSmSemiBold
+                )
+            }
+        }
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth()
+        ) { page ->
+            EditorPickCard(
+                item = items[page],
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrendingBattleSection(
+    items: List<HomeTrendingBattleUiModel>,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        HomeSectionHeader(
+            title = stringResource(Res.string.home_section_trending),
+            modifier = Modifier.padding(horizontal = SpacingTokens.s16),
+            highlightText = stringResource(Res.string.home_highlight_battle)
+        )
+
+        if (items.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = SpacingTokens.s16),
+                horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s12)
+            ) {
+                items(items) { item ->
+                    TrendingBattleCard(
+                        item = item,
+                        onClick = {}
+                    )
+                }
+            }
+        } else {
+            HomeSectionEmpty(
+                message = stringResource(Res.string.home_trending_empty),
+                modifier = Modifier.padding(horizontal = SpacingTokens.s16)
+            )
+        }
+    }
+}
+
+@Composable
+private fun BestBattleSection(
+    items: List<HomeBestBattleUiModel>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = SpacingTokens.s16)
+    ) {
+        HomeSectionHeader(
+            title = stringResource(Res.string.home_section_best),
+            highlightText = stringResource(Res.string.home_highlight_battle)
+        )
+
+        items.forEachIndexed { index, item ->
+            BestBattleRankItem(
+                item = item,
+                rank = index + 1,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Composable
+private fun NewBattleSection(
+    items: List<HomeNewBattleUiModel>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = SpacingTokens.s16)
+    ) {
+        HomeSectionHeader(
+            title = stringResource(Res.string.home_section_new),
+            highlightText = stringResource(Res.string.home_highlight_battle)
+        )
+
+        items.forEach { item ->
+            NewBattleCard(
+                item = item,
+                onClick = {}
+            )
+            Spacer(modifier = Modifier.height(SpacingTokens.s12))
+        }
+    }
+}
+
+@Composable
+private fun HomeEmptySection(modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
+        item {
+            Column(
+                modifier = Modifier.fillParentMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.logo_picke),
+                    contentDescription = stringResource(Res.string.home_empty_logo),
+                    modifier = Modifier.size(
+                        width = HomeScreenDimens.emptyLogoWidth,
+                        height = HomeScreenDimens.emptyLogoHeight
+                    ),
+                    tint = PickeTheme.colors.borderBeigeDefault
+                )
+                Spacer(modifier = Modifier.height(SpacingTokens.s16))
+                Text(
+                    text = stringResource(Res.string.home_empty),
+                    color = PickeTheme.colors.beige800,
+                    style = PickeTheme.typography.bodySmRegular
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeLoadFailedSection(modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
+        item {
+            Box(modifier = Modifier.padding(SpacingTokens.s16)) {
+                PickeLoadFailedSection(modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 2200)
+@Composable
+private fun HomeContentPreview() {
+    PickeTheme {
+        HomeContent(
+            uiState = HomeUiState(
+                isLoading = false,
+                editorPicks = DummyData.dummyEditorPicks,
+                trendingBattles = DummyData.dummyTrendingBattles,
+                bestBattles = DummyData.dummyBestBattles,
+                newBattles = DummyData.dummyNewBattles
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeContentLoadFailedPreview() {
+    PickeTheme {
+        HomeContent(
+            uiState = HomeUiState(isLoading = false),
+            onAction = {}
+        )
+    }
+}
