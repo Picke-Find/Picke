@@ -6,6 +6,7 @@ internal sealed interface HomeMutation {
         val editorPicks: List<HomeEditorPickUiModel>,
         val trendingBattles: List<HomeTrendingBattleUiModel>,
         val bestBattles: List<HomeBestBattleUiModel>,
+        val bestComments: List<HomeBestCommentUiModel>,
         val newBattles: List<HomeNewBattleUiModel>
     ) : HomeMutation
 

@@ -6,11 +6,13 @@ data class HomeUiState(
     val editorPicks: List<HomeEditorPickUiModel>? = null,
     val trendingBattles: List<HomeTrendingBattleUiModel> = emptyList(),
     val bestBattles: List<HomeBestBattleUiModel> = emptyList(),
+    val bestComments: List<HomeBestCommentUiModel> = emptyList(),
     val newBattles: List<HomeNewBattleUiModel> = emptyList()
 ) {
     val isContentEmpty: Boolean
         get() = editorPicks.isNullOrEmpty() &&
                 trendingBattles.isEmpty() &&
                 bestBattles.isEmpty() &&
+                bestComments.isEmpty() &&
                 newBattles.isEmpty()
 }

@@ -15,6 +15,7 @@ internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = w
         editorPicks = mutation.editorPicks,
         trendingBattles = mutation.trendingBattles,
         bestBattles = mutation.bestBattles,
+        bestComments = mutation.bestComments,
         newBattles = mutation.newBattles
     )
 

@@ -26,6 +26,7 @@ private object HomeSkeletonDimens {
     val trendingTitleWidth = 120.dp
     val bestBattleTitleWidth = 80.dp
     val newBattleTitleWidth = 100.dp
+    val bestCommentSectionTitleWidth = 80.dp
     val sectionTitleHeight = 20.dp
     val editorPickBadgeWidth = 70.dp
     val editorPickCounterWidth = 32.dp
@@ -40,6 +41,9 @@ private object HomeSkeletonDimens {
     val bestBattleTitleLineWidth = 200.dp
     val bestBattleTitleLineHeight = 18.dp
     val bestBattleInfoWidth = 100.dp
+    val bestCommentTitleWidth = 160.dp
+    val bestCommentLineWidth = 280.dp
+    val bestCommentShortLineWidth = 200.dp
     val newBattleCardHeight = 120.dp
     val lineHeightLarge = 20.dp
     val lineHeightMedium = 16.dp
@@ -48,14 +52,15 @@ private object HomeSkeletonDimens {
 
 private const val TRENDING_CARD_COUNT = 2
 private const val BEST_BATTLE_ROW_COUNT = 3
+private const val BEST_COMMENT_ROW_COUNT = 3
 private const val NEW_BATTLE_CARD_COUNT = 2
 
 @Composable
 fun HomeSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         EditorPickSkeleton()
-        Spacer(modifier = Modifier.height(SpacingTokens.s24))
 
+        Spacer(modifier = Modifier.height(SpacingTokens.s24))
         Column(modifier = Modifier.padding(horizontal = SpacingTokens.s16)) {
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.trendingTitleWidth,
@@ -69,8 +74,8 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Spacer(modifier = Modifier.height(SpacingTokens.s40))
 
+        Spacer(modifier = Modifier.height(SpacingTokens.s40))
         Column(modifier = Modifier.padding(horizontal = SpacingTokens.s16)) {
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.bestBattleTitleWidth,
@@ -82,8 +87,21 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.height(SpacingTokens.s16))
             }
         }
-        Spacer(modifier = Modifier.height(SpacingTokens.s16))
 
+        Spacer(modifier = Modifier.height(SpacingTokens.s16))
+        Column(modifier = Modifier.padding(horizontal = SpacingTokens.s16)) {
+            PickeSkeletonLine(
+                width = HomeSkeletonDimens.bestCommentSectionTitleWidth,
+                height = HomeSkeletonDimens.sectionTitleHeight
+            )
+            Spacer(modifier = Modifier.height(SpacingTokens.s16))
+            repeat(BEST_COMMENT_ROW_COUNT) {
+                BestCommentRowSkeleton()
+                Spacer(modifier = Modifier.height(SpacingTokens.s16))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(SpacingTokens.s16))
         Column(modifier = Modifier.padding(horizontal = SpacingTokens.s16)) {
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.newBattleTitleWidth,
@@ -133,18 +151,20 @@ private fun EditorPickSkeleton() {
                 width = HomeSkeletonDimens.editorPickTitleWidth,
                 height = HomeSkeletonDimens.lineHeightLarge
             )
+
             Spacer(modifier = Modifier.height(SpacingTokens.s4))
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.editorPickSummaryWidth,
                 height = HomeSkeletonDimens.lineHeightMedium
             )
+
             Spacer(modifier = Modifier.height(SpacingTokens.s4))
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.editorPickSummaryShortWidth,
                 height = HomeSkeletonDimens.lineHeightMedium
             )
-            Spacer(modifier = Modifier.height(SpacingTokens.s8))
 
+            Spacer(modifier = Modifier.height(SpacingTokens.s8))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -189,8 +209,8 @@ private fun BestBattleRowSkeleton() {
                 .clip(RoundedCornerShape(HomeSkeletonDimens.bestBattleRankCornerRadius))
                 .shimmer()
         )
+        
         Spacer(modifier = Modifier.width(SpacingTokens.s16))
-
         Column(modifier = Modifier.fillMaxWidth()) {
             PickeSkeletonLine(
                 width = HomeSkeletonDimens.bestBattleTitleLineWidth,
@@ -202,6 +222,27 @@ private fun BestBattleRowSkeleton() {
                 height = HomeSkeletonDimens.lineHeightSmall
             )
         }
+    }
+}
+
+@Composable
+private fun BestCommentRowSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8)
+    ) {
+        PickeSkeletonLine(
+            width = HomeSkeletonDimens.bestCommentTitleWidth,
+            height = HomeSkeletonDimens.lineHeightSmall
+        )
+        PickeSkeletonLine(
+            width = HomeSkeletonDimens.bestCommentLineWidth,
+            height = HomeSkeletonDimens.lineHeightSmall
+        )
+        PickeSkeletonLine(
+            width = HomeSkeletonDimens.bestCommentShortLineWidth,
+            height = HomeSkeletonDimens.lineHeightSmall
+        )
     }
 }
 

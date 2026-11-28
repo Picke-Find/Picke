@@ -8,9 +8,12 @@ import com.picke.data.feature.auth.datasource.AuthApi
 import com.picke.data.feature.auth.repository.AuthRepositoryImpl
 import com.picke.data.feature.home.datasource.HomeApi
 import com.picke.data.feature.home.repository.HomeRepositoryImpl
+import com.picke.data.feature.perspective.datasource.PerspectiveApi
+import com.picke.data.feature.perspective.repository.PerspectiveRepositoryImpl
 import com.picke.domain.common.local.LocalPreferencesRepository
 import com.picke.domain.feature.auth.repository.AuthRepository
 import com.picke.domain.feature.home.repository.HomeRepository
+import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -29,6 +32,7 @@ fun dataModule(baseUrl: String): Module = module {
 
     single { AuthApi(get()) }
     single { HomeApi(get()) }
+    single { PerspectiveApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -40,4 +44,5 @@ fun dataModule(baseUrl: String): Module = module {
         )
     }
     single<HomeRepository> { HomeRepositoryImpl(get()) }
+    single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
 }

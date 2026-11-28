@@ -32,8 +32,10 @@
     <!-- 홈 -->
     <string name="home_section_trending">지금 뜨는 배틀</string>
     <string name="home_section_best">Best 배틀</string>
+    <string name="home_section_best_comment">Best 댓글</string>
     <string name="home_section_new">새로운 배틀</string>
     <string name="home_highlight_battle">배틀</string>
+    <string name="home_highlight_comment">댓글</string>
     <string name="home_editor_pick">EDITOR PICK</string>
     <string name="home_editor_pick_page_total">/%1$d</string>
     <string name="home_trending_empty">지금 뜨는 배틀이 아직 없어요</string>

@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,12 +50,14 @@ import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.home.component.BestBattleRankItem
 import com.picke.presentation.ui.home.component.EditorPickCard
+import com.picke.presentation.ui.home.component.HomeBestCommentItem
 import com.picke.presentation.ui.home.component.HomeSectionEmpty
 import com.picke.presentation.ui.home.component.HomeSectionHeader
 import com.picke.presentation.ui.home.component.HomeSkeleton
 import com.picke.presentation.ui.home.component.NewBattleCard
 import com.picke.presentation.ui.home.component.TrendingBattleCard
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
+import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
@@ -62,6 +65,7 @@ import com.picke.presentation.ui.home.model.HomeUiAction
 import com.picke.presentation.ui.home.model.HomeUiEvent
 import com.picke.presentation.ui.home.model.HomeUiState
 import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
@@ -71,7 +75,9 @@ import com.picke.resources.home_editor_pick_page_total
 import com.picke.resources.home_empty
 import com.picke.resources.home_empty_logo
 import com.picke.resources.home_highlight_battle
+import com.picke.resources.home_highlight_comment
 import com.picke.resources.home_section_best
+import com.picke.resources.home_section_best_comment
 import com.picke.resources.home_section_new
 import com.picke.resources.home_section_trending
 import com.picke.resources.home_trending_empty
@@ -176,6 +182,7 @@ private fun HomeContent(
                         editorPicks = editorPicks,
                         trendingBattles = uiState.trendingBattles,
                         bestBattles = uiState.bestBattles,
+                        bestComments = uiState.bestComments,
                         newBattles = uiState.newBattles,
                         modifier = Modifier
                             .fillMaxSize()
@@ -194,6 +201,7 @@ private fun HomeBodySection(
     editorPicks: List<HomeEditorPickUiModel>,
     trendingBattles: List<HomeTrendingBattleUiModel>,
     bestBattles: List<HomeBestBattleUiModel>,
+    bestComments: List<HomeBestCommentUiModel>,
     newBattles: List<HomeNewBattleUiModel>,
     modifier: Modifier = Modifier
 ) {
@@ -204,10 +212,15 @@ private fun HomeBodySection(
         }
 
         TrendingBattleSection(items = trendingBattles)
-        Spacer(modifier = Modifier.height(SpacingTokens.s40))
 
+        Spacer(modifier = Modifier.height(SpacingTokens.s40))
         if (bestBattles.isNotEmpty()) {
             BestBattleSection(items = bestBattles)
+            Spacer(modifier = Modifier.height(SpacingTokens.s32))
+        }
+
+        if (bestComments.isNotEmpty()) {
+            BestCommentSection(items = bestComments)
             Spacer(modifier = Modifier.height(SpacingTokens.s32))
         }
 
@@ -370,6 +383,34 @@ private fun BestBattleSection(
 }
 
 @Composable
+private fun BestCommentSection(
+    items: List<HomeBestCommentUiModel>,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        HomeSectionHeader(
+            title = stringResource(Res.string.home_section_best_comment),
+            modifier = Modifier.padding(horizontal = SpacingTokens.s16),
+            highlightText = stringResource(Res.string.home_highlight_comment)
+        )
+
+        items.forEachIndexed { index, item ->
+            HomeBestCommentItem(
+                item = item,
+                onClick = {}
+            )
+            if (index < items.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = SpacingTokens.s16),
+                    thickness = ComponentNumberTokens.borderWidthRegular,
+                    color = PickeTheme.colors.cardBaseBorderDefault
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun NewBattleSection(
     items: List<HomeNewBattleUiModel>,
     modifier: Modifier = Modifier
@@ -444,6 +485,7 @@ private fun HomeContentPreview() {
                 editorPicks = DummyData.dummyEditorPicks,
                 trendingBattles = DummyData.dummyTrendingBattles,
                 bestBattles = DummyData.dummyBestBattles,
+                bestComments = DummyData.dummyBestComments,
                 newBattles = DummyData.dummyNewBattles
             ),
             onAction = {}

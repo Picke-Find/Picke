@@ -25,6 +25,7 @@ import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
+import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import org.koin.core.module.Module
@@ -57,6 +58,7 @@ private val useCaseModule = module {
     factory { LoginUseCase(get()) }
     factory { RefreshAccessTokenUseCase(get()) }
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
+    factory { GetWeeklyBestPerspectivesUseCase(get()) }
 }
 
 private val presentationModule = module {
@@ -68,7 +70,10 @@ private val presentationModule = module {
         )
     }
     viewModel {
-        HomeViewModel(homeUseCases = get())
+        HomeViewModel(
+            homeUseCases = get(),
+            getWeeklyBestPerspectivesUseCase = get()
+        )
     }
 }
 
