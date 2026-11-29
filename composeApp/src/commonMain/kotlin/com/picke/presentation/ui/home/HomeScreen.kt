@@ -237,12 +237,12 @@ private fun EditorPickSection(
     val bannerBlack = PickeTheme.colors.gray900
     // TODO: 토큰 동기화 - 에디터 픽 배너 흰색(#FFFFFF)
     val bannerWhite = PickeTheme.colors.textInverse
-    val pageTotalColor = PickeTheme.colors.surfaceBeigeDefault.copy(alpha = PAGE_TOTAL_ALPHA)
-
-    val pagerState = rememberPagerState(pageCount = { items.size })
 
     val pageTotalText = stringResource(Res.string.home_editor_pick_page_total, items.size)
 
+    val pagerState = rememberPagerState(pageCount = { items.size })
+
+    val pageTotalColor = PickeTheme.colors.surfaceBeigeDefault.copy(alpha = PAGE_TOTAL_ALPHA)
     val pageCounterText = buildAnnotatedString {
         withStyle(style = SpanStyle(color = bannerWhite, fontWeight = FontWeight.Bold)) {
             append((pagerState.currentPage + 1).toString())

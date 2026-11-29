@@ -25,6 +25,7 @@ fun PickeBottomNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val selectedColor = PickeTheme.colors.textDefault
+
     val unselectedColor = selectedColor.copy(alpha = UNSELECTED_ALPHA)
 
     NavigationBar(
