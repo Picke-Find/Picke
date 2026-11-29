@@ -24,11 +24,14 @@ import com.picke.domain.common.local.SaveUserTagUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
+import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.vote.VoteViewModel
+import com.picke.presentation.ui.vote.model.VoteType
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -61,6 +64,7 @@ private val useCaseModule = module {
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { GetWeeklyBestPerspectivesUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
+    factory { GetBattleDetailUseCase(get()) }
 }
 
 private val presentationModule = module {
@@ -76,6 +80,13 @@ private val presentationModule = module {
             homeUseCases = get(),
             getWeeklyBestPerspectivesUseCase = get(),
             getUnreadAlarmStatusUseCase = get()
+        )
+    }
+    viewModel { (voteType: VoteType) ->
+        VoteViewModel(
+            voteType = voteType,
+            savedStateHandle = get(),
+            getBattleDetailUseCase = get()
         )
     }
 }

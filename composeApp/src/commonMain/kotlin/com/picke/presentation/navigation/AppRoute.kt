@@ -1,6 +1,20 @@
 package com.picke.presentation.navigation
 
 sealed class AppRoute(val route: String) {
+
     object Login : AppRoute("login_screen")
+
     object Scenario : AppRoute("scenario_screen")
+
+    object PreVote : AppRoute("pre_vote_screen/{$ARG_BATTLE_ID}") {
+        fun createRoute(battleId: Long): String = "pre_vote_screen/$battleId"
+    }
+
+    object PostVote : AppRoute("post_vote_screen/{$ARG_BATTLE_ID}") {
+        fun createRoute(battleId: Long): String = "post_vote_screen/$battleId"
+    }
+
+    companion object {
+        const val ARG_BATTLE_ID = "battleId"
+    }
 }

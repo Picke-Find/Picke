@@ -11,13 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
-
-private object PickeButtonDimens {
-    val minHeight = 48.dp
-}
 
 @Composable
 fun PickeButton(
@@ -29,7 +25,7 @@ fun PickeButton(
     disabledBackgroundColor: Color = PickeTheme.colors.buttonPrimaryBackgroundDisabled,
     textColor: Color = PickeTheme.colors.buttonPrimaryTextDefault,
     disabledTextColor: Color = textColor,
-    minHeight: Dp = PickeButtonDimens.minHeight
+    minHeight: Dp = ComponentNumberTokens.buttonPrimaryLargeHeight
 ) {
     val contentColor = if (enabled) textColor else disabledTextColor
 
@@ -49,7 +45,7 @@ fun PickeButton(
             text = text,
             modifier = modifier,
             color = contentColor,
-            style = PickeTheme.typography.bodySmSemiBold
+            style = PickeTheme.typography.bodyLgBold
         )
     }
 }

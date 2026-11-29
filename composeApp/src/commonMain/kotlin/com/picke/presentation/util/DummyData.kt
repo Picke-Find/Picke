@@ -11,6 +11,8 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.vote.model.BattleDetailUiModel
+import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 
 private const val DUMMY_PERSPECTIVE_CONTENT_COUNT = 20
 
@@ -199,6 +201,27 @@ object DummyData {
             tags = listOf("경제"),
             audioMinutesText = "6",
             viewCountText = "432"
+        )
+    )
+
+    val dummyBattleDetail = BattleDetailUiModel(
+        title = "인간의 본성은 선한가, 악한가?",
+        description = "맹자와 순자, 두 철학자의 입장을 듣고 당신의 생각을 골라 보세요.",
+        thumbnailUrl = "",
+        tags = listOf("철학", "윤리"),
+        options = listOf(
+            BattleOptionUiModel(
+                optionId = 1L,
+                title = "성선설",
+                representative = "맹자",
+                imageUrl = null
+            ),
+            BattleOptionUiModel(
+                optionId = 2L,
+                title = "성악설",
+                representative = "순자",
+                imageUrl = null
+            )
         )
     )
 }
