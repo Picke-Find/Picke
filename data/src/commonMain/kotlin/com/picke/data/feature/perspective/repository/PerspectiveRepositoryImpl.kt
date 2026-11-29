@@ -1,0 +1,71 @@
+package com.picke.data.feature.perspective.repository
+
+import com.picke.data.common.model.toResult
+import com.picke.data.common.network.apiCall
+import com.picke.data.feature.perspective.datasource.PerspectiveApi
+import com.picke.data.feature.perspective.model.toDomainModel
+import com.picke.domain.common.model.BattleTarget
+import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
+import com.picke.domain.feature.perspective.model.PerspectiveDetailBoard
+import com.picke.domain.feature.perspective.model.PerspectiveLikeCountBoard
+import com.picke.domain.feature.perspective.model.PerspectiveLikeToggleBoard
+import com.picke.domain.feature.perspective.model.PerspectivePage
+import com.picke.domain.feature.perspective.model.PerspectiveStatusBoard
+import com.picke.domain.feature.perspective.model.PerspectiveUpdateBoard
+import com.picke.domain.feature.perspective.model.WeeklyBestPerspectiveBoard
+import com.picke.domain.feature.perspective.repository.PerspectiveRepository
+
+private const val PERSPECTIVE_NOT_MIGRATED = "관점 화면을 옮길 때 구현"
+
+internal class PerspectiveRepositoryImpl(
+    private val perspectiveApi: PerspectiveApi
+) : PerspectiveRepository {
+
+    override suspend fun getPerspectives(
+        target: BattleTarget,
+        cursor: String?,
+        size: Int,
+        optionId: Long?,
+        sort: String
+    ): Result<PerspectivePage> = TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun getMyPerspectives(target: BattleTarget): Result<List<MyPerspectiveBoard>> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun getPerspective(perspectiveId: Long): Result<PerspectiveDetailBoard> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun getPerspectiveLikeCount(perspectiveId: Long): Result<PerspectiveLikeCountBoard> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun getWeeklyBestPerspectives(): Result<WeeklyBestPerspectiveBoard> = apiCall {
+        perspectiveApi.getWeeklyBestPerspectives()
+            .toResult("주간 베스트 관점을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
+
+    override suspend fun createPerspective(
+        target: BattleTarget,
+        content: String
+    ): Result<PerspectiveStatusBoard> = TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun updatePerspective(
+        perspectiveId: Long,
+        content: String
+    ): Result<PerspectiveUpdateBoard> = TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun deletePerspective(perspectiveId: Long): Result<Unit> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun retryModeration(perspectiveId: Long): Result<Unit> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun likePerspective(perspectiveId: Long): Result<PerspectiveLikeToggleBoard> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun unlikePerspective(perspectiveId: Long): Result<PerspectiveLikeToggleBoard> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+
+    override suspend fun reportPerspective(perspectiveId: Long): Result<Unit> =
+        TODO(PERSPECTIVE_NOT_MIGRATED)
+}

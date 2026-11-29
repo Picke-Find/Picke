@@ -10,6 +10,17 @@
     <string name="login_google_failed">구글 로그인에 실패했습니다. \n다시 시도해 주세요.</string>
     <string name="login_retry">다시 시도해주세요.</string>
 
+    <!-- 공통 -->
+    <string name="toast_load_failed">정보를 불러오지 못했어요</string>
+    <string name="missing_value">-</string>
+
+    <!-- 하단 탭 -->
+    <string name="bottom_nav_home">홈</string>
+    <string name="bottom_nav_explore">탐색</string>
+    <string name="bottom_nav_today_battle">빠른배틀</string>
+    <string name="bottom_nav_class">클래스</string>
+    <string name="bottom_nav_my">마이</string>
+
     <!-- 상단 바 -->
     <string name="top_app_bar_back">뒤로가기</string>
     <string name="top_app_bar_logo">Picke 로고</string>
@@ -24,6 +35,24 @@
     <string name="policy_title_terms">서비스 이용약관</string>
     <string name="policy_title_privacy">개인정보처리방침</string>
     <string name="policy_load_error">문서를 불러오지 못했습니다.\n네트워크 연결을 확인해 주세요.</string>
+
+    <!-- 홈 -->
+    <string name="home_alarm">알림</string>
+    <string name="home_section_trending">지금 뜨는 배틀</string>
+    <string name="home_section_best">Best 배틀</string>
+    <string name="home_section_best_comment">Best 댓글</string>
+    <string name="home_section_new">새로운 배틀</string>
+    <string name="home_highlight_battle">배틀</string>
+    <string name="home_highlight_comment">댓글</string>
+    <string name="home_editor_pick">EDITOR PICK</string>
+    <string name="home_editor_pick_page_total">/%1$d</string>
+    <string name="home_trending_empty">지금 뜨는 배틀이 아직 없어요</string>
+    <string name="home_best_battle_versus">%1$s VS %2$s</string>
+    <string name="home_best_battle_tag">#%1$s</string>
+    <string name="home_audio_minutes">%1$s분</string>
+    <string name="home_new_battle_versus">VS</string>
+    <string name="home_empty">아직 준비된 배틀이 없어요!</string>
+    <string name="home_empty_logo">빈 화면 로고</string>
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
