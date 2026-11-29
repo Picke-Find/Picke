@@ -21,7 +21,7 @@ fun PickeButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    backgroundColor: Color = PickeTheme.colors.buttonPrimaryBackgroundDefault,
+    backgroundColor: Color = PickeTheme.colors.colorButtonPrimaryFill,
     disabledBackgroundColor: Color = PickeTheme.colors.buttonPrimaryBackgroundDisabled,
     textColor: Color = PickeTheme.colors.buttonPrimaryTextDefault,
     disabledTextColor: Color = textColor,
