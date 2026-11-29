@@ -23,15 +23,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
-import com.picke.presentation.ui.component.PickeButton
-import com.picke.presentation.ui.component.PickeButtonIconAlignment
+import com.picke.presentation.ui.login.component.SocialLoginButton
 import com.picke.presentation.ui.login.component.TermsOfServiceBottomSheet
 import com.picke.presentation.ui.login.model.LoginUiAction
 import com.picke.presentation.ui.login.model.LoginUiEvent
 import com.picke.presentation.ui.login.model.LoginUiState
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.SocialBrandColors
-import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.resources.Res
 import com.picke.resources.app_name
@@ -173,23 +171,17 @@ private fun LoginButtonSection(
             CircularProgressIndicator(color = PickeTheme.colors.primary900)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s16)) {
-                PickeButton(
+                SocialLoginButton(
                     text = stringResource(Res.string.login_with_kakao),
-                    onClick = onKakaoClick,
-                    backgroundColor = SocialBrandColors.kakaoYellow,
-                    textColor = PickeTheme.colors.textDefault,
                     iconRes = Res.drawable.logo_login_kakao,
-                    iconAlignment = PickeButtonIconAlignment.START,
-                    minHeight = ComponentNumberTokens.buttonPrimaryLargeHeight
+                    backgroundColor = SocialBrandColors.kakaoYellow,
+                    onClick = onKakaoClick
                 )
-                PickeButton(
+                SocialLoginButton(
                     text = stringResource(Res.string.login_with_google),
-                    onClick = onGoogleClick,
-                    backgroundColor = PickeTheme.colors.beige50,
-                    textColor = PickeTheme.colors.textDefault,
                     iconRes = Res.drawable.logo_login_google,
-                    iconAlignment = PickeButtonIconAlignment.START,
-                    minHeight = ComponentNumberTokens.buttonPrimaryLargeHeight
+                    backgroundColor = PickeTheme.colors.beige50,
+                    onClick = onGoogleClick
                 )
             }
         }
