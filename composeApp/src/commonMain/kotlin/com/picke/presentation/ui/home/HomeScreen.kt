@@ -22,14 +22,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.home.component.BestBattleRankItem
@@ -128,7 +125,6 @@ fun HomeScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
     uiState: HomeUiState,
@@ -139,7 +135,6 @@ private fun HomeContent(
     val backgroundColor = PickeTheme.colors.backgroundBeige
 
     val scrollState = rememberScrollState()
-    val pullToRefreshState = rememberPullToRefreshState()
 
     val editorPicks = uiState.editorPicks
 
@@ -163,22 +158,12 @@ private fun HomeContent(
             }
         )
 
-        PullToRefreshBox(
+        PickePullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = { onAction(HomeUiAction.Refresh) },
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-            state = pullToRefreshState,
-            indicator = {
-                PullToRefreshDefaults.Indicator(
-                    state = pullToRefreshState,
-                    isRefreshing = uiState.isRefreshing,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    containerColor = PickeTheme.colors.surfaceBeigeDefault,
-                    color = PickeTheme.colors.primary500
-                )
-            }
+                .fillMaxWidth()
         ) {
             if (uiState.isLoading && editorPicks == null) {
                 HomeSkeleton(
