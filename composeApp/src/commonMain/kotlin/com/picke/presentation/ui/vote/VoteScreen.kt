@@ -31,6 +31,7 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
 import com.picke.presentation.ui.component.shimmer
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
@@ -48,8 +49,11 @@ import com.picke.presentation.ui.vote.model.VoteUiState
 import com.picke.presentation.ui.vote.model.voteScreenStyle
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import com.picke.resources.vote_battle_not_found
+import com.picke.resources.vote_point_shortage_button
+import com.picke.resources.vote_point_shortage_message
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,6 +66,8 @@ private const val VOTE_OPTION_COUNT = 2
 fun VoteScreen(
     voteType: VoteType,
     onNavigateBack: () -> Unit,
+    onNavigateToPostVote: (Long) -> Unit,
+    onNavigateToTabScreen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType) })
 ) {
@@ -74,7 +80,13 @@ fun VoteScreen(
             when (event) {
                 VoteUiEvent.NavigateBack -> onNavigateBack()
 
+                is VoteUiEvent.NavigateToPostVote -> onNavigateToPostVote(event.battleId)
+
+                VoteUiEvent.NavigateToTabScreen -> onNavigateToTabScreen()
+
                 VoteUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                VoteUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -106,7 +118,9 @@ private fun VoteContent(
                     battleDetail = battleDetail,
                     style = style,
                     selectedOptionId = uiState.selectedOptionId,
+                    isSubmitEnabled = uiState.isSubmitEnabled,
                     onOptionSelect = { optionId -> onAction(VoteUiAction.OptionSelect(optionId)) },
+                    onSubmitClick = { onAction(VoteUiAction.SubmitClick) },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -127,6 +141,15 @@ private fun VoteContent(
         VoteNotFoundSection(
             onBackClick = { onAction(VoteUiAction.BackClick) },
             modifier = modifier
+        )
+    }
+
+    if (uiState.isPointShortageDialogVisible) {
+        PickeSingleActionDialog(
+            message = stringResource(Res.string.vote_point_shortage_message),
+            buttonText = stringResource(Res.string.vote_point_shortage_button),
+            onConfirm = { onAction(VoteUiAction.PointShortageConfirm) },
+            onDismiss = { onAction(VoteUiAction.PointShortageDismiss) }
         )
     }
 }
@@ -162,7 +185,9 @@ private fun VoteBody(
     battleDetail: BattleDetailUiModel,
     style: VoteScreenStyle,
     selectedOptionId: Long?,
+    isSubmitEnabled: Boolean,
     onOptionSelect: (Long) -> Unit,
+    onSubmitClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.background(style.containerColor)) {
@@ -184,8 +209,8 @@ private fun VoteBody(
         Spacer(modifier = Modifier.height(SpacingTokens.s20))
         VoteBottomSection(
             submitText = stringResource(style.submitText),
-            isSubmitEnabled = selectedOptionId != null,
-            onSubmitClick = {}
+            isSubmitEnabled = isSubmitEnabled,
+            onSubmitClick = onSubmitClick
         )
     }
 }

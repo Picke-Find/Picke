@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
+import com.picke.domain.feature.vote.usecase.SubmitVoteResult
+import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteType
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
 class VoteViewModel(
     voteType: VoteType,
     savedStateHandle: SavedStateHandle,
-    private val getBattleDetailUseCase: GetBattleDetailUseCase
+    private val getBattleDetailUseCase: GetBattleDetailUseCase,
+    private val submitVoteUseCase: SubmitVoteUseCase
 ) : ViewModel() {
 
     private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
@@ -49,6 +52,8 @@ class VoteViewModel(
             is VoteUiAction.StateOnly -> Unit
 
             VoteUiAction.BackClick -> sendEvent(VoteUiEvent.NavigateBack)
+
+            VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) submitVote(state)
         }
     }
 
@@ -69,5 +74,35 @@ class VoteViewModel(
                     sendEvent(VoteUiEvent.ShowLoadFailedToast)
                 }
         }
+    }
+
+    private fun submitVote(state: VoteUiState) {
+        val optionId = state.selectedOptionId ?: return
+
+        viewModelScope.launch {
+            submitVoteUseCase(
+                battleId = battleId,
+                optionId = optionId,
+                isPreVote = state.voteType == VoteType.PRE
+            ).onSuccess { result ->
+                when (result) {
+                    SubmitVoteResult.Success -> {
+                        sendEvent(voteSubmittedEvent(state.voteType))
+                    }
+
+                    SubmitVoteResult.InsufficientPoints -> {
+                        _uiState.update { reduce(it, VoteMutation.PointShortage) }
+                    }
+                }
+            }.onFailure {
+                _uiState.update { reduce(it, VoteMutation.RequestFailed) }
+                sendEvent(VoteUiEvent.ShowActionFailedToast)
+            }
+        }
+    }
+
+    private fun voteSubmittedEvent(voteType: VoteType): VoteUiEvent = when (voteType) {
+        VoteType.PRE -> VoteUiEvent.NavigateToPostVote(battleId)
+        VoteType.POST -> VoteUiEvent.NavigateToTabScreen
     }
 }

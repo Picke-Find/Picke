@@ -8,13 +8,26 @@ internal fun reduce(state: VoteUiState, action: VoteUiAction): VoteUiState = whe
     is VoteUiAction.SideEffectOnly -> state
 
     is VoteUiAction.OptionSelect -> state.copy(selectedOptionId = action.optionId)
+
+    VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) state.copy(isRequesting = true) else state
+
+    VoteUiAction.PointShortageConfirm -> state.copy(isPointShortageDialogVisible = false)
+
+    VoteUiAction.PointShortageDismiss -> state.copy(isPointShortageDialogVisible = false)
 }
 
-internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState = when (mutation) {
-    is VoteMutation.BattleDetailLoaded -> state.copy(
-        isLoading = false,
-        battleDetail = mutation.battleDetail
-    )
+internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState {
+    val reduced = when (mutation) {
+        VoteMutation.RequestFailed -> state
 
-    VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
+        is VoteMutation.BattleDetailLoaded -> state.copy(
+            isLoading = false,
+            battleDetail = mutation.battleDetail
+        )
+
+        VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
+
+        VoteMutation.PointShortage -> state.copy(isPointShortageDialogVisible = true)
+    }
+    return if (mutation is VoteMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

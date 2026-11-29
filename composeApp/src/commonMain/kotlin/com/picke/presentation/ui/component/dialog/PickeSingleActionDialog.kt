@@ -1,17 +1,13 @@
 package com.picke.presentation.ui.component.dialog
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,16 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.picke.presentation.ui.theme.PickeTheme
-import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
-
-private object PickeSingleActionDialogDimens {
-    val messageLineHeight = 24.sp
-}
 
 @Composable
 fun PickeSingleActionDialog(
@@ -36,65 +26,43 @@ fun PickeSingleActionDialog(
     buttonText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    subMessage: String? = null
+    modifier: Modifier = Modifier
 ) {
-    val pointColor = PickeTheme.colors.primary500
-
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = modifier
                 .fillMaxWidth()
                 .wrapContentHeight(),
             shape = RoundedCornerShape(RadiusTokens.default),
-            color = PickeTheme.colors.borderBeigeDisabled,
-            border = BorderStroke(
-                width = ComponentNumberTokens.borderWidthRegular,
-                color = pointColor
-            )
+            color = PickeTheme.colors.beige400
         ) {
             Column {
-                Column(
+                Text(
+                    text = message,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = SpacingTokens.s24, vertical = SpacingTokens.s32),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = message,
-                        color = pointColor,
-                        textAlign = TextAlign.Center,
-                        lineHeight = PickeSingleActionDialogDimens.messageLineHeight,
-                        style = PickeTheme.typography.headingSm
-                    )
-
-                    if (subMessage != null) {
-                        Spacer(modifier = Modifier.height(SpacingTokens.s8))
-                        Text(
-                            text = subMessage,
-                            color = pointColor,
-                            textAlign = TextAlign.Center,
-                            style = PickeTheme.typography.bodyXsRegular
-                        )
-                    }
-                }
-
-                HorizontalDivider(
-                    thickness = ComponentNumberTokens.borderWidthRegular,
-                    color = pointColor
+                        .padding(
+                            start = SpacingTokens.s20,
+                            top = SpacingTokens.s32,
+                            end = SpacingTokens.s20,
+                            bottom = SpacingTokens.s24
+                        ),
+                    color = PickeTheme.colors.colorTextBasic,
+                    textAlign = TextAlign.Center,
+                    style = PickeTheme.typography.headingSm
                 )
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(pointColor)
+                        .background(PickeTheme.colors.primary500)
                         .clickable(onClick = onConfirm)
                         .padding(vertical = SpacingTokens.s16),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = buttonText,
-                        color = PickeTheme.colors.textInverse,
+                        color = PickeTheme.colors.beige50,
                         style = PickeTheme.typography.bodySmSemiBold
                     )
                 }
@@ -108,11 +76,10 @@ fun PickeSingleActionDialog(
 private fun PickeSingleActionDialogPreview() {
     PickeTheme {
         PickeSingleActionDialog(
-            message = "컨텐츠를 시청하기 위한\n포인트가 부족해요!",
-            buttonText = "배틀 주제 구경하러 가기",
+            message = "컨텐츠를 시청하기 위한 포인트가 부족해요!",
+            buttonText = "무료충전 하러 가기",
             onConfirm = {},
-            onDismiss = {},
-            subMessage = "매일 출석체크만 해도 5P를 받을 수 있어요!"
+            onDismiss = {}
         )
     }
 }

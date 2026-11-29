@@ -29,6 +29,7 @@ import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
+import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
@@ -68,6 +69,7 @@ private val useCaseModule = module {
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
+    factory { SubmitVoteUseCase(get()) }
 }
 
 private val presentationModule = module {
@@ -95,7 +97,8 @@ private val presentationModule = module {
         VoteViewModel(
             voteType = voteType,
             savedStateHandle = get(),
-            getBattleDetailUseCase = get()
+            getBattleDetailUseCase = get(),
+            submitVoteUseCase = get()
         )
     }
 }

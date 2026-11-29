@@ -9,4 +9,10 @@ sealed interface VoteUiAction {
     data object BackClick : SideEffectOnly
 
     data class OptionSelect(val optionId: Long) : StateOnly
+
+    data object SubmitClick : VoteUiAction
+
+    data object PointShortageConfirm : StateOnly
+
+    data object PointShortageDismiss : StateOnly
 }
