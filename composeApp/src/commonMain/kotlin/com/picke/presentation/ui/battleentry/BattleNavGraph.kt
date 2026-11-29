@@ -43,12 +43,11 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                     navController.popBackStack()
                 }
             },
-            onNavigateToPostVote = { battleId ->
+            onNavigateToNextStep = { battleId ->
                 navController.navigate(AppRoute.PostVote.createRoute(battleId)) {
                     popUpTo(AppRoute.PreVote.route) { inclusive = true }
                 }
-            },
-            onNavigateToTabScreen = { navController.navigateToTabScreen() }
+            }
         )
     }
 
@@ -59,8 +58,7 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
         VoteScreen(
             voteType = VoteType.POST,
             onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-            onNavigateToPostVote = {},
-            onNavigateToTabScreen = { navController.navigateToTabScreen() }
+            onNavigateToNextStep = { navController.navigateToTabScreen() }
         )
     }
 }

@@ -66,8 +66,7 @@ private const val VOTE_OPTION_COUNT = 2
 fun VoteScreen(
     voteType: VoteType,
     onNavigateBack: () -> Unit,
-    onNavigateToPostVote: (Long) -> Unit,
-    onNavigateToTabScreen: () -> Unit,
+    onNavigateToNextStep: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType) })
 ) {
@@ -80,9 +79,7 @@ fun VoteScreen(
             when (event) {
                 VoteUiEvent.NavigateBack -> onNavigateBack()
 
-                is VoteUiEvent.NavigateToPostVote -> onNavigateToPostVote(event.battleId)
-
-                VoteUiEvent.NavigateToTabScreen -> onNavigateToTabScreen()
+                is VoteUiEvent.NavigateToNextStep -> onNavigateToNextStep(event.battleId)
 
                 VoteUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 

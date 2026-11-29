@@ -87,7 +87,7 @@ class VoteViewModel(
             ).onSuccess { result ->
                 when (result) {
                     SubmitVoteResult.Success -> {
-                        sendEvent(voteSubmittedEvent(state.voteType))
+                        sendEvent(VoteUiEvent.NavigateToNextStep(battleId))
                     }
 
                     SubmitVoteResult.InsufficientPoints -> {
@@ -99,10 +99,5 @@ class VoteViewModel(
                 sendEvent(VoteUiEvent.ShowActionFailedToast)
             }
         }
-    }
-
-    private fun voteSubmittedEvent(voteType: VoteType): VoteUiEvent = when (voteType) {
-        VoteType.PRE -> VoteUiEvent.NavigateToPostVote(battleId)
-        VoteType.POST -> VoteUiEvent.NavigateToTabScreen
     }
 }
