@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -23,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
@@ -69,7 +68,6 @@ import com.picke.resources.Res
 import com.picke.resources.home_editor_pick
 import com.picke.resources.home_editor_pick_page_total
 import com.picke.resources.home_empty
-import com.picke.resources.home_empty_logo
 import com.picke.resources.home_highlight_battle
 import com.picke.resources.home_highlight_comment
 import com.picke.resources.home_section_best
@@ -77,21 +75,17 @@ import com.picke.resources.home_section_best_comment
 import com.picke.resources.home_section_new
 import com.picke.resources.home_section_trending
 import com.picke.resources.home_trending_empty
-import com.picke.resources.logo_picke
 import com.picke.resources.toast_load_failed
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
 private object HomeScreenDimens {
     val pageCounterCornerRadius = 12.dp
-    val emptyLogoWidth = 160.dp
-    val emptyLogoHeight = 120.dp
 }
 
 private const val EDITOR_PICK_AUTO_SCROLL_MILLIS = 3000
@@ -461,27 +455,10 @@ private fun NewBattleSection(
 private fun HomeEmptySection(modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
         item {
-            Column(
-                modifier = Modifier.fillParentMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.logo_picke),
-                    contentDescription = stringResource(Res.string.home_empty_logo),
-                    modifier = Modifier.size(
-                        width = HomeScreenDimens.emptyLogoWidth,
-                        height = HomeScreenDimens.emptyLogoHeight
-                    ),
-                    tint = PickeTheme.colors.borderBeigeDefault
-                )
-                Spacer(modifier = Modifier.height(SpacingTokens.s16))
-                Text(
-                    text = stringResource(Res.string.home_empty),
-                    color = PickeTheme.colors.beige800,
-                    style = PickeTheme.typography.bodySmRegular
-                )
-            }
+            PickeEmptyState(
+                message = stringResource(Res.string.home_empty),
+                modifier = Modifier.fillParentMaxSize()
+            )
         }
     }
 }
