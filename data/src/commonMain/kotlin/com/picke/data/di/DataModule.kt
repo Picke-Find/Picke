@@ -8,15 +8,21 @@ import com.picke.data.feature.alarm.datasource.AlarmApi
 import com.picke.data.feature.alarm.repository.AlarmRepositoryImpl
 import com.picke.data.feature.auth.datasource.AuthApi
 import com.picke.data.feature.auth.repository.AuthRepositoryImpl
+import com.picke.data.feature.battle.datasource.BattleApi
+import com.picke.data.feature.battle.repository.BattleRepositoryImpl
 import com.picke.data.feature.home.datasource.HomeApi
 import com.picke.data.feature.home.repository.HomeRepositoryImpl
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
 import com.picke.data.feature.perspective.repository.PerspectiveRepositoryImpl
+import com.picke.data.feature.vote.datasource.VoteApi
+import com.picke.data.feature.vote.repository.VoteRepositoryImpl
 import com.picke.domain.common.local.LocalPreferencesRepository
 import com.picke.domain.feature.alarm.repository.AlarmRepository
 import com.picke.domain.feature.auth.repository.AuthRepository
+import com.picke.domain.feature.battle.repository.BattleRepository
 import com.picke.domain.feature.home.repository.HomeRepository
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
+import com.picke.domain.feature.vote.repository.VoteRepository
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -37,6 +43,8 @@ fun dataModule(baseUrl: String): Module = module {
     single { HomeApi(get()) }
     single { PerspectiveApi(get()) }
     single { AlarmApi(get()) }
+    single { BattleApi(get()) }
+    single { VoteApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -50,4 +58,6 @@ fun dataModule(baseUrl: String): Module = module {
     single<HomeRepository> { HomeRepositoryImpl(get()) }
     single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
     single<AlarmRepository> { AlarmRepositoryImpl(get()) }
+    single<BattleRepository> { BattleRepositoryImpl(get()) }
+    single<VoteRepository> { VoteRepositoryImpl(get()) }
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
 import com.picke.presentation.ui.scenario.ScenarioScreen
@@ -44,9 +45,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         homeGraph(
+            onNavigateToBattle = { battleId ->
+                navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
+            },
             onTabClick = onTabClick,
             tabReselectEvents = homeTabReselectEvents
         )
+
+        battleGraph(navController = navController)
 
         composable(AppRoute.Scenario.route) {
             ScenarioScreen()
