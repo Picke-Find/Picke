@@ -20,4 +20,6 @@ internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = w
     )
 
     HomeMutation.HomeLoadFailed -> state.copy(isLoading = false, isRefreshing = false)
+
+    is HomeMutation.AlarmStatusLoaded -> state.copy(hasNewNotice = mutation.hasNewNotice)
 }

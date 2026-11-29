@@ -21,6 +21,7 @@ import com.picke.domain.common.local.SaveNotificationPermissionAskedUseCase
 import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
+import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
@@ -59,6 +60,7 @@ private val useCaseModule = module {
     factory { RefreshAccessTokenUseCase(get()) }
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { GetWeeklyBestPerspectivesUseCase(get()) }
+    factory { GetUnreadAlarmStatusUseCase(get()) }
 }
 
 private val presentationModule = module {
@@ -72,7 +74,8 @@ private val presentationModule = module {
     viewModel {
         HomeViewModel(
             homeUseCases = get(),
-            getWeeklyBestPerspectivesUseCase = get()
+            getWeeklyBestPerspectivesUseCase = get(),
+            getUnreadAlarmStatusUseCase = get()
         )
     }
 }

@@ -2,6 +2,7 @@ package com.picke.presentation.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.presentation.ui.home.model.HomeMutation
@@ -24,7 +25,8 @@ private const val BEST_COMMENT_COUNT = 3
 
 class HomeViewModel(
     private val homeUseCases: HomeUseCases,
-    private val getWeeklyBestPerspectivesUseCase: GetWeeklyBestPerspectivesUseCase
+    private val getWeeklyBestPerspectivesUseCase: GetWeeklyBestPerspectivesUseCase,
+    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -35,6 +37,7 @@ class HomeViewModel(
 
     init {
         fetchHome()
+        fetchAlarmStatus()
     }
 
     fun onAction(action: HomeUiAction) {
@@ -45,7 +48,12 @@ class HomeViewModel(
 
     private fun handleSideEffect(state: HomeUiState, action: HomeUiAction) {
         when (action) {
-            HomeUiAction.Refresh -> if (!state.isRefreshing) fetchHome()
+            HomeUiAction.Refresh -> {
+                if (!state.isRefreshing) {
+                    fetchHome()
+                    fetchAlarmStatus()
+                }
+            }
         }
     }
 
@@ -74,6 +82,15 @@ class HomeViewModel(
                 newBattles = home.newBattles.map { it.toUiModel() }
             )
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchAlarmStatus() {
+        viewModelScope.launch {
+            getUnreadAlarmStatusUseCase()
+                .onSuccess { hasUnread ->
+                    _uiState.update { reduce(it, HomeMutation.AlarmStatusLoaded(hasUnread)) }
+                }
         }
     }
 }

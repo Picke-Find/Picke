@@ -11,4 +11,6 @@ internal sealed interface HomeMutation {
     ) : HomeMutation
 
     data object HomeLoadFailed : HomeMutation
+
+    data class AlarmStatusLoaded(val hasNewNotice: Boolean) : HomeMutation
 }

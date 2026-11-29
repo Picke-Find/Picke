@@ -50,6 +50,7 @@ import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.home.component.BestBattleRankItem
 import com.picke.presentation.ui.home.component.EditorPickCard
+import com.picke.presentation.ui.home.component.HomeAlarmButton
 import com.picke.presentation.ui.home.component.HomeBestCommentItem
 import com.picke.presentation.ui.home.component.HomeSectionEmpty
 import com.picke.presentation.ui.home.component.HomeSectionHeader
@@ -148,7 +149,13 @@ private fun HomeContent(
     ) {
         PickeTopAppBar(
             backgroundColor = backgroundColor,
-            title = PickeTopAppBarTitle.Logo
+            title = PickeTopAppBarTitle.Logo,
+            actions = {
+                HomeAlarmButton(
+                    hasNewNotice = uiState.hasNewNotice,
+                    onClick = {}
+                )
+            }
         )
 
         PullToRefreshBox(
@@ -482,6 +489,7 @@ private fun HomeContentPreview() {
         HomeContent(
             uiState = HomeUiState(
                 isLoading = false,
+                hasNewNotice = true,
                 editorPicks = DummyData.dummyEditorPicks,
                 trendingBattles = DummyData.dummyTrendingBattles,
                 bestBattles = DummyData.dummyBestBattles,

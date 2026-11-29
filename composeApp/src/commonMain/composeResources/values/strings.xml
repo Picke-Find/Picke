@@ -30,6 +30,7 @@
     <string name="policy_load_error">문서를 불러오지 못했습니다.\n네트워크 연결을 확인해 주세요.</string>
 
     <!-- 홈 -->
+    <string name="home_alarm">알림</string>
     <string name="home_section_trending">지금 뜨는 배틀</string>
     <string name="home_section_best">Best 배틀</string>
     <string name="home_section_best_comment">Best 댓글</string>
