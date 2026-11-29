@@ -14,6 +14,13 @@
     <string name="toast_load_failed">정보를 불러오지 못했어요</string>
     <string name="missing_value">-</string>
 
+    <!-- 하단 탭 -->
+    <string name="bottom_nav_home">홈</string>
+    <string name="bottom_nav_explore">탐색</string>
+    <string name="bottom_nav_today_battle">빠른배틀</string>
+    <string name="bottom_nav_class">클래스</string>
+    <string name="bottom_nav_my">마이</string>
+
     <!-- 상단 바 -->
     <string name="top_app_bar_back">뒤로가기</string>
     <string name="top_app_bar_logo">Picke 로고</string>

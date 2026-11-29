@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -85,6 +83,8 @@ import com.picke.resources.home_trending_empty
 import com.picke.resources.logo_picke
 import com.picke.resources.toast_load_failed
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -105,6 +105,7 @@ private const val PAGE_TOTAL_ALPHA = 0.6f
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    tabReselectEvents: Flow<Unit> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +123,7 @@ fun HomeScreen(
     HomeContent(
         uiState = uiState,
         onAction = viewModel::onAction,
+        tabReselectEvents = tabReselectEvents,
         modifier = modifier
     )
 }
@@ -131,6 +133,7 @@ fun HomeScreen(
 private fun HomeContent(
     uiState: HomeUiState,
     onAction: (HomeUiAction) -> Unit,
+    tabReselectEvents: Flow<Unit>,
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = PickeTheme.colors.backgroundBeige
@@ -140,12 +143,14 @@ private fun HomeContent(
 
     val editorPicks = uiState.editorPicks
 
+    LaunchedEffect(tabReselectEvents) {
+        tabReselectEvents.collect { scrollState.animateScrollTo(0) }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(backgroundColor)
-            .statusBarsPadding()
-            .navigationBarsPadding()
     ) {
         PickeTopAppBar(
             backgroundColor = backgroundColor,
@@ -496,7 +501,8 @@ private fun HomeContentPreview() {
                 bestComments = DummyData.dummyBestComments,
                 newBattles = DummyData.dummyNewBattles
             ),
-            onAction = {}
+            onAction = {},
+            tabReselectEvents = emptyFlow()
         )
     }
 }
@@ -507,7 +513,8 @@ private fun HomeContentLoadFailedPreview() {
     PickeTheme {
         HomeContent(
             uiState = HomeUiState(isLoading = false),
-            onAction = {}
+            onAction = {},
+            tabReselectEvents = emptyFlow()
         )
     }
 }
