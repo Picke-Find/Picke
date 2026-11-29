@@ -7,6 +7,7 @@ import com.picke.presentation.navigation.TabScreen
 import kotlinx.coroutines.flow.Flow
 
 fun NavGraphBuilder.homeGraph(
+    onNavigateToBattle: (Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit,
     tabReselectEvents: Flow<Unit>
 ) {
@@ -16,6 +17,7 @@ fun NavGraphBuilder.homeGraph(
             onTabClick = onTabClick
         ) { contentModifier ->
             HomeScreen(
+                onNavigateToBattle = onNavigateToBattle,
                 modifier = contentModifier,
                 tabReselectEvents = tabReselectEvents
             )

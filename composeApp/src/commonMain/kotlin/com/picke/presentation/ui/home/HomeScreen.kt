@@ -101,6 +101,7 @@ private const val PAGE_TOTAL_ALPHA = 0.6f
 
 @Composable
 fun HomeScreen(
+    onNavigateToBattle: (Long) -> Unit,
     modifier: Modifier = Modifier,
     tabReselectEvents: Flow<Unit> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel()
@@ -112,6 +113,8 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                is HomeUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
+
                 HomeUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
         }
@@ -181,6 +184,7 @@ private fun HomeContent(
                         bestBattles = uiState.bestBattles,
                         bestComments = uiState.bestComments,
                         newBattles = uiState.newBattles,
+                        onBattleClick = { battleId -> onAction(HomeUiAction.BattleClick(battleId)) },
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(scrollState)
@@ -200,29 +204,45 @@ private fun HomeBodySection(
     bestBattles: List<HomeBestBattleUiModel>,
     bestComments: List<HomeBestCommentUiModel>,
     newBattles: List<HomeNewBattleUiModel>,
+    onBattleClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
         if (editorPicks.isNotEmpty()) {
-            EditorPickSection(items = editorPicks)
+            EditorPickSection(
+                items = editorPicks,
+                onItemClick = onBattleClick
+            )
             Spacer(modifier = Modifier.height(SpacingTokens.s24))
         }
 
-        TrendingBattleSection(items = trendingBattles)
+        TrendingBattleSection(
+            items = trendingBattles,
+            onItemClick = onBattleClick
+        )
 
         Spacer(modifier = Modifier.height(SpacingTokens.s40))
         if (bestBattles.isNotEmpty()) {
-            BestBattleSection(items = bestBattles)
+            BestBattleSection(
+                items = bestBattles,
+                onItemClick = onBattleClick
+            )
             Spacer(modifier = Modifier.height(SpacingTokens.s32))
         }
 
         if (bestComments.isNotEmpty()) {
-            BestCommentSection(items = bestComments)
+            BestCommentSection(
+                items = bestComments,
+                onItemClick = onBattleClick
+            )
             Spacer(modifier = Modifier.height(SpacingTokens.s32))
         }
 
         if (newBattles.isNotEmpty()) {
-            NewBattleSection(items = newBattles)
+            NewBattleSection(
+                items = newBattles,
+                onItemClick = onBattleClick
+            )
         }
         Spacer(modifier = Modifier.height(SpacingTokens.s40))
     }
@@ -231,6 +251,7 @@ private fun HomeBodySection(
 @Composable
 private fun EditorPickSection(
     items: List<HomeEditorPickUiModel>,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // TODO: 토큰 동기화 - 에디터 픽 배너 검정(#000000)
@@ -315,7 +336,7 @@ private fun EditorPickSection(
         ) { page ->
             EditorPickCard(
                 item = items[page],
-                onClick = {}
+                onClick = { onItemClick(items[page].battleId) }
             )
         }
     }
@@ -324,6 +345,7 @@ private fun EditorPickSection(
 @Composable
 private fun TrendingBattleSection(
     items: List<HomeTrendingBattleUiModel>,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -341,7 +363,7 @@ private fun TrendingBattleSection(
                 items(items) { item ->
                     TrendingBattleCard(
                         item = item,
-                        onClick = {}
+                        onClick = { onItemClick(item.battleId) }
                     )
                 }
             }
@@ -357,6 +379,7 @@ private fun TrendingBattleSection(
 @Composable
 private fun BestBattleSection(
     items: List<HomeBestBattleUiModel>,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -373,7 +396,7 @@ private fun BestBattleSection(
             BestBattleRankItem(
                 item = item,
                 rank = index + 1,
-                onClick = {}
+                onClick = { onItemClick(item.battleId) }
             )
         }
     }
@@ -382,6 +405,7 @@ private fun BestBattleSection(
 @Composable
 private fun BestCommentSection(
     items: List<HomeBestCommentUiModel>,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -394,7 +418,7 @@ private fun BestCommentSection(
         items.forEachIndexed { index, item ->
             HomeBestCommentItem(
                 item = item,
-                onClick = {}
+                onClick = { onItemClick(item.battleId) }
             )
             if (index < items.lastIndex) {
                 HorizontalDivider(
@@ -410,6 +434,7 @@ private fun BestCommentSection(
 @Composable
 private fun NewBattleSection(
     items: List<HomeNewBattleUiModel>,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -425,7 +450,7 @@ private fun NewBattleSection(
         items.forEach { item ->
             NewBattleCard(
                 item = item,
-                onClick = {}
+                onClick = { onItemClick(item.battleId) }
             )
             Spacer(modifier = Modifier.height(SpacingTokens.s12))
         }

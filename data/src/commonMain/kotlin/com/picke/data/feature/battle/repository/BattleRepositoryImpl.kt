@@ -8,8 +8,6 @@ import com.picke.domain.feature.battle.model.BattleDetailBoard
 import com.picke.domain.feature.battle.model.BattleStatusBoard
 import com.picke.domain.feature.battle.repository.BattleRepository
 
-private const val BATTLE_STATUS_NOT_MIGRATED = "배틀 진입 화면을 옮길 때 구현"
-
 internal class BattleRepositoryImpl(
     private val battleApi: BattleApi
 ) : BattleRepository {
@@ -20,6 +18,9 @@ internal class BattleRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getBattleStatus(battleId: Long): Result<BattleStatusBoard> =
-        TODO(BATTLE_STATUS_NOT_MIGRATED)
+    override suspend fun getBattleStatus(battleId: Long): Result<BattleStatusBoard> = apiCall {
+        battleApi.getBattleStatus(battleId)
+            .toResult("배틀 진행 상태를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 }

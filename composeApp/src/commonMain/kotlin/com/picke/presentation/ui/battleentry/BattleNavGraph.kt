@@ -8,10 +8,26 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
+import com.picke.presentation.navigation.navigateToTabScreen
 import com.picke.presentation.ui.vote.VoteScreen
 import com.picke.presentation.ui.vote.model.VoteType
 
 fun NavGraphBuilder.battleGraph(navController: NavController) {
+    composable(
+        route = AppRoute.BattleRouting.route,
+        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
+    ) {
+        BattleRoutingScreen(
+            onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+            onNavigateToPreVote = { battleId ->
+                navController.navigate(AppRoute.PreVote.createRoute(battleId)) {
+                    popUpTo(AppRoute.BattleRouting.route) { inclusive = true }
+                }
+            },
+            onNavigateToTabScreen = { navController.navigateToTabScreen() }
+        )
+    }
+
     composable(
         route = AppRoute.PreVote.route,
         arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })

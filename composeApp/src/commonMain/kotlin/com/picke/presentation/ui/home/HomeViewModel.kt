@@ -54,6 +54,10 @@ class HomeViewModel(
                     fetchAlarmStatus()
                 }
             }
+
+            is HomeUiAction.BattleClick -> {
+                sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))
+            }
         }
     }
 

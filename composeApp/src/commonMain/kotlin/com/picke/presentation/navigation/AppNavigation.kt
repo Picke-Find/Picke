@@ -45,6 +45,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         homeGraph(
+            onNavigateToBattle = { battleId ->
+                navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
+            },
             onTabClick = onTabClick,
             tabReselectEvents = homeTabReselectEvents
         )
