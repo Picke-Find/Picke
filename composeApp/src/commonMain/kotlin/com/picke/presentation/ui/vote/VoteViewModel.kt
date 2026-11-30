@@ -66,13 +66,11 @@ class VoteViewModel(
 
             VoteUiAction.BackClick -> sendEvent(VoteUiEvent.NavigateBack)
 
-            VoteUiAction.ShareClick -> if (state.isShareLinkFetchNeeded) fetchShareLink(state)
+            VoteUiAction.ShareClick -> fetchShareLink(state)
 
-            VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) submitVote(state)
+            VoteUiAction.SubmitClick -> submitVote(state)
 
-            is VoteUiAction.ShareChannelClick -> {
-                if (action.channel != ShareChannel.INSTAGRAM) shareBattle(state, action.channel)
-            }
+            is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
 
             is VoteUiAction.InstagramCaptureReceive -> {
                 shareBattle(state, ShareChannel.INSTAGRAM, action.image)
@@ -100,6 +98,8 @@ class VoteViewModel(
     }
 
     private fun fetchShareLink(state: VoteUiState) {
+        if (!state.isShareLinkFetchNeeded) return
+
         viewModelScope.launch {
             getBattleShareLinkUseCase(battleId.toInt())
                 .onSuccess { shareLink ->
@@ -118,6 +118,8 @@ class VoteViewModel(
     }
 
     private fun submitVote(state: VoteUiState) {
+        if (!state.isSubmitEnabled) return
+
         val optionId = state.selectedOptionId ?: return
 
         viewModelScope.launch {
@@ -147,6 +149,8 @@ class VoteViewModel(
         channel: ShareChannel,
         capturedImage: ImageBitmap? = null
     ) {
+        if (channel == ShareChannel.INSTAGRAM && capturedImage == null) return
+
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val isShared = shareToChannel(state, channel, capturedImage)
             if (isShared) completeShare(channel) else sendEvent(VoteUiEvent.ShowActionFailedToast)

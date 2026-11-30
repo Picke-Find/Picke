@@ -25,5 +25,5 @@ sealed interface VoteUiAction {
 
     data object PointShortageDismiss : StateOnly
 
-    data class InstagramCaptureReceive(val image: ImageBitmap?) : VoteUiAction
+    data class InstagramCaptureReceive(val image: ImageBitmap) : VoteUiAction
 }
