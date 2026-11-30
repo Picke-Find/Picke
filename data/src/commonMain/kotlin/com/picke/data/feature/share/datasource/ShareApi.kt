@@ -1,0 +1,18 @@
+package com.picke.data.feature.share.datasource
+
+import com.picke.data.common.model.BaseResponse
+import com.picke.data.feature.share.model.ShareUrlDto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+
+internal class ShareApi(
+    private val httpClient: HttpClient
+) {
+
+    suspend fun getBattleShareLink(battleId: Int): BaseResponse<ShareUrlDto> =
+        httpClient.get("api/v1/share/battle") {
+            parameter("battleId", battleId)
+        }.body()
+}

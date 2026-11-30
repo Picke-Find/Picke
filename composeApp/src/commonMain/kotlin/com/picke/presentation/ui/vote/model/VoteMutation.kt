@@ -10,5 +10,10 @@ internal sealed interface VoteMutation {
 
     data object BattleDetailLoadFailed : VoteMutation
 
+    data class ShareLinkLoaded(
+        val shareUrl: String,
+        val kakaoShareContent: KakaoShareContent?
+    ) : RequestFinished
+
     data object PointShortage : RequestFinished
 }

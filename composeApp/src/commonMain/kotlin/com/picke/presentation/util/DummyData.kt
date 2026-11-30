@@ -206,6 +206,7 @@ object DummyData {
 
     val dummyBattleDetail = BattleDetailUiModel(
         title = "인간의 본성은 선한가, 악한가?",
+        summary = "맹자의 성선설과 순자의 성악설, 당신의 선택은?",
         description = "맹자와 순자, 두 철학자의 입장을 듣고 당신의 생각을 골라 보세요.",
         thumbnailUrl = "",
         tags = listOf("철학", "윤리"),

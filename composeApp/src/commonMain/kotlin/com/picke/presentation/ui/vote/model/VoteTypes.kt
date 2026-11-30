@@ -4,3 +4,8 @@ enum class VoteType {
     PRE,
     POST
 }
+
+enum class InstagramStoryBackground {
+    LIGHT,
+    DARK
+}
