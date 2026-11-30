@@ -72,9 +72,7 @@ class VoteViewModel(
 
             is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
 
-            is VoteUiAction.InstagramCaptureReceive -> {
-                shareBattle(state, ShareChannel.INSTAGRAM, action.image)
-            }
+            is VoteUiAction.InstagramCaptureReceive -> shareBattle(state, ShareChannel.INSTAGRAM, action.image)
         }
     }
 
@@ -129,13 +127,9 @@ class VoteViewModel(
                 isPreVote = state.voteType == VoteType.PRE
             ).onSuccess { result ->
                 when (result) {
-                    SubmitVoteResult.Success -> {
-                        sendEvent(VoteUiEvent.NavigateToNextStep(battleId))
-                    }
+                    SubmitVoteResult.Success -> sendEvent(VoteUiEvent.NavigateToNextStep(battleId))
 
-                    SubmitVoteResult.InsufficientPoints -> {
-                        _uiState.update { reduce(it, VoteMutation.PointShortage) }
-                    }
+                    SubmitVoteResult.InsufficientPoints -> _uiState.update { reduce(it, VoteMutation.PointShortage) }
                 }
             }.onFailure {
                 _uiState.update { reduce(it, VoteMutation.RequestFailed) }
@@ -166,9 +160,7 @@ class VoteViewModel(
         val kakaoShareContent = state.kakaoShareContent
 
         return when (channel) {
-            ShareChannel.KAKAO -> {
-                kakaoShareContent != null && battleSharer.shareToKakao(kakaoShareContent)
-            }
+            ShareChannel.KAKAO -> kakaoShareContent != null && battleSharer.shareToKakao(kakaoShareContent)
 
             ShareChannel.INSTAGRAM -> {
                 capturedImage != null && battleSharer.shareToInstagramStory(
@@ -177,9 +169,7 @@ class VoteViewModel(
                 )
             }
 
-            ShareChannel.LINK -> {
-                shareUrl != null && battleSharer.copyLink(shareUrl)
-            }
+            ShareChannel.LINK -> shareUrl != null && battleSharer.copyLink(shareUrl)
         }
     }
 

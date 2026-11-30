@@ -55,9 +55,7 @@ class HomeViewModel(
                 }
             }
 
-            is HomeUiAction.BattleClick -> {
-                sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))
-            }
+            is HomeUiAction.BattleClick -> sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))
         }
     }
 

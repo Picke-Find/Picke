@@ -81,9 +81,7 @@ private class BrowserSocialLoginLauncher(
         replacePath(HOME_PATH)
 
         return when {
-            error == ERROR_ACCESS_DENIED -> {
-                SocialLoginResult.Cancelled
-            }
+            error == ERROR_ACCESS_DENIED -> SocialLoginResult.Cancelled
 
             authCode.isEmpty() || state.isEmpty() || state != savedState -> {
                 SocialLoginResult.Failure(provider)
@@ -110,9 +108,7 @@ private class BrowserSocialLoginLauncher(
                 "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
                 "&state=$state"
         return when (provider) {
-            Provider.KAKAO -> {
-                "$KAKAO_AUTHORIZE_URL?$query&prompt=$PROMPT_LOGIN"
-            }
+            Provider.KAKAO -> "$KAKAO_AUTHORIZE_URL?$query&prompt=$PROMPT_LOGIN"
 
             Provider.GOOGLE -> {
                 "$GOOGLE_AUTHORIZE_URL?$query" +

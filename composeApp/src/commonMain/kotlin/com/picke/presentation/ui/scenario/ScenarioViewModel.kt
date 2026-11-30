@@ -77,15 +77,11 @@ class ScenarioViewModel(
 
             ScenarioUiAction.FinalVoteClick -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
 
-            is ScenarioUiAction.Seek -> {
-                seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
-            }
+            is ScenarioUiAction.Seek -> seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
 
             ScenarioUiAction.SpeedClick -> audioPlayer.setPlaybackSpeed(state.nextPlaybackSpeed)
 
-            ScenarioUiAction.RewindClick -> {
-                seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
-            }
+            ScenarioUiAction.RewindClick -> seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
 
             ScenarioUiAction.PlayPauseClick -> togglePlayPause()
 
@@ -95,9 +91,7 @@ class ScenarioViewModel(
 
             ScenarioUiAction.ReviewConfirm -> seekAndPlay(0L)
 
-            ScenarioUiAction.FinalVoteConfirm -> {
-                sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
-            }
+            ScenarioUiAction.FinalVoteConfirm -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
 
             ScenarioUiAction.ScreenStop -> audioPlayer.pause()
         }

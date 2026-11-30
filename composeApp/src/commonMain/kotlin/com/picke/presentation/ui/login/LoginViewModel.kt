@@ -53,13 +53,9 @@ class LoginViewModel(
                 if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.GOOGLE))
             }
 
-            LoginUiAction.TermsAgreeClick -> {
-                state.isNewUser?.let { isNewUser -> agreeTerms(isNewUser) }
-            }
+            LoginUiAction.TermsAgreeClick -> state.isNewUser?.let { isNewUser -> agreeTerms(isNewUser) }
 
-            is LoginUiAction.SocialLoginResultReceive -> {
-                handleSocialLoginResult(action.result)
-            }
+            is LoginUiAction.SocialLoginResultReceive -> handleSocialLoginResult(action.result)
         }
     }
 
@@ -108,9 +104,7 @@ class LoginViewModel(
                 sendEvent(socialLoginFailedEvent(result.provider))
             }
 
-            SocialLoginResult.Cancelled -> {
-                _uiState.update { reduce(it, LoginMutation.SocialLoginCancelled) }
-            }
+            SocialLoginResult.Cancelled -> _uiState.update { reduce(it, LoginMutation.SocialLoginCancelled) }
         }
     }
 

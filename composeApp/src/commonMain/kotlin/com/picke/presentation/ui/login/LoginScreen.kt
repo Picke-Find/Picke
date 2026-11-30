@@ -69,25 +69,15 @@ fun LoginScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is LoginUiEvent.NavigateToMain -> {
-                    onNavigateToMain(event.isNewUser)
-                }
+                is LoginUiEvent.NavigateToMain -> onNavigateToMain(event.isNewUser)
 
-                is LoginUiEvent.LaunchSocialLogin -> {
-                    socialLoginLauncher.launch(event.provider)
-                }
+                is LoginUiEvent.LaunchSocialLogin -> socialLoginLauncher.launch(event.provider)
 
-                LoginUiEvent.ShowKakaoLoginFailedToast -> {
-                    toastState.show(getString(Res.string.login_kakao_failed))
-                }
+                LoginUiEvent.ShowKakaoLoginFailedToast -> toastState.show(getString(Res.string.login_kakao_failed))
 
-                LoginUiEvent.ShowGoogleLoginFailedToast -> {
-                    toastState.show(getString(Res.string.login_google_failed))
-                }
+                LoginUiEvent.ShowGoogleLoginFailedToast -> toastState.show(getString(Res.string.login_google_failed))
 
-                LoginUiEvent.ShowLoginFailedToast -> {
-                    toastState.show(getString(Res.string.login_retry))
-                }
+                LoginUiEvent.ShowLoginFailedToast -> toastState.show(getString(Res.string.login_retry))
             }
         }
     }

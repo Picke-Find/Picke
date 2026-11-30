@@ -80,9 +80,7 @@ fun ScenarioScreen(
 
                 is ScenarioUiEvent.NavigateToNextStep -> onNavigateToNextStep(event.battleId)
 
-                ScenarioUiEvent.ShowLoadFailedToast -> {
-                    toastState.show(getString(Res.string.toast_load_failed))
-                }
+                ScenarioUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
         }
     }

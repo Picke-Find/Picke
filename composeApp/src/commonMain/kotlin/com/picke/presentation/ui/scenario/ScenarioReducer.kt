@@ -29,11 +29,13 @@ internal fun reduce(
 
     ScenarioUiAction.SpeedClick -> state.copy(playbackSpeed = state.nextPlaybackSpeed)
 
-    ScenarioUiAction.ReviewConfirm -> state.copy(
-        pastScripts = emptyList(),
-        scripts = state.pastScripts + state.scripts,
-        isFinalVoteDialogVisible = false
-    )
+    ScenarioUiAction.ReviewConfirm -> {
+        state.copy(
+            pastScripts = emptyList(),
+            scripts = state.pastScripts + state.scripts,
+            isFinalVoteDialogVisible = false
+        )
+    }
 
     ScenarioUiAction.FinalVoteConfirm -> state.copy(isFinalVoteDialogVisible = false)
 
@@ -63,18 +65,22 @@ internal fun reduce(
 
     is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
 
-    ScenarioMutation.ScenarioFinished -> state.copy(
-        isFinished = true,
-        isFinalVoteDialogVisible = true
-    )
+    ScenarioMutation.ScenarioFinished -> {
+        state.copy(
+            isFinished = true,
+            isFinalVoteDialogVisible = true
+        )
+    }
 
     is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
 
     is ScenarioMutation.PlaybackErrorChanged -> state.copy(isAudioErrorVisible = mutation.hasError)
 
-    is ScenarioMutation.PlaybackSynced -> state.copy(
-        currentPositionMs = mutation.positionMs,
-        maxListenedPositionMs = maxOf(state.maxListenedPositionMs, mutation.positionMs),
-        totalDurationMs = mutation.totalDurationMs
-    )
+    is ScenarioMutation.PlaybackSynced -> {
+        state.copy(
+            currentPositionMs = mutation.positionMs,
+            maxListenedPositionMs = maxOf(state.maxListenedPositionMs, mutation.positionMs),
+            totalDurationMs = mutation.totalDurationMs
+        )
+    }
 }

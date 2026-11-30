@@ -11,15 +11,17 @@ internal fun reduce(state: HomeUiState, action: HomeUiAction): HomeUiState = whe
 }
 
 internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = when (mutation) {
-    is HomeMutation.HomeLoaded -> state.copy(
-        isLoading = false,
-        isRefreshing = false,
-        editorPicks = mutation.editorPicks,
-        trendingBattles = mutation.trendingBattles,
-        bestBattles = mutation.bestBattles,
-        bestComments = mutation.bestComments,
-        newBattles = mutation.newBattles
-    )
+    is HomeMutation.HomeLoaded -> {
+        state.copy(
+            isLoading = false,
+            isRefreshing = false,
+            editorPicks = mutation.editorPicks,
+            trendingBattles = mutation.trendingBattles,
+            bestBattles = mutation.bestBattles,
+            bestComments = mutation.bestComments,
+            newBattles = mutation.newBattles
+        )
+    }
 
     HomeMutation.HomeLoadFailed -> state.copy(isLoading = false, isRefreshing = false)
 
