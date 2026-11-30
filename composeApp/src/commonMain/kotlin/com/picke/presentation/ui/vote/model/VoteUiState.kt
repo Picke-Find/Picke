@@ -10,6 +10,7 @@ data class VoteUiState(
     val selectedOptionId: Long? = null,
     val shareChannels: List<ShareChannel> = emptyList(),
     val shareUrl: String? = null,
+    val kakaoShareContent: KakaoShareContent? = null,
     val isShareDialogVisible: Boolean = false,
     val isPointShortageDialogVisible: Boolean = false
 ) {

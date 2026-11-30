@@ -73,6 +73,8 @@
     <string name="share_dialog_instagram">인스타그램</string>
     <string name="share_dialog_copy_link">링크 복사</string>
     <string name="share_link_copied">링크가 클립보드에 복사되었습니다.</string>
+    <string name="share_kakao_battle_title">💥 배틀 주제: %1$s</string>
+    <string name="share_kakao_battle_button">배틀 참여하러 가기🙆‍♂️</string>
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>

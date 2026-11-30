@@ -13,6 +13,7 @@ plugins {
 val appConfigKeys = listOf(
     "KAKAO_REST_API_KEY",
     "KAKAO_DEBUG_APPKEY",
+    "KAKAO_JS_KEY",
     "GOOGLE_WEB_CLIENT_ID",
     "GOOGLE_OAUTH_REDIRECT_URL",
     "TERMS_OF_SERVICE_URL",
@@ -137,6 +138,7 @@ kotlin {
             dependencies {
                 implementation(libs.androidx.media3.exoplayer)
                 implementation(libs.kakao.sdk.user)
+                implementation(libs.kakao.sdk.share)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.credentials)
                 implementation(libs.androidx.credentials.play.services.auth)

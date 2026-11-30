@@ -9,12 +9,16 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.ui.vote.model.KakaoShareContent
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.ui.vote.model.VoteUiAction
 import com.picke.presentation.ui.vote.model.VoteUiEvent
 import com.picke.presentation.ui.vote.model.VoteUiState
 import com.picke.presentation.ui.vote.model.toUiModel
+import com.picke.resources.Res
+import com.picke.resources.share_kakao_battle_button
+import com.picke.resources.share_kakao_battle_title
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class VoteViewModel(
     voteType: VoteType,
@@ -59,11 +64,11 @@ class VoteViewModel(
 
             VoteUiAction.BackClick -> sendEvent(VoteUiEvent.NavigateBack)
 
-            VoteUiAction.ShareClick -> if (state.isShareLinkFetchNeeded) fetchShareLink()
+            VoteUiAction.ShareClick -> if (state.isShareLinkFetchNeeded) fetchShareLink(state)
 
             VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) submitVote(state)
 
-            is VoteUiAction.ShareChannelClick -> shareBattle(state.shareUrl, action.channel)
+            is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
         }
     }
 
@@ -86,11 +91,17 @@ class VoteViewModel(
         }
     }
 
-    private fun fetchShareLink() {
+    private fun fetchShareLink(state: VoteUiState) {
         viewModelScope.launch {
             getBattleShareLinkUseCase(battleId.toInt())
-                .onSuccess { shareUrl ->
-                    _uiState.update { reduce(it, VoteMutation.ShareLinkLoaded(shareUrl.shareUrl)) }
+                .onSuccess { shareLink ->
+                    val kakaoShareContent = createKakaoShareContent(state, shareLink.shareUrl)
+                    _uiState.update {
+                        reduce(
+                            it,
+                            VoteMutation.ShareLinkLoaded(shareLink.shareUrl, kakaoShareContent)
+                        )
+                    }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, VoteMutation.RequestFailed) }
@@ -123,25 +134,55 @@ class VoteViewModel(
         }
     }
 
-    private fun shareBattle(shareUrl: String?, channel: ShareChannel) {
-        if (shareUrl == null) {
-            sendEvent(VoteUiEvent.ShowActionFailedToast)
-            return
-        }
-
+    private fun shareBattle(state: VoteUiState, channel: ShareChannel) {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isShared = when (channel) {
-                ShareChannel.KAKAO, ShareChannel.INSTAGRAM -> false
-                ShareChannel.LINK -> battleSharer.copyLink(shareUrl)
-            }
+            val isShared = shareToChannel(state, channel)
             if (isShared) completeShare(channel) else sendEvent(VoteUiEvent.ShowActionFailedToast)
+        }
+    }
+
+    private suspend fun shareToChannel(state: VoteUiState, channel: ShareChannel): Boolean {
+        val shareUrl = state.shareUrl ?: return false
+        val kakaoShareContent = state.kakaoShareContent
+
+        return when (channel) {
+            ShareChannel.KAKAO -> {
+                kakaoShareContent != null && battleSharer.shareToKakao(kakaoShareContent)
+            }
+
+            ShareChannel.INSTAGRAM -> {
+                false
+            }
+
+            ShareChannel.LINK -> {
+                battleSharer.copyLink(shareUrl)
+            }
         }
     }
 
     private fun completeShare(channel: ShareChannel) {
         when (channel) {
             ShareChannel.KAKAO, ShareChannel.INSTAGRAM -> Unit
+
             ShareChannel.LINK -> sendEvent(VoteUiEvent.ShowLinkCopiedToast)
         }
+    }
+
+    private suspend fun createKakaoShareContent(
+        state: VoteUiState,
+        shareUrl: String
+    ): KakaoShareContent? {
+        val battleDetail = state.battleDetail ?: return null
+        val imageUrl = battleDetail.thumbnailUrl ?: return null
+        val description =
+            if (state.voteType == VoteType.PRE) battleDetail.summary else battleDetail.description
+
+        return KakaoShareContent(
+            title = getString(Res.string.share_kakao_battle_title, battleDetail.title),
+            description = description,
+            imageUrl = imageUrl,
+            linkUrl = shareUrl,
+            buttonTitle = getString(Res.string.share_kakao_battle_button)
+        )
     }
 }

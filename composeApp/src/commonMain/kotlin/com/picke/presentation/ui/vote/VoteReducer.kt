@@ -36,7 +36,10 @@ internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState {
 
         VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
 
-        is VoteMutation.ShareLinkLoaded -> state.copy(shareUrl = mutation.shareUrl)
+        is VoteMutation.ShareLinkLoaded -> state.copy(
+            shareUrl = mutation.shareUrl,
+            kakaoShareContent = mutation.kakaoShareContent
+        )
 
         VoteMutation.PointShortage -> state.copy(isPointShortageDialogVisible = true)
     }
