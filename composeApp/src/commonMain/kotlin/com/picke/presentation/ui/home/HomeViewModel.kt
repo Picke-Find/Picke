@@ -48,16 +48,9 @@ class HomeViewModel(
 
     private fun handleSideEffect(state: HomeUiState, action: HomeUiAction) {
         when (action) {
-            HomeUiAction.Refresh -> {
-                if (!state.isRefreshing) {
-                    fetchHome()
-                    fetchAlarmStatus()
-                }
-            }
+            HomeUiAction.Refresh -> refresh(state)
 
-            is HomeUiAction.BattleClick -> {
-                sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))
-            }
+            is HomeUiAction.BattleClick -> sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))
         }
     }
 
@@ -96,5 +89,12 @@ class HomeViewModel(
                     _uiState.update { reduce(it, HomeMutation.AlarmStatusLoaded(hasUnread)) }
                 }
         }
+    }
+
+    private fun refresh(state: HomeUiState) {
+        if (state.isRefreshing) return
+
+        fetchHome()
+        fetchAlarmStatus()
     }
 }

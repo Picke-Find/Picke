@@ -45,21 +45,13 @@ class LoginViewModel(
 
     private fun handleSideEffect(state: LoginUiState, action: LoginUiAction) {
         when (action) {
-            LoginUiAction.KakaoLoginClick -> {
-                if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.KAKAO))
-            }
+            LoginUiAction.KakaoLoginClick -> launchSocialLogin(state, Provider.KAKAO)
 
-            LoginUiAction.GoogleLoginClick -> {
-                if (!state.isRequesting) sendEvent(LoginUiEvent.LaunchSocialLogin(Provider.GOOGLE))
-            }
+            LoginUiAction.GoogleLoginClick -> launchSocialLogin(state, Provider.GOOGLE)
 
-            LoginUiAction.TermsAgreeClick -> {
-                state.isNewUser?.let { isNewUser -> agreeTerms(isNewUser) }
-            }
+            LoginUiAction.TermsAgreeClick -> agreeTerms(state)
 
-            is LoginUiAction.SocialLoginResultReceive -> {
-                handleSocialLoginResult(action.result)
-            }
+            is LoginUiAction.SocialLoginResultReceive -> handleSocialLoginResult(action.result)
         }
     }
 
@@ -88,7 +80,15 @@ class LoginViewModel(
         }
     }
 
-    private fun agreeTerms(isNewUser: Boolean) {
+    private fun launchSocialLogin(state: LoginUiState, provider: Provider) {
+        if (state.isRequesting) return
+
+        sendEvent(LoginUiEvent.LaunchSocialLogin(provider))
+    }
+
+    private fun agreeTerms(state: LoginUiState) {
+        val isNewUser = state.isNewUser ?: return
+
         preferencesUseCases.saveTermsAgreed()
         sendEvent(LoginUiEvent.NavigateToMain(isNewUser = isNewUser))
     }

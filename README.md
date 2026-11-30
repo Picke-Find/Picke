@@ -1,141 +1,77 @@
 # Picke
 
-Picke(픽케)의 Compose Multiplatform 프로젝트입니다. Android·iOS·웹을 한 코드로 개발합니다.
+Picke(픽케)는 논쟁적인 주제에 대한 관점을 나누는 서비스입니다. 주제마다 두 입장이 맞서는 배틀이 열리고, 사용자는 투표하고 철학자들의 토론을 들은 뒤 다시 투표하며 생각이 어떻게 바뀌었는지 확인합니다.
 
-- Kotlin 2.4.21, Compose Multiplatform 1.12.2, material3 1.9.0, Gradle 9.3.1, AGP 9.1.1
-- 타깃: 웹(`wasmJs`), Android(compileSdk 37, minSdk 26), iOS(`iosArm64`, `iosSimulatorArm64`)
+이 저장소는 Picke의 Android·iOS·웹 앱을 Compose Multiplatform 한 코드로 만드는 프로젝트입니다. 기존 Android 앱의 화면을 공용 코드로 옮기고 있으며, 웹부터 배포한 뒤 기존 Android·iOS 앱을 이 코드로 교체합니다.
 
-## 폴더 구조
+## 배틀 한 사이클
 
-```
-composeApp/                 # 공용 모듈
-└── src/
-    ├── commonMain/         # 세 플랫폼 공용: 화면, 테마
-    ├── mobileMain/         # Android·iOS 공용: 전체 폰트
-    ├── iosMain/            # iOS 전용: MainViewController
-    └── wasmJsMain/         # 웹 전용: 진입점, index.html, 서브셋 폰트
-domain/                     # domain 모듈: 모델, Repository 인터페이스, UseCase
-data/                       # data 모듈: API 호출, 저장소 (domain에만 의존)
-androidApp/                 # Android 앱 껍데기 (MainActivity)
-iosApp/                     # iOS 앱 껍데기 (Xcode 프로젝트)
-tools/
-└── import-fonts.sh         # 폰트 복사와 웹용 서브셋 만들기
-```
+| 단계 | 내용 |
+| --- | --- |
+| 사전 투표 | 주제와 두 입장을 보고 처음 생각을 고릅니다. |
+| 시나리오 | 두 철학자의 토론을 오디오와 대본으로 듣습니다. 중간에 입장을 고르면 이야기가 갈립니다. |
+| 최종 투표 | 토론을 들은 뒤의 생각을 다시 고릅니다. |
+| 관점·댓글 | 다른 사용자의 관점을 읽고 의견을 남깁니다. |
 
-화면과 로직은 `commonMain`에 한 벌만 둡니다. 플랫폼마다 다른 것은 진입점과 폰트입니다.
+## 한 코드로 세 플랫폼
 
-| | 웹 | Android | iOS |
+화면과 로직은 공용 코드에 한 벌만 둡니다. 웹도 HTML로 다시 만들지 않고 같은 Compose 화면을 WebAssembly로 브라우저에 그립니다. 그래서 화면 하나를 고치면 세 플랫폼에 함께 반영됩니다.
+
+플랫폼마다 다를 수밖에 없는 기능은 공용 코드에 인터페이스만 두고 구현을 플랫폼별로 나눕니다. 화면과 ViewModel은 인터페이스만 알기 때문에 어느 플랫폼에서 도는지 신경 쓰지 않습니다.
+
+| 기능 | 웹 | Android | iOS |
 | --- | --- | --- | --- |
-| 진입점 | `wasmJsMain`의 `Main.kt` | `androidApp`의 `MainActivity` | `iosApp`의 `ContentView.swift` |
-| 폰트 | 서브셋 | 전체 | 전체 |
+| 오디오 재생 | 브라우저 오디오 | Media3 | AVPlayer |
+| 소셜 로그인 | 로그인 페이지로 갔다가 돌아오는 방식 | 카카오·구글 SDK | 카카오·구글 SDK |
+| 배틀 공유 | 카카오 JavaScript SDK, 클립보드 | 카카오 SDK, 인스타그램 스토리 | 카카오 SDK |
+| 토큰 저장 | 브라우저 저장소 | 기기 저장소 | 기기 저장소 |
+| 폰트 | 첫 로딩을 줄인 서브셋 | 전체 폰트 | 전체 폰트 |
 
-## 준비
-
-- JDK 17 이상
-- Android: Android SDK. 루트의 `local.properties`에 `sdk.dir`이 있거나 `ANDROID_HOME`이 설정돼 있어야 합니다. Android Studio로 열면 `sdk.dir`이 자동으로 들어갑니다.
-- iOS: Xcode
-- 웹: 따로 설치할 것이 없습니다. 첫 빌드 때 Gradle이 Node.js·Yarn·Binaryen을 내려받습니다. 배포에는 `npx`(Node.js)가 필요합니다.
-
-## 실행
-
-### 웹
-
-```bash
-./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+```
+composeApp/                 # 공용 모듈 (화면, 테마, DI 조립)
+└── src/
+    ├── commonMain/         # 세 플랫폼 공용
+    ├── mobileMain/         # Android·iOS 공용
+    ├── androidMain/        # Android 전용 구현
+    ├── iosMain/            # iOS 전용 구현
+    └── wasmJsMain/         # 웹 전용 구현, 진입점
+domain/                     # 모델, Repository 인터페이스, UseCase
+data/                       # API 호출, 저장소
+androidApp/                 # Android 앱 껍데기
+iosApp/                     # iOS 앱 껍데기 (Xcode 프로젝트)
 ```
 
-브라우저가 열리고 `http://localhost:8080`에서 실행됩니다. 소스를 고칠 때 자동으로 다시 빌드하려면 `--continuous`를 붙입니다.
+`androidApp`과 `iosApp`은 공용 화면을 띄우는 진입점만 가진 껍데기이고 화면 코드를 두지 않습니다.
 
-### Android
+## 레이어
 
-```bash
-./gradlew :androidApp:installDebug
-```
+코드는 화면(`composeApp`), `domain`, `data` 세 레이어로 나뉘고 의존은 한 방향으로만 흐릅니다.
 
-debug 빌드의 applicationId는 `com.picke.app.kmp`라 기존 Picke 앱과 한 기기에 함께 설치됩니다.
+- `domain`은 아무것도 의존하지 않습니다. 모델과 Repository 인터페이스, UseCase만 있습니다.
+- `data`는 `domain`에만 의존합니다. 서버 주소나 플랫폼별 저장소 구현을 직접 알지 않고 DI로 넘겨받습니다.
+- 화면은 `data`를 직접 참조하지 않고 `domain`의 UseCase로 데이터를 받습니다.
 
-### iOS
+서버 응답은 레이어를 지날 때마다 그 레이어의 모델로 바뀝니다. `Dto`(서버 응답 형태) → domain 모델(앱이 쓰는 값) → `UiModel`(화면에 그릴 형태) 순서입니다. 앱이 꼭 필요한 값이 응답에 없으면 `data`의 변환 단계에서 조회 실패로 처리해, 화면은 값이 빠진 경우를 따로 다루지 않습니다.
 
-`iosApp/iosApp.xcodeproj`를 Xcode로 열어 실행합니다. 빌드 중에 Gradle이 공용 프레임워크 `ComposeApp`을 만듭니다. 번들 ID와 팀 ID는 `iosApp/Configuration/Config.xcconfig`에서 바꿉니다.
+## 화면 구조 (MVI)
 
-`iosApp`은 Xcode가 없는 환경에서 작성해 빌드를 아직 확인하지 못했습니다.
+모든 화면은 같은 구조를 따릅니다. 상태가 바뀌는 길을 하나로 모아, 화면이 복잡해져도 "이 값이 왜 이렇게 됐는지"를 한 곳에서 따라갈 수 있게 하려는 것입니다.
 
-## 웹 배포 (Cloudflare Pages)
+| 요소 | 역할 |
+| --- | --- |
+| `UiState` | 화면이 그릴 지속 상태 |
+| `UiAction` | 사용자가 한 일 (누름, 입력 등) |
+| `Mutation` | 서버 응답, 플레이어 상태처럼 화면이 직접 보내지 않는 변화 |
+| `reduce` | 이전 상태와 Action·Mutation으로 다음 상태를 만드는 순수 함수 |
+| `UiEvent` | 화면 이동, 토스트 같은 한 번짜리 동작 |
 
-CI가 없어서 로컬에서 빌드한 뒤 CLI로 올립니다. 배포 주소와 프로젝트 이름은 저장소에 적지 않습니다.
+화면은 ViewModel의 `onAction` 하나만 부릅니다. ViewModel은 `reduce`로 상태를 바꾸고, 서버 요청이나 화면 이동 같은 부수 효과는 따로 처리합니다. 상태 변경이 순수 함수에 모여 있어 서버나 플랫폼 없이도 동작을 따져 볼 수 있습니다.
 
-배포용 빌드:
+## 웹에서 달라지는 점
 
-```bash
-./gradlew :composeApp:wasmJsBrowserDistribution
-```
+같은 화면을 브라우저에 그리면서 생기는 제약은 공용 코드의 구조로 풉니다.
 
-결과는 `composeApp/build/dist/wasmJs/productionExecutable/`에 정적 파일(html, js, wasm, 폰트)로 나옵니다.
-
-배포용 빌드는 운영 서버 주소로 만들어집니다. 미리보기 주소에서 개발 서버로 확인할 때는 `-Ppicke.apiServer=debug`를 붙입니다(`release`도 쓸 수 있음).
-
-```bash
-./gradlew :composeApp:wasmJsBrowserDistribution -Ppicke.apiServer=debug
-```
-
-처음 한 번:
-
-1. Cloudflare 계정을 만들고 로그인합니다.
-
-   ```bash
-   npx wrangler login
-   ```
-
-2. Pages 프로젝트를 만듭니다. `<프로젝트 이름>`이 기본 배포 주소의 앞부분이 됩니다.
-
-   ```bash
-   npx wrangler pages project create <프로젝트 이름> --production-branch main
-   ```
-
-배포할 때마다 배포용 빌드를 한 뒤 올립니다.
-
-```bash
-npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --project-name <프로젝트 이름> --branch main
-```
-
-- `--branch main`이 운영 배포입니다. 다른 이름을 넣으면 미리보기 주소로 올라갑니다. 이 값은 Cloudflare의 배포 구분이고 git 브랜치와는 상관없습니다.
-- 미리보기는 작업 브랜치와 상관없이 항상 `--branch preview`로 올립니다. 같은 이름이면 미리보기 주소가 바뀌지 않아, 로그인 리디렉션과 서버 허용 목록을 한 번만 등록하면 됩니다. 미리보기 빌드는 개발 서버로 만듭니다(`-Ppicke.apiServer=debug`).
-
-  ```bash
-  npx wrangler pages deploy composeApp/build/dist/wasmJs/productionExecutable --project-name <프로젝트 이름> --branch preview
-  ```
-- 로그인에서 돌아오는 경로(`/oauth/…`)는 Cloudflare Pages가 없는 경로에도 `index.html`을 돌려주는 기본 동작으로 처리됩니다. 다른 호스팅으로 옮기면 같은 설정이 필요합니다.
-
-## 설정값
-
-서버 주소 같은 값은 루트의 `local.properties`(커밋하지 않음)에 두고, 빌드가 `com.picke.config.AppConfig` 상수로 만듭니다. 세 플랫폼이 같은 값을 씁니다.
-
-웹 빌드에 들어간 값은 모두 브라우저에 공개됩니다. 공개돼도 되는 값만 넣습니다. 파일이나 키가 없으면 빈 문자열로 빌드됩니다.
-
-## Picke-android에서 가져오는 것
-
-스크립트는 기본으로 옆 폴더 `../Picke-android`를 읽고, 다른 위치면 경로를 인자로 줍니다.
-
-### 폰트
-
-Pretendard 5개 굵기를 가져옵니다. 한 번 가져온 파일이 저장소에 들어 있으므로, 글자 범위나 폰트 버전을 바꿀 때만 다시 실행합니다.
-
-| 대상 | 위치 | 한글 범위 |
-| --- | --- | --- |
-| Android·iOS | `composeApp/src/mobileMain/composeResources/font/` | 전체 폰트 그대로 |
-| 웹 Regular·Medium | `composeApp/src/wasmJsMain/composeResources/font/` | 11,172자 전체 |
-| 웹 SemiBold·Bold·ExtraBold | 같은 폴더 | 2,350자 (KS X 1001). 범위 밖 글자는 빈 네모로 보임 |
-
-웹은 첫 로딩을 줄이려고 서브셋을 씁니다. Compose 웹은 woff2를 읽지 못할 가능성이 높아 OTF로 두고, 전송 압축은 호스팅에 맡깁니다.
-
-서브셋을 만들려면 `pyftsubset`(fonttools)이 필요합니다.
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install fonttools
-```
-
-```bash
-PATH="$PWD/.venv/bin:$PATH" tools/import-fonts.sh
-```
-
-폰트 파일 이름이나 리소스 패키지(`compose.resources`의 `packageOfResClass`)를 바꾸면 `index.html`의 사전 로딩 경로도 함께 바꿉니다.
+- 브라우저는 클립보드 쓰기나 공유 창 열기를 사용자가 누른 순간의 호출 안에서만 허용합니다. 이런 동작은 화면으로 이벤트를 넘기지 않고 누른 동작 안에서 바로 실행하며, 필요한 서버 값은 미리 불러 둡니다.
+- 오디오는 사용자가 한 번 누른 뒤에야 재생할 수 있습니다. 시나리오가 분기에서 다른 오디오로 넘어갈 때도 이 제약 안에서 이어 재생되도록 공용 오디오 인터페이스를 설계했습니다.
+- 로그인은 SDK 대신 로그인 페이지로 갔다가 돌아오는 방식이라, 돌아온 주소에서 로그인 결과를 이어받습니다.
+- 웹 빌드에 들어간 값은 모두 브라우저에 공개되므로 공개돼도 되는 값만 빌드에 넣습니다.

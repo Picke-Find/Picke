@@ -22,26 +22,30 @@ internal data class VoteScreenStyle(
 
 @Composable
 internal fun voteScreenStyle(voteType: VoteType): VoteScreenStyle = when (voteType) {
-    VoteType.PRE -> VoteScreenStyle(
-        submitText = Res.string.prevote,
-        containerColor = PickeTheme.colors.surfaceBeigeDefault,
-        titleColor = PickeTheme.colors.colorTextBasic,
-        descriptionColor = PickeTheme.colors.colorTextBody,
-        fixedDescription = null,
-        shimmerBaseColor = null,
-        shimmerHighlightColor = null,
-        loadingBackIconColor = PickeTheme.colors.textDefault
-    )
+    VoteType.PRE -> {
+        VoteScreenStyle(
+            submitText = Res.string.prevote,
+            containerColor = PickeTheme.colors.surfaceBeigeDefault,
+            titleColor = PickeTheme.colors.colorTextBasic,
+            descriptionColor = PickeTheme.colors.colorTextBody,
+            fixedDescription = null,
+            shimmerBaseColor = null,
+            shimmerHighlightColor = null,
+            loadingBackIconColor = PickeTheme.colors.textDefault
+        )
+    }
 
-    VoteType.POST -> VoteScreenStyle(
-        submitText = Res.string.postvote,
-        // TODO: 토큰 동기화 - 최종 투표 화면 검정(#000000)
-        containerColor = PickeTheme.colors.gray900,
-        titleColor = PickeTheme.colors.colorTextInverse,
-        descriptionColor = PickeTheme.colors.colorTextMuted,
-        fixedDescription = Res.string.vote_post_description,
-        shimmerBaseColor = PickeTheme.colors.gray600,
-        shimmerHighlightColor = PickeTheme.colors.gray400,
-        loadingBackIconColor = PickeTheme.colors.colorIconInverse
-    )
+    VoteType.POST -> {
+        VoteScreenStyle(
+            submitText = Res.string.postvote,
+            // TODO: 토큰 동기화 - 최종 투표 화면 검정(#000000)
+            containerColor = PickeTheme.colors.gray900,
+            titleColor = PickeTheme.colors.colorTextInverse,
+            descriptionColor = PickeTheme.colors.colorTextMuted,
+            fixedDescription = Res.string.vote_post_description,
+            shimmerBaseColor = PickeTheme.colors.gray600,
+            shimmerHighlightColor = PickeTheme.colors.gray400,
+            loadingBackIconColor = PickeTheme.colors.colorIconInverse
+        )
+    }
 }

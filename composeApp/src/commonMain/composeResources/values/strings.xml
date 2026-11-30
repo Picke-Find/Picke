@@ -13,6 +13,8 @@
     <!-- 공통 -->
     <string name="toast_load_failed">정보를 불러오지 못했어요</string>
     <string name="toast_action_failed">요청을 처리하지 못했어요</string>
+    <string name="dialog_confirm">네, 확인합니다</string>
+    <string name="dialog_dismiss">뒤로가기</string>
     <string name="missing_value">-</string>
     <string name="empty_state_logo">빈 화면 로고</string>
 
@@ -87,9 +89,12 @@
     <string name="scenario_audio_replay">다시듣기</string>
     <string name="scenario_audio_playback_speed">배속</string>
     <string name="scenario_audio_load_error">오디오를 불러오는 중 문제가 발생했어요</string>
+    <string name="scenario_option_guide_select">당신의 입장을 선택해주세요</string>
+    <string name="scenario_option_guide_selected">아래가 당신의 선택입니다.</string>
+    <string name="scenario_option_confirm">입장 선택하기</string>
+    <string name="scenario_go_to_final_vote">최종투표 하러가기</string>
+    <string name="scenario_final_vote_dialog_message">최종투표하고 투표 결과를 확인하시겠습니까?</string>
+    <string name="scenario_final_vote_dialog_dismiss">최종투표하기</string>
+    <string name="scenario_final_vote_dialog_confirm">다시 들어볼래요</string>
 
-    <!-- 시나리오 오디오 검증 (임시) -->
-    <string name="scenario_test_start">시작</string>
-    <string name="scenario_test_loading">불러오는 중…</string>
-    <string name="scenario_test_finished">재생 끝</string>
 </resources>

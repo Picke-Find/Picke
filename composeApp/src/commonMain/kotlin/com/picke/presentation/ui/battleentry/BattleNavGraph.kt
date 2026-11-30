@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.navigateToTabScreen
+import com.picke.presentation.ui.scenario.ScenarioScreen
 import com.picke.presentation.ui.vote.VoteScreen
 import com.picke.presentation.ui.vote.model.VoteType
 
@@ -44,8 +45,30 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 }
             },
             onNavigateToNextStep = { battleId ->
-                navController.navigate(AppRoute.PostVote.createRoute(battleId)) {
+                navController.navigate(AppRoute.Scenario.createRoute(battleId)) {
                     popUpTo(AppRoute.PreVote.route) { inclusive = true }
+                }
+            }
+        )
+    }
+
+    composable(
+        route = AppRoute.Scenario.route,
+        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
+    ) {
+        ScenarioScreen(
+            onNavigateBack = dropUnlessResumed {
+                if (navController.previousBackStackEntry == null) {
+                    navController.navigate(BottomNavItem.Home.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                } else {
+                    navController.popBackStack()
+                }
+            },
+            onNavigateToNextStep = { battleId ->
+                navController.navigate(AppRoute.PostVote.createRoute(battleId)) {
+                    popUpTo(AppRoute.Scenario.route) { inclusive = true }
                 }
             }
         )

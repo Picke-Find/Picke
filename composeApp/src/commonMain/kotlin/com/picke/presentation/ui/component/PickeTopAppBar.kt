@@ -125,9 +125,7 @@ private fun TopAppBarTitleContent(
     modifier: Modifier = Modifier
 ) {
     when (title) {
-        is PickeTopAppBarTitle.TextTitle -> {
-            TopAppBarTitleText(text = title.text, color = color, modifier = modifier)
-        }
+        is PickeTopAppBarTitle.TextTitle -> TopAppBarTitleText(text = title.text, color = color, modifier = modifier)
 
         PickeTopAppBarTitle.Logo -> {
             Icon(

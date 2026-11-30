@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.picke.presentation.ui.theme.PickeTheme
@@ -25,7 +26,8 @@ fun PickeButton(
     disabledBackgroundColor: Color = PickeTheme.colors.buttonPrimaryBackgroundDisabled,
     textColor: Color = PickeTheme.colors.buttonPrimaryTextDefault,
     disabledTextColor: Color = textColor,
-    minHeight: Dp = ComponentNumberTokens.buttonPrimaryLargeHeight
+    minHeight: Dp = ComponentNumberTokens.buttonPrimaryLargeHeight,
+    textStyle: TextStyle = PickeTheme.typography.bodyLgBold
 ) {
     val contentColor = if (enabled) textColor else disabledTextColor
 
@@ -43,9 +45,8 @@ fun PickeButton(
     ) {
         Text(
             text = text,
-            modifier = modifier,
             color = contentColor,
-            style = PickeTheme.typography.bodyLgBold
+            style = textStyle
         )
     }
 }

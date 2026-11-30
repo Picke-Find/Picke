@@ -146,6 +146,7 @@ class PickeColors {
     val colorBorderBeige: Color = ModeColorTokens.colorBorderBeige
     val colorBorderBeigeDark: Color = ModeColorTokens.colorBorderBeigeDark
     val colorDividerBeige: Color = ModeColorTokens.colorDividerBeige
+    val colorDividerGray: Color = ModeColorTokens.colorDividerGray
     val colorTextBasic: Color = ModeColorTokens.colorTextBasic
     val colorTextBody: Color = ModeColorTokens.colorTextBody
     val colorTextMuted: Color = ModeColorTokens.colorTextMuted
