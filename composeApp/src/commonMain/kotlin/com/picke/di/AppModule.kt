@@ -29,10 +29,12 @@ import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
+import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.vote.BattleSharer
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
 import org.koin.core.module.Module
@@ -70,6 +72,7 @@ private val useCaseModule = module {
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { SubmitVoteUseCase(get()) }
+    factory { GetBattleShareLinkUseCase(get()) }
 }
 
 private val presentationModule = module {
@@ -93,12 +96,14 @@ private val presentationModule = module {
             getBattleStatusUseCase = get()
         )
     }
-    viewModel { (voteType: VoteType) ->
+    viewModel { (voteType: VoteType, battleSharer: BattleSharer) ->
         VoteViewModel(
             voteType = voteType,
+            battleSharer = battleSharer,
             savedStateHandle = get(),
             getBattleDetailUseCase = get(),
-            submitVoteUseCase = get()
+            submitVoteUseCase = get(),
+            getBattleShareLinkUseCase = get()
         )
     }
 }

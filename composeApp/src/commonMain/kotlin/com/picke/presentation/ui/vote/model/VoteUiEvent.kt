@@ -9,4 +9,6 @@ sealed interface VoteUiEvent {
     data object ShowLoadFailedToast : VoteUiEvent
 
     data object ShowActionFailedToast : VoteUiEvent
+
+    data object ShowLinkCopiedToast : VoteUiEvent
 }

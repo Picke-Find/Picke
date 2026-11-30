@@ -14,6 +14,8 @@ import com.picke.data.feature.home.datasource.HomeApi
 import com.picke.data.feature.home.repository.HomeRepositoryImpl
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
 import com.picke.data.feature.perspective.repository.PerspectiveRepositoryImpl
+import com.picke.data.feature.share.datasource.ShareApi
+import com.picke.data.feature.share.repository.ShareRepositoryImpl
 import com.picke.data.feature.vote.datasource.VoteApi
 import com.picke.data.feature.vote.repository.VoteRepositoryImpl
 import com.picke.domain.common.local.LocalPreferencesRepository
@@ -22,6 +24,7 @@ import com.picke.domain.feature.auth.repository.AuthRepository
 import com.picke.domain.feature.battle.repository.BattleRepository
 import com.picke.domain.feature.home.repository.HomeRepository
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
+import com.picke.domain.feature.share.repository.ShareRepository
 import com.picke.domain.feature.vote.repository.VoteRepository
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
@@ -45,6 +48,7 @@ fun dataModule(baseUrl: String): Module = module {
     single { AlarmApi(get()) }
     single { BattleApi(get()) }
     single { VoteApi(get()) }
+    single { ShareApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -60,4 +64,5 @@ fun dataModule(baseUrl: String): Module = module {
     single<AlarmRepository> { AlarmRepositoryImpl(get()) }
     single<BattleRepository> { BattleRepositoryImpl(get()) }
     single<VoteRepository> { VoteRepositoryImpl(get()) }
+    single<ShareRepository> { ShareRepositoryImpl(get()) }
 }

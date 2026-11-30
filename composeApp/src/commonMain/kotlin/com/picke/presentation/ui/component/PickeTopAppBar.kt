@@ -21,9 +21,12 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.resources.Res
 import com.picke.resources.ic_arrow_left
+import com.picke.resources.ic_share
 import com.picke.resources.logo_picke
 import com.picke.resources.top_app_bar_back
 import com.picke.resources.top_app_bar_logo
+import com.picke.resources.top_app_bar_share
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -98,6 +101,24 @@ fun PickeTopAppBar(
 }
 
 @Composable
+fun PickeTopAppBarAction(
+    icon: DrawableResource,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = PickeTheme.colors.textDefault
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            modifier = Modifier.size(ComponentNumberTokens.iconLg),
+            tint = tint
+        )
+    }
+}
+
+@Composable
 private fun TopAppBarTitleContent(
     title: PickeTopAppBarTitle,
     color: Color,
@@ -158,7 +179,14 @@ private fun PickeTopAppBarCenterPreview() {
         PickeTopAppBar(
             backgroundColor = PickeTheme.colors.backgroundBeige,
             title = PickeTopAppBarTitle.Center("서비스 이용약관"),
-            onBackClick = {}
+            onBackClick = {},
+            actions = {
+                PickeTopAppBarAction(
+                    icon = Res.drawable.ic_share,
+                    contentDescription = stringResource(Res.string.top_app_bar_share),
+                    onClick = {}
+                )
+            }
         )
     }
 }

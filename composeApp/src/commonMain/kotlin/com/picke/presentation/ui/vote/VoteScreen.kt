@@ -31,7 +31,9 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
+import com.picke.presentation.ui.component.dialog.ShareDialog
 import com.picke.presentation.ui.component.shimmer
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
@@ -49,8 +51,11 @@ import com.picke.presentation.ui.vote.model.VoteUiState
 import com.picke.presentation.ui.vote.model.voteScreenStyle
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.ic_share
+import com.picke.resources.share_link_copied
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
+import com.picke.resources.top_app_bar_share
 import com.picke.resources.vote_battle_not_found
 import com.picke.resources.vote_point_shortage_button
 import com.picke.resources.vote_point_shortage_message
@@ -68,7 +73,8 @@ fun VoteScreen(
     onNavigateBack: () -> Unit,
     onNavigateToNextStep: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType) })
+    battleSharer: BattleSharer = rememberBattleSharer(),
+    viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType, battleSharer) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -84,6 +90,8 @@ fun VoteScreen(
                 VoteUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 VoteUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                VoteUiEvent.ShowLinkCopiedToast -> toastState.show(getString(Res.string.share_link_copied))
             }
         }
     }
@@ -131,13 +139,31 @@ private fun VoteContent(
                 backgroundColor = Color.Transparent,
                 modifier = Modifier.statusBarsPadding(),
                 onBackClick = { onAction(VoteUiAction.BackClick) },
-                backIconColor = backIconColor
+                backIconColor = backIconColor,
+                actions = {
+                    if (battleDetail != null) {
+                        PickeTopAppBarAction(
+                            icon = Res.drawable.ic_share,
+                            contentDescription = stringResource(Res.string.top_app_bar_share),
+                            onClick = { onAction(VoteUiAction.ShareClick) },
+                            tint = PickeTheme.colors.colorIconInverse
+                        )
+                    }
+                }
             )
         }
     } else {
         VoteNotFoundSection(
             onBackClick = { onAction(VoteUiAction.BackClick) },
             modifier = modifier
+        )
+    }
+
+    if (uiState.isShareDialogVisible) {
+        ShareDialog(
+            channels = uiState.shareChannels,
+            onChannelClick = { channel -> onAction(VoteUiAction.ShareChannelClick(channel)) },
+            onDismiss = { onAction(VoteUiAction.ShareDismiss) }
         )
     }
 
