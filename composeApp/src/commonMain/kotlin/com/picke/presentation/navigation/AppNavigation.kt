@@ -12,7 +12,6 @@ import androidx.navigation.compose.rememberNavController
 import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
-import com.picke.presentation.ui.scenario.ScenarioScreen
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
@@ -53,9 +52,5 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         )
 
         battleGraph(navController = navController)
-
-        composable(AppRoute.Scenario.route) {
-            ScenarioScreen()
-        }
     }
 }

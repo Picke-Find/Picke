@@ -1,0 +1,45 @@
+package com.picke.presentation.ui.scenario
+
+import com.picke.presentation.ui.scenario.model.ScenarioMutation
+import com.picke.presentation.ui.scenario.model.ScenarioUiAction
+import com.picke.presentation.ui.scenario.model.ScenarioUiState
+
+internal fun reduce(
+    state: ScenarioUiState,
+    action: ScenarioUiAction
+): ScenarioUiState = when (action) {
+    is ScenarioUiAction.SideEffectOnly -> state
+
+    ScenarioUiAction.SpeedClick -> state.copy(playbackSpeed = state.nextPlaybackSpeed)
+}
+
+internal fun reduce(
+    state: ScenarioUiState,
+    mutation: ScenarioMutation
+): ScenarioUiState = when (mutation) {
+    is ScenarioMutation.ScenarioLoaded -> state.copy(isLoading = false, title = mutation.title)
+
+    ScenarioMutation.ScenarioLoadFailed -> state.copy(isLoading = false, title = null)
+
+    is ScenarioMutation.NodeStarted -> {
+        val isNodeChanged = state.scripts.isNotEmpty() && state.currentNodeId != mutation.nodeId
+        val pastScripts =
+            if (isNodeChanged) state.pastScripts + state.scripts else state.pastScripts
+        state.copy(
+            pastScripts = pastScripts,
+            scripts = mutation.scripts,
+            currentNodeId = mutation.nodeId,
+            nodeEndTimeMs = mutation.nodeEndTimeMs
+        )
+    }
+
+    is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
+
+    is ScenarioMutation.PlaybackErrorChanged -> state.copy(isAudioErrorVisible = mutation.hasError)
+
+    is ScenarioMutation.PlaybackSynced -> state.copy(
+        currentPositionMs = mutation.positionMs,
+        maxListenedPositionMs = maxOf(state.maxListenedPositionMs, mutation.positionMs),
+        totalDurationMs = mutation.totalDurationMs
+    )
+}

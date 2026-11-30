@@ -29,11 +29,15 @@ import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
+import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
+import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
+import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.scenario.ScenarioViewModel
 import com.picke.presentation.ui.vote.BattleSharer
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
@@ -73,6 +77,7 @@ private val useCaseModule = module {
     factory { GetBattleStatusUseCase(get()) }
     factory { SubmitVoteUseCase(get()) }
     factory { GetBattleShareLinkUseCase(get()) }
+    factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
 private val presentationModule = module {
@@ -104,6 +109,13 @@ private val presentationModule = module {
             getBattleDetailUseCase = get(),
             submitVoteUseCase = get(),
             getBattleShareLinkUseCase = get()
+        )
+    }
+    viewModel { (audioPlayer: AudioPlayer) ->
+        ScenarioViewModel(
+            audioPlayer = audioPlayer,
+            savedStateHandle = get(),
+            scenarioUseCases = get()
         )
     }
 }

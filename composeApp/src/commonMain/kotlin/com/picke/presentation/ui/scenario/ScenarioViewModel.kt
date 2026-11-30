@@ -1,51 +1,103 @@
 package com.picke.presentation.ui.scenario
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.config.AppConfig
+import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.presentation.audio.AudioPlayer
-import com.picke.presentation.ui.component.AudioPlayerDefaults.PLAYBACK_SPEEDS
+import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.component.AudioPlayerDefaults.SKIP_INTERVAL_MS
 import com.picke.presentation.ui.component.AudioPlayerDefaults.SYNC_INTERVAL_MS
-import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioMutation
+import com.picke.presentation.ui.scenario.model.ScenarioNodeUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioUiAction
+import com.picke.presentation.ui.scenario.model.ScenarioUiEvent
 import com.picke.presentation.ui.scenario.model.ScenarioUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioUiState
 import com.picke.presentation.ui.scenario.model.toUiModel
-import com.picke.presentation.util.DummyData
 import com.picke.presentation.util.ScenarioAudioKey
+import com.picke.presentation.util.splitScriptsBySentence
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-
-private const val TEST_LOAD_DELAY_MS = 1_500L
+import kotlin.time.Duration.Companion.seconds
 
 class ScenarioViewModel(
-    private val audioPlayer: AudioPlayer
+    private val audioPlayer: AudioPlayer,
+    savedStateHandle: SavedStateHandle,
+    private val scenarioUseCases: ScenarioUseCases
 ) : ViewModel() {
+
+    private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
 
     private val _uiState = MutableStateFlow(ScenarioUiState())
     val uiState: StateFlow<ScenarioUiState> = _uiState.asStateFlow()
 
-    private var timerJob: Job? = null
-    private var fullScenario: ScenarioUiModel? = null
+    private val _uiEvent = Channel<ScenarioUiEvent>(Channel.BUFFERED)
+    val uiEvent: Flow<ScenarioUiEvent> = _uiEvent.receiveAsFlow()
+
+    private var scenario: ScenarioUiModel? = null
     private var currentAudioKey: String? = null
+    private var syncJob: Job? = null
+    private var isFinished = false
 
     init {
         audioPlayer.onPlaybackEnded = { handleNodeEnd() }
         observePlayingState()
         observePlaybackError()
+        fetchScenario()
+    }
+
+    fun onAction(action: ScenarioUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: ScenarioUiState, action: ScenarioUiAction) {
+        when (action) {
+            ScenarioUiAction.BackClick -> sendEvent(ScenarioUiEvent.NavigateBack)
+
+            is ScenarioUiAction.ScriptClick -> seekWithinListened(state, action.startTimeMs)
+
+            is ScenarioUiAction.Seek -> {
+                seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
+            }
+
+            ScenarioUiAction.SpeedClick -> audioPlayer.setPlaybackSpeed(state.nextPlaybackSpeed)
+
+            ScenarioUiAction.RewindClick -> {
+                seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
+            }
+
+            ScenarioUiAction.PlayPauseClick -> togglePlayPause()
+
+            ScenarioUiAction.ForwardClick -> seekForward(state)
+
+            ScenarioUiAction.ReplayClick -> seekAndPlay(0L)
+
+            ScenarioUiAction.ScreenStop -> audioPlayer.pause()
+        }
+    }
+
+    private fun sendEvent(event: ScenarioUiEvent) {
+        _uiEvent.trySend(event)
     }
 
     private fun observePlayingState() {
         viewModelScope.launch {
             audioPlayer.isPlaying.collect { isPlaying ->
-                _uiState.update { it.copy(isPlaying = isPlaying) }
+                _uiState.update { reduce(it, ScenarioMutation.PlayingChanged(isPlaying)) }
                 if (isPlaying) startSync() else stopSync()
             }
         }
@@ -54,163 +106,131 @@ class ScenarioViewModel(
     private fun observePlaybackError() {
         viewModelScope.launch {
             audioPlayer.hasPlaybackError.collect { hasError ->
-                _uiState.update { it.copy(showAudioError = hasError) }
+                _uiState.update { reduce(it, ScenarioMutation.PlaybackErrorChanged(hasError)) }
             }
         }
     }
 
-    fun loadScenario() {
-        if (_uiState.value.isLoading || fullScenario != null) return
-
+    private fun fetchScenario() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, maxListenedPositionMs = 0L) }
-            delay(TEST_LOAD_DELAY_MS.milliseconds)
-            val scenario = DummyData.dummyScenarioBoard.toUiModel()
-            fullScenario = scenario
-            _uiState.update { it.copy(isLoading = false) }
-            loadNode(scenario.startNodeId)
+            scenarioUseCases.fetchBattleScenarioUseCase(battleId.toString())
+                .onSuccess { board ->
+                    val loadedScenario = board.toUiModel()
+                    scenario = loadedScenario
+                    _uiState.update { reduce(it, ScenarioMutation.ScenarioLoaded(board.title)) }
+                    startNode(loadedScenario.startNodeId)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ScenarioMutation.ScenarioLoadFailed) }
+                    sendEvent(ScenarioUiEvent.ShowLoadFailedToast)
+                }
         }
     }
 
-    fun togglePlayPause() {
-        if (audioPlayer.isPlaying.value) pauseAudio() else playAudio()
+    private fun seekWithinListened(state: ScenarioUiState, positionMs: Long) {
+        seekAndPlay(minOf(positionMs, state.nodeEndTimeMs, state.maxListenedPositionMs))
     }
 
-    fun onScreenStopped() {
-        pauseAudio()
+    private fun togglePlayPause() {
+        if (audioPlayer.isPlaying.value) audioPlayer.pause() else audioPlayer.play()
     }
 
-    fun seekRewind() {
-        seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
+    private fun seekForward(state: ScenarioUiState) {
+        if (!state.isForwardEnabled) return
+
+        seekAndPlay(minOf(audioPlayer.currentPosition + SKIP_INTERVAL_MS, state.nodeEndTimeMs))
     }
 
-    fun seekToPosition(ratio: Float) {
-        val newPos = (_uiState.value.totalDurationMs * ratio).toLong()
-        val safePos =
-            minOf(newPos, _uiState.value.nodeEndTimeMs, _uiState.value.maxListenedPositionMs)
-        seekAndPlay(safePos)
-    }
+    private fun startNode(nodeId: String) {
+        val currentScenario = scenario ?: return
+        val node = currentScenario.nodes[nodeId] ?: return
 
-    fun seekForward() {
-        if (!_uiState.value.isForwardEnabled) return
-        val safePos = minOf(
-            audioPlayer.currentPosition + SKIP_INTERVAL_MS,
-            _uiState.value.nodeEndTimeMs
-        )
-        seekAndPlay(safePos)
-    }
-
-    fun cyclePlaybackSpeed() {
-        val nextIndex =
-            (PLAYBACK_SPEEDS.indexOf(_uiState.value.playbackSpeed) + 1).mod(PLAYBACK_SPEEDS.size)
-        val nextSpeed = PLAYBACK_SPEEDS[nextIndex]
-        _uiState.update { it.copy(playbackSpeed = nextSpeed) }
-        audioPlayer.setPlaybackSpeed(nextSpeed)
-    }
-
-    fun replayFromStart() {
-        seekAndPlay(0)
-    }
-
-    fun selectOption(option: ScenarioOptionUiModel) {
-        loadNode(option.nextNodeId)
-    }
-
-    private fun loadNode(nodeId: String) {
-        val node = fullScenario?.nodes?.get(nodeId) ?: return
-
-        val targetKey = when {
-            node.nodeName.contains(ScenarioAudioKey.NODE_SUFFIX_A) -> ScenarioAudioKey.PATH_A
-            node.nodeName.contains(ScenarioAudioKey.NODE_SUFFIX_B) -> ScenarioAudioKey.PATH_B
-            else -> currentAudioKey ?: fullScenario?.audios?.keys?.firstOrNull()
-        }
-
-        if (targetKey != null && targetKey != currentAudioKey) {
-            val audioUrl = fullScenario?.audios?.get(targetKey)
-            if (audioUrl != null) {
-                currentAudioKey = targetKey
-                val fullAudioUrl =
-                    if (audioUrl.startsWith("http")) audioUrl
-                    else "${AppConfig.API_BASE_URL}${audioUrl.removePrefix("/")}"
-                audioPlayer.loadAudio(fullAudioUrl, _uiState.value.currentPositionMs)
-            }
-        }
+        loadNodeAudio(currentScenario, node)
 
         val sortedScripts = node.scripts.sortedBy { it.startTimeMs }
         val startMs = sortedScripts.firstOrNull()?.startTimeMs ?: _uiState.value.currentPositionMs
-        val endMs = startMs + (node.audioDuration * 1000L)
+        val endMs = startMs + node.audioDuration.seconds.inWholeMilliseconds
 
         _uiState.update {
-            it.copy(
-                nodeEndTimeMs = endMs,
-                interactiveOptions = emptyList(),
-                currentNodeId = nodeId,
-                showOptions = false
+            reduce(
+                it,
+                ScenarioMutation.NodeStarted(
+                    nodeId = nodeId,
+                    scripts = splitScriptsBySentence(sortedScripts, endMs),
+                    nodeEndTimeMs = endMs
+                )
             )
         }
-
-        playAudio()
-    }
-
-    private fun updateSync(positionMs: Long) {
-        val newMaxListened = maxOf(_uiState.value.maxListenedPositionMs, positionMs)
-        val isNodeEnded = positionMs >= _uiState.value.nodeEndTimeMs
-
-        _uiState.update {
-            it.copy(
-                currentPositionMs = positionMs,
-                maxListenedPositionMs = newMaxListened,
-                totalDurationMs = audioPlayer.duration,
-                showOptions = isNodeEnded
-            )
-        }
-
-        if (isNodeEnded && audioPlayer.isPlaying.value) {
-            handleNodeEnd()
-        }
-    }
-
-    private fun handleNodeEnd() {
-        pauseAudio()
-        val currentNode = fullScenario?.nodes?.get(_uiState.value.currentNodeId) ?: return
-
-        if (currentNode.autoNextNodeId != null) {
-            loadNode(currentNode.autoNextNodeId)
-        } else if (currentNode.interactiveOptions.isNotEmpty()) {
-            _uiState.update { it.copy(interactiveOptions = currentNode.interactiveOptions) }
-        } else {
-            _uiState.update { it.copy(showFinalVoteDialog = true) }
-        }
-    }
-
-    private fun playAudio() {
         audioPlayer.play()
     }
 
-    private fun pauseAudio() {
+    private fun loadNodeAudio(currentScenario: ScenarioUiModel, node: ScenarioNodeUiModel) {
+        val targetKey = when {
+            node.nodeName.contains(ScenarioAudioKey.NODE_SUFFIX_A) -> ScenarioAudioKey.PATH_A
+
+            node.nodeName.contains(ScenarioAudioKey.NODE_SUFFIX_B) -> ScenarioAudioKey.PATH_B
+
+            else -> currentAudioKey ?: currentScenario.audios.keys.firstOrNull()
+        }
+        if (targetKey == null || targetKey == currentAudioKey) return
+
+        val audioUrl = currentScenario.audios[targetKey] ?: return
+        val fullAudioUrl = if (audioUrl.startsWith("http")) {
+            audioUrl
+        } else {
+            "${AppConfig.API_BASE_URL}${audioUrl.removePrefix("/")}"
+        }
+
+        currentAudioKey = targetKey
+        audioPlayer.loadAudio(fullAudioUrl, _uiState.value.currentPositionMs)
+    }
+
+    private fun handleNodeEnd() {
         audioPlayer.pause()
+
+        val node = scenario?.nodes?.get(_uiState.value.currentNodeId) ?: return
+        val nextNodeId = node.autoNextNodeId
+
+        if (nextNodeId != null) {
+            startNode(nextNodeId)
+        } else if (node.interactiveOptions.isEmpty()) {
+            finishScenario()
+        }
+    }
+
+    private fun finishScenario() {
+        if (isFinished) return
+
+        isFinished = true
+        sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
     }
 
     private fun startSync() {
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
+        syncJob?.cancel()
+        syncJob = viewModelScope.launch {
             while (isActive) {
-                updateSync(audioPlayer.currentPosition)
+                syncPlayback(audioPlayer.currentPosition)
                 delay(SYNC_INTERVAL_MS.milliseconds)
             }
         }
     }
 
     private fun stopSync() {
-        timerJob?.cancel()
-        timerJob = null
+        syncJob?.cancel()
+        syncJob = null
+    }
+
+    private fun syncPlayback(positionMs: Long) {
+        _uiState.update {
+            reduce(it, ScenarioMutation.PlaybackSynced(positionMs, audioPlayer.duration))
+        }
+        if (_uiState.value.isNodeEnded && audioPlayer.isPlaying.value) handleNodeEnd()
     }
 
     private fun seekAndPlay(positionMs: Long) {
-        _uiState.update { it.copy(showFinalVoteDialog = false) }
         audioPlayer.seekTo(positionMs)
-        updateSync(positionMs)
-        playAudio()
+        syncPlayback(positionMs)
+        audioPlayer.play()
     }
 
     override fun onCleared() {

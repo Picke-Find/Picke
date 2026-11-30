@@ -1,16 +1,12 @@
 package com.picke.presentation.util
 
-import com.picke.config.AppConfig
-import com.picke.domain.feature.scenario.model.ScenarioBoard
-import com.picke.domain.feature.scenario.model.ScenarioNode
-import com.picke.domain.feature.scenario.model.ScenarioOption
-import com.picke.domain.feature.scenario.model.ScenarioScript
 import com.picke.domain.feature.scenario.model.SpeakerType
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioScriptUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 
@@ -20,85 +16,34 @@ object DummyData {
 
     val dummyPerspectiveContents = List(DUMMY_PERSPECTIVE_CONTENT_COUNT) { index -> "더미 댓글 ${index + 1}" }
 
-    val dummyScenarioBoard = ScenarioBoard(
-        battleId = "1",
-        title = "더미 시나리오",
-        philosophers = emptyList(),
-        isInteractive = true,
-        startNodeId = "오프닝",
-        recommendedPathKey = ScenarioAudioKey.PATH_A,
-        audios = mapOf(
-            ScenarioAudioKey.PATH_A to AppConfig.SCENARIO_TEST_AUDIO_URL_A,
-            ScenarioAudioKey.PATH_B to AppConfig.SCENARIO_TEST_AUDIO_URL_B
+    val dummyScripts = listOf(
+        ScenarioScriptUiModel(
+            scriptId = "1",
+            startTimeMs = 0L,
+            speakerType = SpeakerType.NARRATOR,
+            speakerName = null,
+            displayText = "지금부터 '평생 한 가지 음식만 먹어야 한다면?'을 주제로 배틀을 시작하겠습니다."
         ),
-        nodes = listOf(
-            ScenarioNode(
-                nodeId = "오프닝",
-                nodeName = "오프닝",
-                audioDuration = 30,
-                autoNextNodeId = "1라운드",
-                scripts = listOf(
-                    ScenarioScript(
-                        scriptId = "1",
-                        startTimeMs = 0L,
-                        speakerType = SpeakerType.NARRATOR,
-                        speakerName = null,
-                        text = "더미 오프닝 대사"
-                    )
-                ),
-                interactiveOptions = emptyList()
-            ),
-            ScenarioNode(
-                nodeId = "1라운드",
-                nodeName = "1라운드",
-                audioDuration = 56,
-                autoNextNodeId = null,
-                scripts = listOf(
-                    ScenarioScript(
-                        scriptId = "2",
-                        startTimeMs = 30_295L,
-                        speakerType = SpeakerType.A,
-                        speakerName = "A",
-                        text = "더미 1라운드 대사"
-                    )
-                ),
-                interactiveOptions = listOf(
-                    ScenarioOption(optionId = 1L, label = "A 경로", nextNodeId = "2라운드_A"),
-                    ScenarioOption(optionId = 2L, label = "B 경로", nextNodeId = "2라운드_B")
-                )
-            ),
-            ScenarioNode(
-                nodeId = "2라운드_A",
-                nodeName = "2라운드_A",
-                audioDuration = 45,
-                autoNextNodeId = null,
-                scripts = listOf(
-                    ScenarioScript(
-                        scriptId = "3",
-                        startTimeMs = 86_295L,
-                        speakerType = SpeakerType.A,
-                        speakerName = "A",
-                        text = "더미 A 경로 대사"
-                    )
-                ),
-                interactiveOptions = emptyList()
-            ),
-            ScenarioNode(
-                nodeId = "2라운드_B",
-                nodeName = "2라운드_B",
-                audioDuration = 45,
-                autoNextNodeId = null,
-                scripts = listOf(
-                    ScenarioScript(
-                        scriptId = "4",
-                        startTimeMs = 86_295L,
-                        speakerType = SpeakerType.B,
-                        speakerName = "B",
-                        text = "더미 B 경로 대사"
-                    )
-                ),
-                interactiveOptions = emptyList()
-            )
+        ScenarioScriptUiModel(
+            scriptId = "2",
+            startTimeMs = 4_500L,
+            speakerType = SpeakerType.A,
+            speakerName = "윤기좔좔 짜장파",
+            displayText = "당연히 짜장면 아닌가요? 달콤하고 짭짤한 춘장 소스는 매일 먹어도 안 질립니다."
+        ),
+        ScenarioScriptUiModel(
+            scriptId = "3",
+            startTimeMs = 11_000L,
+            speakerType = SpeakerType.B,
+            speakerName = "얼큰국물 짬뽕파",
+            displayText = "비 오는 날 짜장면 드실 겁니까? 짬뽕의 얼큰한 국물과 불맛은 절대 포기할 수 없죠."
+        ),
+        ScenarioScriptUiModel(
+            scriptId = "4",
+            startTimeMs = 17_500L,
+            speakerType = SpeakerType.A,
+            speakerName = "윤기좔좔 짜장파",
+            displayText = "짬뽕은 먹고 나면 옷에 국물이 튀어서 불편하기만 합니다."
         )
     )
 

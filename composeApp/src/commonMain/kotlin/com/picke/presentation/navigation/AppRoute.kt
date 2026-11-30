@@ -4,14 +4,16 @@ sealed class AppRoute(val route: String) {
 
     object Login : AppRoute("login_screen")
 
-    object Scenario : AppRoute("scenario_screen")
-
     object BattleRouting : AppRoute("battle_routing_screen/{$ARG_BATTLE_ID}") {
         fun createRoute(battleId: Long): String = "battle_routing_screen/$battleId"
     }
 
     object PreVote : AppRoute("pre_vote_screen/{$ARG_BATTLE_ID}") {
         fun createRoute(battleId: Long): String = "pre_vote_screen/$battleId"
+    }
+
+    object Scenario : AppRoute("scenario_screen/{$ARG_BATTLE_ID}") {
+        fun createRoute(battleId: Long): String = "scenario_screen/$battleId"
     }
 
     object PostVote : AppRoute("post_vote_screen/{$ARG_BATTLE_ID}") {

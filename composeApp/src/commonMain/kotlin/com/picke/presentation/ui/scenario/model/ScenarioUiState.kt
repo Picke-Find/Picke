@@ -1,19 +1,43 @@
 package com.picke.presentation.ui.scenario.model
 
+import com.picke.presentation.ui.component.AudioPlayerDefaults.PLAYBACK_SPEEDS
+
 data class ScenarioUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
+    val title: String? = null,
+    val pastScripts: List<ScenarioScriptUiModel> = emptyList(),
+    val scripts: List<ScenarioScriptUiModel> = emptyList(),
+    val currentNodeId: String = "",
     val nodeEndTimeMs: Long = 0L,
     val isPlaying: Boolean = false,
     val currentPositionMs: Long = 0L,
     val maxListenedPositionMs: Long = 0L,
     val totalDurationMs: Long = 0L,
     val playbackSpeed: Float = 1.0f,
-    val interactiveOptions: List<ScenarioOptionUiModel> = emptyList(),
-    val currentNodeId: String = "",
-    val showOptions: Boolean = false,
-    val showFinalVoteDialog: Boolean = false,
-    val showAudioError: Boolean = false
+    val isAudioErrorVisible: Boolean = false
 ) {
+    val activeIndex: Int
+        get() = scripts.indexOfLast { it.startTimeMs <= currentPositionMs }
+
+    val activePastIndex: Int
+        get() = if (activeIndex < 0) {
+            pastScripts.indexOfLast { it.startTimeMs <= currentPositionMs }
+        } else {
+            -1
+        }
+
+    val maxRevealedIndex: Int
+        get() = scripts.indexOfLast { it.startTimeMs <= maxListenedPositionMs }
+
+    val isNodeEnded: Boolean
+        get() = currentNodeId.isNotEmpty() && currentPositionMs >= nodeEndTimeMs
+
     val isForwardEnabled: Boolean
-        get() = !showOptions && !showFinalVoteDialog && !showAudioError
+        get() = !isNodeEnded && !isAudioErrorVisible
+
+    internal val nextPlaybackSpeed: Float
+        get() {
+            val nextIndex = (PLAYBACK_SPEEDS.indexOf(playbackSpeed) + 1).mod(PLAYBACK_SPEEDS.size)
+            return PLAYBACK_SPEEDS[nextIndex]
+        }
 }
