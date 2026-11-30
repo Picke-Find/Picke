@@ -45,7 +45,6 @@ fun PickeButton(
     ) {
         Text(
             text = text,
-            modifier = modifier,
             color = contentColor,
             style = textStyle
         )
