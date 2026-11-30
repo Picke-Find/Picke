@@ -75,9 +75,7 @@ class ScenarioViewModel(
 
             is ScenarioUiAction.OptionConfirm -> selectOption(state, action.option)
 
-            ScenarioUiAction.FinalVoteClick -> {
-                sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
-            }
+            ScenarioUiAction.FinalVoteClick -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
 
             is ScenarioUiAction.Seek -> {
                 seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
