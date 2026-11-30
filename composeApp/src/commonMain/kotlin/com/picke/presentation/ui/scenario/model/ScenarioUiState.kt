@@ -16,17 +16,17 @@ data class ScenarioUiState(
     val playbackSpeed: Float = 1.0f,
     val isAudioErrorVisible: Boolean = false
 ) {
-    val activeIndex: Int
+    val activeScriptIndex: Int
         get() = scripts.indexOfLast { it.startTimeMs <= currentPositionMs }
 
-    val activePastIndex: Int
-        get() = if (activeIndex < 0) {
+    val activePastScriptIndex: Int
+        get() = if (activeScriptIndex < 0) {
             pastScripts.indexOfLast { it.startTimeMs <= currentPositionMs }
         } else {
             -1
         }
 
-    val maxRevealedIndex: Int
+    val lastRevealedScriptIndex: Int
         get() = scripts.indexOfLast { it.startTimeMs <= maxListenedPositionMs }
 
     val isNodeEnded: Boolean

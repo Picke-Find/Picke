@@ -175,14 +175,14 @@ private fun ScenarioScriptSection(
 ) {
     val listState = rememberLazyListState()
 
-    val revealedScripts = uiState.scripts.take(uiState.maxRevealedIndex + 1)
+    val revealedScripts = uiState.scripts.take(uiState.lastRevealedScriptIndex + 1)
     val displayScripts = uiState.pastScripts + revealedScripts
 
-    LaunchedEffect(uiState.activeIndex, uiState.activePastIndex, uiState.pastScripts.size) {
-        val targetIndex = if (uiState.activeIndex >= 0) {
-            uiState.pastScripts.size + uiState.activeIndex
+    LaunchedEffect(uiState.activeScriptIndex, uiState.activePastScriptIndex, uiState.pastScripts.size) {
+        val targetIndex = if (uiState.activeScriptIndex >= 0) {
+            uiState.pastScripts.size + uiState.activeScriptIndex
         } else {
-            uiState.activePastIndex
+            uiState.activePastScriptIndex
         }
         if (targetIndex in displayScripts.indices) listState.animateScrollToItem(targetIndex)
     }
@@ -196,9 +196,9 @@ private fun ScenarioScriptSection(
         itemsIndexed(displayScripts) { index, script ->
             val isPastScript = index < uiState.pastScripts.size
             val isActiveScript = if (isPastScript) {
-                index == uiState.activePastIndex
+                index == uiState.activePastScriptIndex
             } else {
-                index - uiState.pastScripts.size == uiState.activeIndex
+                index - uiState.pastScripts.size == uiState.activeScriptIndex
             }
             val showAvatarAndName =
                 index == 0 || displayScripts[index - 1].speakerType != script.speakerType
