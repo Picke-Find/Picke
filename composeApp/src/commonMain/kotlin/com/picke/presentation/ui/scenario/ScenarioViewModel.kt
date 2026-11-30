@@ -11,6 +11,7 @@ import com.picke.presentation.ui.component.AudioPlayerDefaults.SKIP_INTERVAL_MS
 import com.picke.presentation.ui.component.AudioPlayerDefaults.SYNC_INTERVAL_MS
 import com.picke.presentation.ui.scenario.model.ScenarioMutation
 import com.picke.presentation.ui.scenario.model.ScenarioNodeUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioUiAction
 import com.picke.presentation.ui.scenario.model.ScenarioUiEvent
 import com.picke.presentation.ui.scenario.model.ScenarioUiModel
@@ -69,6 +70,8 @@ class ScenarioViewModel(
             ScenarioUiAction.BackClick -> sendEvent(ScenarioUiEvent.NavigateBack)
 
             is ScenarioUiAction.ScriptClick -> seekWithinListened(state, action.startTimeMs)
+
+            is ScenarioUiAction.OptionConfirm -> selectOption(state, action.option)
 
             is ScenarioUiAction.Seek -> {
                 seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
@@ -129,6 +132,12 @@ class ScenarioViewModel(
 
     private fun seekWithinListened(state: ScenarioUiState, positionMs: Long) {
         seekAndPlay(minOf(positionMs, state.nodeEndTimeMs, state.maxListenedPositionMs))
+    }
+
+    private fun selectOption(state: ScenarioUiState, option: ScenarioOptionUiModel) {
+        if (!state.isOptionSelectorVisible) return
+
+        startNode(option.nextNodeId)
     }
 
     private fun togglePlayPause() {
@@ -196,7 +205,9 @@ class ScenarioViewModel(
         endHandledNodeId = node.nodeId
         if (nextNodeId != null) {
             startNode(nextNodeId)
-        } else if (node.interactiveOptions.isEmpty()) {
+        } else if (node.interactiveOptions.isNotEmpty()) {
+            _uiState.update { reduce(it, ScenarioMutation.OptionsShown(node.interactiveOptions)) }
+        } else {
             sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
         }
     }

@@ -6,7 +6,9 @@ data class ScenarioUiState(
     val isLoading: Boolean = true,
     val title: String? = null,
     val pastScripts: List<ScenarioScriptUiModel> = emptyList(),
+    val pastChoices: List<ScenarioChoiceUiModel> = emptyList(),
     val scripts: List<ScenarioScriptUiModel> = emptyList(),
+    val interactiveOptions: List<ScenarioOptionUiModel> = emptyList(),
     val currentNodeId: String = "",
     val nodeEndTimeMs: Long = 0L,
     val isPlaying: Boolean = false,
@@ -31,6 +33,9 @@ data class ScenarioUiState(
 
     val isNodeEnded: Boolean
         get() = currentNodeId.isNotEmpty() && currentPositionMs >= nodeEndTimeMs
+
+    val isOptionSelectorVisible: Boolean
+        get() = isNodeEnded && interactiveOptions.isNotEmpty()
 
     val isForwardEnabled: Boolean
         get() = !isNodeEnded && !isAudioErrorVisible

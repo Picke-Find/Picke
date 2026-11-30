@@ -6,6 +6,8 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
+import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioScriptUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
@@ -45,6 +47,23 @@ object DummyData {
             speakerName = "윤기좔좔 짜장파",
             displayText = "짬뽕은 먹고 나면 옷에 국물이 튀어서 불편하기만 합니다."
         )
+    )
+
+    val dummyPastChoice = ScenarioChoiceUiModel(
+        scriptIndex = 3,
+        options = listOf(
+            ScenarioOptionUiModel(
+                optionId = 1L,
+                label = "짜장면 측 반론 듣기",
+                nextNodeId = "2"
+            ),
+            ScenarioOptionUiModel(
+                optionId = 2L,
+                label = "짬뽕 측 반론 듣기",
+                nextNodeId = "3"
+            )
+        ),
+        selectedOptionId = 2L
     )
 
     val dummyEditorPicks = listOf(

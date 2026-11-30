@@ -12,6 +12,8 @@ internal sealed interface ScenarioMutation {
         val nodeEndTimeMs: Long
     ) : ScenarioMutation
 
+    data class OptionsShown(val options: List<ScenarioOptionUiModel>) : ScenarioMutation
+
     data class PlayingChanged(val isPlaying: Boolean) : ScenarioMutation
 
     data class PlaybackErrorChanged(val hasError: Boolean) : ScenarioMutation

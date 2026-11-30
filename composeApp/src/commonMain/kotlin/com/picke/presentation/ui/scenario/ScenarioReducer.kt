@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.scenario
 
+import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioMutation
 import com.picke.presentation.ui.scenario.model.ScenarioUiAction
 import com.picke.presentation.ui.scenario.model.ScenarioUiState
@@ -9,6 +10,22 @@ internal fun reduce(
     action: ScenarioUiAction
 ): ScenarioUiState = when (action) {
     is ScenarioUiAction.SideEffectOnly -> state
+
+    is ScenarioUiAction.OptionConfirm -> {
+        if (state.isOptionSelectorVisible) {
+            val pastChoice = ScenarioChoiceUiModel(
+                scriptIndex = state.pastScripts.size + state.scripts.lastIndex,
+                options = state.interactiveOptions,
+                selectedOptionId = action.option.optionId
+            )
+            state.copy(
+                pastChoices = state.pastChoices + pastChoice,
+                interactiveOptions = emptyList()
+            )
+        } else {
+            state
+        }
+    }
 
     ScenarioUiAction.SpeedClick -> state.copy(playbackSpeed = state.nextPlaybackSpeed)
 }
@@ -28,10 +45,13 @@ internal fun reduce(
         state.copy(
             pastScripts = pastScripts,
             scripts = mutation.scripts,
+            interactiveOptions = emptyList(),
             currentNodeId = mutation.nodeId,
             nodeEndTimeMs = mutation.nodeEndTimeMs
         )
     }
+
+    is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
 
     is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
 

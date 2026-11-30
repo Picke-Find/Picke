@@ -8,6 +8,8 @@ sealed interface ScenarioUiAction {
 
     data class ScriptClick(val startTimeMs: Long) : SideEffectOnly
 
+    data class OptionConfirm(val option: ScenarioOptionUiModel) : ScenarioUiAction
+
     data class Seek(val ratio: Float) : SideEffectOnly
 
     data object SpeedClick : ScenarioUiAction

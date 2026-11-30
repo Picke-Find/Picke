@@ -89,5 +89,8 @@
     <string name="scenario_audio_replay">다시듣기</string>
     <string name="scenario_audio_playback_speed">배속</string>
     <string name="scenario_audio_load_error">오디오를 불러오는 중 문제가 발생했어요</string>
+    <string name="scenario_option_guide_select">당신의 입장을 선택해주세요</string>
+    <string name="scenario_option_guide_selected">아래가 당신의 선택입니다.</string>
+    <string name="scenario_option_confirm">입장 선택하기</string>
 
 </resources>

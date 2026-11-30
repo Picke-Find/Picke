@@ -34,6 +34,8 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.scenario.component.ScenarioChatBubble
+import com.picke.presentation.ui.scenario.component.ScenarioOptionSelector
+import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioUiAction
 import com.picke.presentation.ui.scenario.model.ScenarioUiEvent
 import com.picke.presentation.ui.scenario.model.ScenarioUiState
@@ -145,6 +147,9 @@ private fun ScenarioContent(
                     onScriptClick = { startTimeMs ->
                         onAction(ScenarioUiAction.ScriptClick(startTimeMs))
                     },
+                    onOptionConfirm = { option ->
+                        onAction(ScenarioUiAction.OptionConfirm(option))
+                    },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -171,6 +176,7 @@ private fun ScenarioContent(
 private fun ScenarioScriptSection(
     uiState: ScenarioUiState,
     onScriptClick: (Long) -> Unit,
+    onOptionConfirm: (ScenarioOptionUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -178,7 +184,18 @@ private fun ScenarioScriptSection(
     val revealedScripts = uiState.scripts.take(uiState.lastRevealedScriptIndex + 1)
     val displayScripts = uiState.pastScripts + revealedScripts
 
-    LaunchedEffect(uiState.activeScriptIndex, uiState.activePastScriptIndex, uiState.pastScripts.size) {
+    LaunchedEffect(uiState.isOptionSelectorVisible) {
+        if (uiState.isOptionSelectorVisible) listState.animateScrollToItem(displayScripts.size)
+    }
+
+    LaunchedEffect(
+        uiState.activeScriptIndex,
+        uiState.activePastScriptIndex,
+        uiState.pastScripts.size,
+        uiState.isOptionSelectorVisible
+    ) {
+        if (uiState.isOptionSelectorVisible) return@LaunchedEffect
+
         val targetIndex = if (uiState.activeScriptIndex >= 0) {
             uiState.pastScripts.size + uiState.activeScriptIndex
         } else {
@@ -200,8 +217,11 @@ private fun ScenarioScriptSection(
             } else {
                 index - uiState.pastScripts.size == uiState.activeScriptIndex
             }
-            val showAvatarAndName =
+            val isNewSpeaker =
                 index == 0 || displayScripts[index - 1].speakerType != script.speakerType
+            val isAfterChoice = uiState.pastChoices.any { it.scriptIndex == index - 1 }
+            val showAvatarAndName = isNewSpeaker || isAfterChoice
+            val pastChoice = uiState.pastChoices.find { it.scriptIndex == index }
 
             if (showAvatarAndName && index > 0) {
                 Spacer(modifier = Modifier.height(ScenarioScreenDimens.speakerGroupSpacing))
@@ -212,25 +232,113 @@ private fun ScenarioScriptSection(
                 showAvatarAndName = showAvatarAndName,
                 onClick = { if (!isPastScript) onScriptClick(script.startTimeMs) }
             )
+            
+            if (pastChoice != null) {
+                ScenarioOptionSelector(
+                    options = pastChoice.options,
+                    selectedOptionId = pastChoice.selectedOptionId,
+                    onOptionConfirm = {}
+                )
+            }
+        }
+
+        if (uiState.isOptionSelectorVisible) {
+            item {
+                ScenarioOptionSelector(
+                    options = uiState.interactiveOptions,
+                    selectedOptionId = null,
+                    onOptionConfirm = onOptionConfirm
+                )
+            }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "재생 중", showBackground = true)
 @Composable
 private fun ScenarioContentPreview() {
-    val scripts = DummyData.dummyScripts
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(
+                isLoading = false,
+                title = "평생 한 가지 음식만 먹어야 한다면?",
+                scripts = DummyData.dummyScripts,
+                currentNodeId = "1",
+                nodeEndTimeMs = 21_000L,
+                isPlaying = true,
+                currentPositionMs = 11_000L,
+                maxListenedPositionMs = 11_000L,
+                totalDurationMs = 131_000L
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "선택지 표시", showBackground = true)
+@Composable
+private fun ScenarioContentOptionSelectorPreview() {
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(
+                isLoading = false,
+                title = "평생 한 가지 음식만 먹어야 한다면?",
+                scripts = DummyData.dummyScripts,
+                interactiveOptions = DummyData.dummyPastChoice.options,
+                currentNodeId = "1",
+                nodeEndTimeMs = 21_000L,
+                currentPositionMs = 21_000L,
+                maxListenedPositionMs = 21_000L,
+                totalDurationMs = 131_000L
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "선택한 뒤 다음 노드", showBackground = true)
+@Composable
+private fun ScenarioContentAfterChoicePreview() {
+    val pastScripts = DummyData.dummyScripts
+    val nextScript = pastScripts.last().copy(
+        scriptId = "5",
+        startTimeMs = 21_000L,
+        displayText = "게다가 짜장면은 식어도 맛있습니다."
+    )
 
     PickeTheme {
         ScenarioContent(
             uiState = ScenarioUiState(
                 isLoading = false,
                 title = "평생 한 가지 음식만 먹어야 한다면?",
-                scripts = scripts,
+                pastScripts = pastScripts,
+                pastChoices = listOf(DummyData.dummyPastChoice),
+                scripts = listOf(nextScript),
+                currentNodeId = "2",
+                nodeEndTimeMs = 40_000L,
                 isPlaying = true,
-                currentPositionMs = 17_500L,
-                maxListenedPositionMs = 17_500L,
-                totalDurationMs = 131_000L
+                currentPositionMs = 22_000L,
+                maxListenedPositionMs = 22_000L,
+                totalDurationMs = 131_000L,
+                playbackSpeed = 1.5f
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "오디오 오류", showBackground = true)
+@Composable
+private fun ScenarioContentAudioErrorPreview() {
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(
+                isLoading = false,
+                title = "평생 한 가지 음식만 먹어야 한다면?",
+                scripts = DummyData.dummyScripts,
+                currentNodeId = "1",
+                nodeEndTimeMs = 21_000L,
+                isAudioErrorVisible = true
             ),
             onAction = {}
         )
@@ -243,6 +351,17 @@ private fun ScenarioContentLoadingPreview() {
     PickeTheme {
         ScenarioContent(
             uiState = ScenarioUiState(),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "조회 실패", showBackground = true)
+@Composable
+private fun ScenarioContentLoadFailedPreview() {
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(isLoading = false),
             onAction = {}
         )
     }
