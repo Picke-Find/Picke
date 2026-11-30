@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.vote
 
+import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteUiAction
 import com.picke.presentation.ui.vote.model.VoteUiState
@@ -16,13 +17,18 @@ internal fun reduce(state: VoteUiState, action: VoteUiAction): VoteUiState = whe
 
     VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) state.copy(isRequesting = true) else state
 
-    is VoteUiAction.ShareChannelClick -> state.copy(isShareDialogVisible = false)
+    is VoteUiAction.ShareChannelClick -> state.copy(
+        isShareDialogVisible = false,
+        isInstagramCaptureRequested = action.channel == ShareChannel.INSTAGRAM
+    )
 
     VoteUiAction.ShareDismiss -> state.copy(isShareDialogVisible = false)
 
     VoteUiAction.PointShortageConfirm -> state.copy(isPointShortageDialogVisible = false)
 
     VoteUiAction.PointShortageDismiss -> state.copy(isPointShortageDialogVisible = false)
+
+    is VoteUiAction.InstagramCaptureReceive -> state.copy(isInstagramCaptureRequested = false)
 }
 
 internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState {

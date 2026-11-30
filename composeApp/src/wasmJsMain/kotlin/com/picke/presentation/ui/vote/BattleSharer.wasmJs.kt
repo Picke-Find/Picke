@@ -2,8 +2,10 @@ package com.picke.presentation.ui.vote
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.config.AppConfig
 import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.ui.vote.model.InstagramStoryBackground
 import com.picke.presentation.ui.vote.model.KakaoShareContent
 import kotlinx.coroutines.await
 import kotlin.js.Promise
@@ -27,6 +29,11 @@ private class WebBattleSharer : BattleSharer {
     } catch (_: JsException) {
         false
     }
+
+    override suspend fun shareToInstagramStory(
+        image: ImageBitmap,
+        background: InstagramStoryBackground
+    ): Boolean = false
 
     override suspend fun copyLink(url: String): Boolean = try {
         writeClipboardText(url).await<JsAny?>()

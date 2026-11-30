@@ -21,8 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,9 +113,16 @@ private fun VoteContent(
     onAction: (VoteUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val style = voteScreenStyle(uiState.voteType)
+    val captureLayer = rememberGraphicsLayer()
 
+    val style = voteScreenStyle(uiState.voteType)
     val battleDetail = uiState.battleDetail
+
+    LaunchedEffect(uiState.isInstagramCaptureRequested) {
+        if (uiState.isInstagramCaptureRequested) {
+            onAction(VoteUiAction.InstagramCaptureReceive(captureLayer.toImageBitmap()))
+        }
+    }
 
     if (uiState.isLoading || battleDetail != null) {
         val backIconColor =
@@ -122,6 +133,7 @@ private fun VoteContent(
                 VoteBody(
                     battleDetail = battleDetail,
                     style = style,
+                    captureLayer = captureLayer,
                     selectedOptionId = uiState.selectedOptionId,
                     isSubmitEnabled = uiState.isSubmitEnabled,
                     onOptionSelect = { optionId -> onAction(VoteUiAction.OptionSelect(optionId)) },
@@ -207,6 +219,7 @@ private fun VoteNotFoundSection(
 private fun VoteBody(
     battleDetail: BattleDetailUiModel,
     style: VoteScreenStyle,
+    captureLayer: GraphicsLayer,
     selectedOptionId: Long?,
     isSubmitEnabled: Boolean,
     onOptionSelect: (Long) -> Unit,
@@ -214,20 +227,30 @@ private fun VoteBody(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.background(style.containerColor)) {
-        VoteBattleInfoSection(
-            battleDetail = battleDetail,
-            style = style,
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
                 .weight(1f)
-        )
+                .background(style.containerColor)
+                .drawWithContent {
+                    captureLayer.record { this@drawWithContent.drawContent() }
+                    drawLayer(captureLayer)
+                }
+        ) {
+            VoteBattleInfoSection(
+                battleDetail = battleDetail,
+                style = style,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
 
-        Spacer(modifier = Modifier.height(SpacingTokens.s40))
-        VoteOptionSection(
-            options = battleDetail.options,
-            selectedOptionId = selectedOptionId,
-            onOptionSelect = onOptionSelect
-        )
+            Spacer(modifier = Modifier.height(SpacingTokens.s40))
+            VoteOptionSection(
+                options = battleDetail.options,
+                selectedOptionId = selectedOptionId,
+                onOptionSelect = onOptionSelect
+            )
+        }
 
         Spacer(modifier = Modifier.height(SpacingTokens.s20))
         VoteBottomSection(

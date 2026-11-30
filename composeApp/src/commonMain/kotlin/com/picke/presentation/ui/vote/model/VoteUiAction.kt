@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.vote.model
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.presentation.ui.component.dialog.ShareChannel
 
 sealed interface VoteUiAction {
@@ -23,4 +24,6 @@ sealed interface VoteUiAction {
     data object PointShortageConfirm : StateOnly
 
     data object PointShortageDismiss : StateOnly
+
+    data class InstagramCaptureReceive(val image: ImageBitmap?) : VoteUiAction
 }

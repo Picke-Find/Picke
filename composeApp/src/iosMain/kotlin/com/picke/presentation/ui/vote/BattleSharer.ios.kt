@@ -2,7 +2,9 @@ package com.picke.presentation.ui.vote
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.ui.vote.model.InstagramStoryBackground
 import com.picke.presentation.ui.vote.model.KakaoShareContent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.UIKit.UIPasteboard
@@ -35,6 +37,11 @@ private class IosBattleSharer(
             )
         }
     }
+
+    override suspend fun shareToInstagramStory(
+        image: ImageBitmap,
+        background: InstagramStoryBackground
+    ): Boolean = false
 
     override suspend fun copyLink(url: String): Boolean {
         UIPasteboard.generalPasteboard.string = url

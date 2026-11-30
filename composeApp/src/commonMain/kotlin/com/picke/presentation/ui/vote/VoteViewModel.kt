@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.vote
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +10,7 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.ui.vote.model.InstagramStoryBackground
 import com.picke.presentation.ui.vote.model.KakaoShareContent
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteType
@@ -68,7 +70,13 @@ class VoteViewModel(
 
             VoteUiAction.SubmitClick -> if (state.isSubmitEnabled) submitVote(state)
 
-            is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
+            is VoteUiAction.ShareChannelClick -> {
+                if (action.channel != ShareChannel.INSTAGRAM) shareBattle(state, action.channel)
+            }
+
+            is VoteUiAction.InstagramCaptureReceive -> {
+                shareBattle(state, ShareChannel.INSTAGRAM, action.image)
+            }
         }
     }
 
@@ -134,15 +142,23 @@ class VoteViewModel(
         }
     }
 
-    private fun shareBattle(state: VoteUiState, channel: ShareChannel) {
+    private fun shareBattle(
+        state: VoteUiState,
+        channel: ShareChannel,
+        capturedImage: ImageBitmap? = null
+    ) {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isShared = shareToChannel(state, channel)
+            val isShared = shareToChannel(state, channel, capturedImage)
             if (isShared) completeShare(channel) else sendEvent(VoteUiEvent.ShowActionFailedToast)
         }
     }
 
-    private suspend fun shareToChannel(state: VoteUiState, channel: ShareChannel): Boolean {
-        val shareUrl = state.shareUrl ?: return false
+    private suspend fun shareToChannel(
+        state: VoteUiState,
+        channel: ShareChannel,
+        capturedImage: ImageBitmap?
+    ): Boolean {
+        val shareUrl = state.shareUrl
         val kakaoShareContent = state.kakaoShareContent
 
         return when (channel) {
@@ -151,11 +167,14 @@ class VoteViewModel(
             }
 
             ShareChannel.INSTAGRAM -> {
-                false
+                capturedImage != null && battleSharer.shareToInstagramStory(
+                    image = capturedImage,
+                    background = state.voteType.storyBackground()
+                )
             }
 
             ShareChannel.LINK -> {
-                battleSharer.copyLink(shareUrl)
+                shareUrl != null && battleSharer.copyLink(shareUrl)
             }
         }
     }
@@ -184,5 +203,11 @@ class VoteViewModel(
             linkUrl = shareUrl,
             buttonTitle = getString(Res.string.share_kakao_battle_button)
         )
+    }
+
+    private fun VoteType.storyBackground(): InstagramStoryBackground = when (this) {
+        VoteType.PRE -> InstagramStoryBackground.LIGHT
+
+        VoteType.POST -> InstagramStoryBackground.DARK
     }
 }

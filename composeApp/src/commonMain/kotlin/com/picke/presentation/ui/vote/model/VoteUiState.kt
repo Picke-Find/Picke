@@ -12,6 +12,7 @@ data class VoteUiState(
     val shareUrl: String? = null,
     val kakaoShareContent: KakaoShareContent? = null,
     val isShareDialogVisible: Boolean = false,
+    val isInstagramCaptureRequested: Boolean = false,
     val isPointShortageDialogVisible: Boolean = false
 ) {
     val isSubmitEnabled: Boolean
