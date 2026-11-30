@@ -49,7 +49,7 @@ class ScenarioViewModel(
     private var scenario: ScenarioUiModel? = null
     private var currentAudioKey: String? = null
     private var syncJob: Job? = null
-    private var isFinished = false
+    private var endHandledNodeId: String? = null
 
     init {
         audioPlayer.onPlaybackEnded = { handleNodeEnd() }
@@ -189,20 +189,16 @@ class ScenarioViewModel(
         audioPlayer.pause()
 
         val node = scenario?.nodes?.get(_uiState.value.currentNodeId) ?: return
+        if (endHandledNodeId == node.nodeId) return
+
         val nextNodeId = node.autoNextNodeId
 
+        endHandledNodeId = node.nodeId
         if (nextNodeId != null) {
             startNode(nextNodeId)
         } else if (node.interactiveOptions.isEmpty()) {
-            finishScenario()
+            sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
         }
-    }
-
-    private fun finishScenario() {
-        if (isFinished) return
-
-        isFinished = true
-        sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
     }
 
     private fun startSync() {
