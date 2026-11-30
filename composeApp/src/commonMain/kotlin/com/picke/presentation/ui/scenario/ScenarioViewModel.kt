@@ -67,11 +67,17 @@ class ScenarioViewModel(
 
     private fun handleSideEffect(state: ScenarioUiState, action: ScenarioUiAction) {
         when (action) {
+            is ScenarioUiAction.StateOnly -> Unit
+
             ScenarioUiAction.BackClick -> sendEvent(ScenarioUiEvent.NavigateBack)
 
             is ScenarioUiAction.ScriptClick -> seekWithinListened(state, action.startTimeMs)
 
             is ScenarioUiAction.OptionConfirm -> selectOption(state, action.option)
+
+            ScenarioUiAction.FinalVoteClick -> {
+                sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            }
 
             is ScenarioUiAction.Seek -> {
                 seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
@@ -88,6 +94,12 @@ class ScenarioViewModel(
             ScenarioUiAction.ForwardClick -> seekForward(state)
 
             ScenarioUiAction.ReplayClick -> seekAndPlay(0L)
+
+            ScenarioUiAction.ReviewConfirm -> seekAndPlay(0L)
+
+            ScenarioUiAction.FinalVoteConfirm -> {
+                sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            }
 
             ScenarioUiAction.ScreenStop -> audioPlayer.pause()
         }
@@ -208,7 +220,7 @@ class ScenarioViewModel(
         } else if (node.interactiveOptions.isNotEmpty()) {
             _uiState.update { reduce(it, ScenarioMutation.OptionsShown(node.interactiveOptions)) }
         } else {
-            sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            _uiState.update { reduce(it, ScenarioMutation.ScenarioFinished) }
         }
     }
 

@@ -16,7 +16,9 @@ data class ScenarioUiState(
     val maxListenedPositionMs: Long = 0L,
     val totalDurationMs: Long = 0L,
     val playbackSpeed: Float = 1.0f,
-    val isAudioErrorVisible: Boolean = false
+    val isAudioErrorVisible: Boolean = false,
+    val isFinished: Boolean = false,
+    val isFinalVoteDialogVisible: Boolean = false
 ) {
     val activeScriptIndex: Int
         get() = scripts.indexOfLast { it.startTimeMs <= currentPositionMs }
@@ -38,7 +40,7 @@ data class ScenarioUiState(
         get() = isNodeEnded && interactiveOptions.isNotEmpty()
 
     val isForwardEnabled: Boolean
-        get() = !isNodeEnded && !isAudioErrorVisible
+        get() = !isNodeEnded && !isAudioErrorVisible && !isFinalVoteDialogVisible
 
     internal val nextPlaybackSpeed: Float
         get() {

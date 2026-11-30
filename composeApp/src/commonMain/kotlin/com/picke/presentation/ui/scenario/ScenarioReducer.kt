@@ -28,6 +28,16 @@ internal fun reduce(
     }
 
     ScenarioUiAction.SpeedClick -> state.copy(playbackSpeed = state.nextPlaybackSpeed)
+
+    ScenarioUiAction.ReviewConfirm -> state.copy(
+        pastScripts = emptyList(),
+        scripts = state.pastScripts + state.scripts,
+        isFinalVoteDialogVisible = false
+    )
+
+    ScenarioUiAction.FinalVoteConfirm -> state.copy(isFinalVoteDialogVisible = false)
+
+    ScenarioUiAction.FinalVoteDialogDismiss -> state.copy(isFinalVoteDialogVisible = false)
 }
 
 internal fun reduce(
@@ -52,6 +62,11 @@ internal fun reduce(
     }
 
     is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
+
+    ScenarioMutation.ScenarioFinished -> state.copy(
+        isFinished = true,
+        isFinalVoteDialogVisible = true
+    )
 
     is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
 

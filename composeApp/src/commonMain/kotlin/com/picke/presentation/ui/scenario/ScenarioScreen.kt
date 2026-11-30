@@ -28,11 +28,13 @@ import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.audio.rememberAudioPlayerFactory
 import com.picke.presentation.ui.component.AudioPlayerBar
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeChatSkeleton
 import com.picke.presentation.ui.component.PickeErrorBanner
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.scenario.component.ScenarioChatBubble
 import com.picke.presentation.ui.scenario.component.ScenarioOptionSelector
 import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
@@ -40,10 +42,15 @@ import com.picke.presentation.ui.scenario.model.ScenarioUiAction
 import com.picke.presentation.ui.scenario.model.ScenarioUiEvent
 import com.picke.presentation.ui.scenario.model.ScenarioUiState
 import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.scenario_audio_load_error
+import com.picke.resources.scenario_final_vote_dialog_confirm
+import com.picke.resources.scenario_final_vote_dialog_dismiss
+import com.picke.resources.scenario_final_vote_dialog_message
+import com.picke.resources.scenario_go_to_final_vote
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -150,6 +157,7 @@ private fun ScenarioContent(
                     onOptionConfirm = { option ->
                         onAction(ScenarioUiAction.OptionConfirm(option))
                     },
+                    onFinalVoteClick = { onAction(ScenarioUiAction.FinalVoteClick) },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -170,6 +178,17 @@ private fun ScenarioContent(
             }
         }
     }
+
+    if (uiState.isFinalVoteDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.scenario_final_vote_dialog_message),
+            onConfirm = { onAction(ScenarioUiAction.ReviewConfirm) },
+            onDismiss = { onAction(ScenarioUiAction.FinalVoteConfirm) },
+            confirmText = stringResource(Res.string.scenario_final_vote_dialog_confirm),
+            dismissText = stringResource(Res.string.scenario_final_vote_dialog_dismiss),
+            onDismissRequest = { onAction(ScenarioUiAction.FinalVoteDialogDismiss) }
+        )
+    }
 }
 
 @Composable
@@ -177,6 +196,7 @@ private fun ScenarioScriptSection(
     uiState: ScenarioUiState,
     onScriptClick: (Long) -> Unit,
     onOptionConfirm: (ScenarioOptionUiModel) -> Unit,
+    onFinalVoteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -251,6 +271,18 @@ private fun ScenarioScriptSection(
                 )
             }
         }
+
+        if (uiState.isFinished) {
+            item {
+                PickeButton(
+                    text = stringResource(Res.string.scenario_go_to_final_vote),
+                    onClick = onFinalVoteClick,
+                    modifier = Modifier.padding(top = SpacingTokens.s24),
+                    minHeight = ComponentNumberTokens.buttonPrimaryMediumHeight,
+                    textStyle = PickeTheme.typography.bodyXsSemiBold
+                )
+            }
+        }
     }
 }
 
@@ -321,6 +353,49 @@ private fun ScenarioContentAfterChoicePreview() {
                 maxListenedPositionMs = 22_000L,
                 totalDurationMs = 131_000L,
                 playbackSpeed = 1.5f
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "끝난 뒤 다시 듣기", showBackground = true)
+@Composable
+private fun ScenarioContentFinishedPreview() {
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(
+                isLoading = false,
+                title = "평생 한 가지 음식만 먹어야 한다면?",
+                scripts = DummyData.dummyScripts,
+                currentNodeId = "1",
+                nodeEndTimeMs = 21_000L,
+                currentPositionMs = 4_500L,
+                maxListenedPositionMs = 21_000L,
+                totalDurationMs = 21_000L,
+                isFinished = true
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "종료 안내 다이얼로그", showBackground = true, showSystemUi = true)
+@Composable
+private fun ScenarioContentFinalVoteDialogPreview() {
+    PickeTheme {
+        ScenarioContent(
+            uiState = ScenarioUiState(
+                isLoading = false,
+                title = "평생 한 가지 음식만 먹어야 한다면?",
+                scripts = DummyData.dummyScripts,
+                currentNodeId = "1",
+                nodeEndTimeMs = 21_000L,
+                currentPositionMs = 21_000L,
+                maxListenedPositionMs = 21_000L,
+                totalDurationMs = 21_000L,
+                isFinished = true,
+                isFinalVoteDialogVisible = true
             ),
             onAction = {}
         )

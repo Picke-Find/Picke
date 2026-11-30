@@ -38,12 +38,13 @@ fun PickeConfirmDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     confirmText: String = stringResource(Res.string.dialog_confirm),
-    dismissText: String = stringResource(Res.string.dialog_dismiss)
+    dismissText: String = stringResource(Res.string.dialog_dismiss),
+    onDismissRequest: () -> Unit = onDismiss
 ) {
     val pointColor = PickeTheme.colors.primary500
     val buttonLightColor = PickeTheme.colors.secondary50
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismissRequest) {
         Surface(
             modifier = modifier
                 .fillMaxWidth()
