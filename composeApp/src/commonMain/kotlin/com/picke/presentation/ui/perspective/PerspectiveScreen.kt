@@ -1,6 +1,7 @@
 package com.picke.presentation.ui.perspective
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +11,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,13 +27,18 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
+import com.picke.presentation.ui.component.PickeSortFilterChip
+import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
+import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveOpinionBadge
 import com.picke.presentation.ui.perspective.component.PerspectiveRatioBar
 import com.picke.presentation.ui.perspective.component.PerspectiveSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveStatsOption
+import com.picke.presentation.ui.perspective.model.PerspectiveListUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
@@ -41,13 +49,18 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.comment_empty_all
+import com.picke.resources.comment_empty_option
 import com.picke.resources.comment_perspective_title
+import com.picke.resources.comment_sort_latest
+import com.picke.resources.comment_sort_popular
+import com.picke.resources.comment_tab_all
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val STATS_OPTION_COUNT = 2
+private const val MAX_FIXED_TAB_COUNT = 3
 
 private object PerspectiveScreenDimens {
     val statsBadgeTopPadding = 10.dp
@@ -91,6 +104,15 @@ private fun PerspectiveContent(
     val defaultTitle = stringResource(Res.string.comment_perspective_title)
 
     val voteOptions = uiState.voteOptions
+    val list = uiState.selectedList
+    val selectedOption = voteOptions?.find { it.optionId == uiState.selectedOptionId }
+    val listStates = remember(uiState.sort) { mutableMapOf<Long?, LazyListState>() }
+    val listState = listStates.getOrPut(uiState.selectedOptionId) { LazyListState() }
+    val emptyMessage = if (selectedOption != null) {
+        stringResource(Res.string.comment_empty_option, selectedOption.title)
+    } else {
+        stringResource(Res.string.comment_empty_all)
+    }
 
     Column(
         modifier = modifier
@@ -113,15 +135,28 @@ private fun PerspectiveContent(
                 opinionChanged = uiState.opinionChanged
             )
 
-            PerspectiveListSection(
-                perspectives = uiState.perspectives,
-                myReviewingPerspective = uiState.myReviewingPerspective,
-                isRefreshing = uiState.isRefreshing,
-                isListLoading = uiState.isListLoading,
-                onRefresh = { onAction(PerspectiveUiAction.Refresh) },
-                onListEndReach = { onAction(PerspectiveUiAction.ListEndReach) },
-                modifier = Modifier.weight(1f)
+            PerspectiveFilterSection(
+                voteOptions = voteOptions,
+                selectedOption = selectedOption,
+                selectedSort = uiState.sort,
+                onOptionSelect = { optionId -> onAction(PerspectiveUiAction.OptionTabSelect(optionId)) },
+                onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
             )
+
+            if (list.isLoading && list.perspectives.isEmpty()) {
+                PerspectiveListSkeleton(modifier = Modifier.weight(1f))
+            } else {
+                PerspectiveListSection(
+                    list = list,
+                    myReviewingPerspective = uiState.myReviewingPerspective,
+                    emptyMessage = emptyMessage,
+                    isRefreshing = uiState.isRefreshing,
+                    listState = listState,
+                    onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                    onListEndReach = { onAction(PerspectiveUiAction.ListEndReach) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         } else {
             PickeLoadFailedSection(
                 modifier = Modifier
@@ -166,11 +201,61 @@ private fun PerspectiveStatsSection(
 }
 
 @Composable
+private fun PerspectiveFilterSection(
+    voteOptions: List<PerspectiveVoteOptionUiModel>,
+    selectedOption: PerspectiveVoteOptionUiModel?,
+    selectedSort: PerspectiveSort,
+    onOptionSelect: (Long?) -> Unit,
+    onSortSelect: (PerspectiveSort) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val allTabTitle = stringResource(Res.string.comment_tab_all)
+
+    val tabs = listOf(allTabTitle) + voteOptions.map { it.title }
+
+    Column(modifier = modifier) {
+        PickeTabBar(
+            tabs = tabs,
+            selectedTab = selectedOption?.title ?: allTabTitle,
+            onTabSelected = { tab -> onOptionSelect(voteOptions.find { it.title == tab }?.optionId) },
+            isScrollable = tabs.size > MAX_FIXED_TAB_COUNT
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = SpacingTokens.s16,
+                    top = SpacingTokens.s16,
+                    end = SpacingTokens.s16,
+                    bottom = SpacingTokens.s6
+                ),
+            horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8)
+        ) {
+            PerspectiveSort.entries.forEach { sort ->
+                val labelRes = when (sort) {
+                    PerspectiveSort.POPULAR -> Res.string.comment_sort_popular
+
+                    PerspectiveSort.LATEST -> Res.string.comment_sort_latest
+                }
+
+                PickeSortFilterChip(
+                    text = stringResource(labelRes),
+                    isSelected = sort == selectedSort,
+                    onClick = { onSortSelect(sort) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun PerspectiveListSection(
-    perspectives: List<PerspectiveUiModel>,
+    list: PerspectiveListUiModel,
     myReviewingPerspective: PerspectiveUiModel?,
+    emptyMessage: String,
     isRefreshing: Boolean,
-    isListLoading: Boolean,
+    listState: LazyListState,
     onRefresh: () -> Unit,
     onListEndReach: () -> Unit,
     modifier: Modifier = Modifier
@@ -180,36 +265,39 @@ private fun PerspectiveListSection(
         onRefresh = onRefresh,
         modifier = modifier
     ) {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState
+        ) {
             if (myReviewingPerspective != null) {
                 item {
                     PerspectiveItemCard(item = myReviewingPerspective)
                 }
             }
 
-            if (perspectives.isEmpty() && myReviewingPerspective == null) {
+            if (list.perspectives.isEmpty() && myReviewingPerspective == null) {
                 item {
                     PickeEmptyState(
-                        message = stringResource(Res.string.comment_empty_all),
+                        message = emptyMessage,
                         modifier = Modifier.fillParentMaxSize()
                     )
                 }
             }
 
             itemsIndexed(
-                items = perspectives,
+                items = list.perspectives,
                 key = { _, item -> item.perspectiveId }
             ) { index, item ->
                 PerspectiveItemCard(item = item)
 
-                if (index == perspectives.lastIndex) {
-                    LaunchedEffect(item.perspectiveId) {
+                if (index == list.perspectives.lastIndex) {
+                    LaunchedEffect(item.perspectiveId, list.nextCursor) {
                         onListEndReach()
                     }
                 }
             }
 
-            if (isListLoading) {
+            if (list.isLoading) {
                 item {
                     Box(
                         modifier = Modifier
@@ -235,7 +323,7 @@ private fun PerspectiveContentPreview() {
                 battleTitle = "원가 18만 원 명품은 사기다",
                 opinionChanged = true,
                 voteOptions = DummyData.dummyVoteOptions,
-                perspectives = DummyData.dummyPerspectives
+                lists = mapOf(null to PerspectiveListUiModel(DummyData.dummyPerspectives))
             ),
             onAction = {}
         )

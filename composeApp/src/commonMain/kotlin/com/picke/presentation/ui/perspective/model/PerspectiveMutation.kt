@@ -7,12 +7,21 @@ internal sealed interface PerspectiveMutation {
         val opinionChanged: Boolean,
         val voteOptions: List<PerspectiveVoteOptionUiModel>,
         val myPerspective: PerspectiveUiModel?,
+        val optionId: Long?,
+        val sort: PerspectiveSort,
         val page: PerspectivePageUiModel
     ) : PerspectiveMutation
 
     data object PerspectivesLoadFailed : PerspectiveMutation
 
-    data class NextPerspectivesLoaded(val page: PerspectivePageUiModel) : PerspectiveMutation
+    data class PerspectivePageLoaded(
+        val optionId: Long?,
+        val sort: PerspectiveSort,
+        val page: PerspectivePageUiModel
+    ) : PerspectiveMutation
 
-    data object NextPerspectivesLoadFailed : PerspectiveMutation
+    data class PerspectivePageLoadFailed(
+        val optionId: Long?,
+        val sort: PerspectiveSort
+    ) : PerspectiveMutation
 }

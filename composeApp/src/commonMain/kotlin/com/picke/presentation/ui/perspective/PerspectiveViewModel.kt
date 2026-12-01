@@ -10,6 +10,7 @@ import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
+import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
 import com.picke.presentation.ui.perspective.model.PerspectiveUiState
@@ -42,7 +43,7 @@ class PerspectiveViewModel(
     val uiEvent: Flow<PerspectiveUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
-        fetchPerspectives()
+        fetchPerspectives(_uiState.value)
     }
 
     fun onAction(action: PerspectiveUiAction) {
@@ -55,6 +56,10 @@ class PerspectiveViewModel(
         when (action) {
             PerspectiveUiAction.BackClick -> sendEvent(PerspectiveUiEvent.NavigateBack)
 
+            is PerspectiveUiAction.OptionTabSelect -> selectOption(state, action.optionId)
+
+            is PerspectiveUiAction.SortSelect -> selectSort(state, action.sort)
+
             PerspectiveUiAction.Refresh -> refreshPerspectives(state)
 
             PerspectiveUiAction.ListEndReach -> fetchNextPerspectives(state)
@@ -65,8 +70,9 @@ class PerspectiveViewModel(
         _uiEvent.trySend(event)
     }
 
-    private fun fetchPerspectives() {
-        val sort = _uiState.value.sort
+    private fun fetchPerspectives(state: PerspectiveUiState) {
+        val optionId = state.selectedOptionId
+        val sort = state.sort
 
         viewModelScope.launch {
             val voteStatsDeferred = async { getVoteStatsUseCase(target) }
@@ -76,7 +82,7 @@ class PerspectiveViewModel(
                 loadPerspectivesUseCase(
                     target = target,
                     cursor = null,
-                    optionId = null,
+                    optionId = optionId,
                     sort = sort.apiValue
                 )
             }
@@ -96,35 +102,67 @@ class PerspectiveViewModel(
                 opinionChanged = myVoteHistory.opinionChanged,
                 voteOptions = voteStats.options.map { it.toUiModel() },
                 myPerspective = myPerspectives.firstOrNull()?.toUiModel(),
+                optionId = optionId,
+                sort = sort,
                 page = page.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
         }
     }
 
-    private fun fetchNextPerspectives(state: PerspectiveUiState) {
-        if (!state.isNextFetchEnabled) return
-
+    private fun fetchPerspectivePage(
+        optionId: Long?,
+        sort: PerspectiveSort,
+        cursor: String?
+    ) {
         viewModelScope.launch {
             loadPerspectivesUseCase(
                 target = target,
-                cursor = state.nextCursor,
-                optionId = null,
-                sort = state.sort.apiValue
+                cursor = cursor,
+                optionId = optionId,
+                sort = sort.apiValue
             ).onSuccess { page ->
-                _uiState.update {
-                    reduce(it, PerspectiveMutation.NextPerspectivesLoaded(page.toUiModel()))
-                }
+                val mutation = PerspectiveMutation.PerspectivePageLoaded(
+                    optionId = optionId,
+                    sort = sort,
+                    page = page.toUiModel()
+                )
+                _uiState.update { reduce(it, mutation) }
             }.onFailure {
-                _uiState.update { reduce(it, PerspectiveMutation.NextPerspectivesLoadFailed) }
+                val mutation = PerspectiveMutation.PerspectivePageLoadFailed(optionId, sort)
+                _uiState.update { reduce(it, mutation) }
                 sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
             }
         }
     }
 
+    private fun selectOption(state: PerspectiveUiState, optionId: Long?) {
+        if (state.lists.containsKey(optionId)) return
+        if (!state.listOrSeed(optionId).isFirstFetchNeeded) return
+
+        fetchPerspectivePage(optionId = optionId, sort = state.sort, cursor = null)
+    }
+
+    private fun selectSort(state: PerspectiveUiState, sort: PerspectiveSort) {
+        if (state.sort == sort) return
+
+        fetchPerspectivePage(optionId = state.selectedOptionId, sort = sort, cursor = null)
+    }
+
     private fun refreshPerspectives(state: PerspectiveUiState) {
         if (!state.isRefreshEnabled) return
 
-        fetchPerspectives()
+        fetchPerspectives(state)
+    }
+
+    private fun fetchNextPerspectives(state: PerspectiveUiState) {
+        val list = state.selectedList
+        if (!list.isNextFetchEnabled) return
+
+        fetchPerspectivePage(
+            optionId = state.selectedOptionId,
+            sort = state.sort,
+            cursor = list.nextCursor
+        )
     }
 }

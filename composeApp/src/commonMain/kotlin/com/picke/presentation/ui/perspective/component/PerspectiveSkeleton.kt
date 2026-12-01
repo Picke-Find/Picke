@@ -58,7 +58,13 @@ fun PerspectiveSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize()) {
         PerspectiveStatsSkeleton()
         PerspectiveTabBarSkeleton()
+        PerspectiveListSkeleton()
+    }
+}
 
+@Composable
+fun PerspectiveListSkeleton(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
         repeat(SKELETON_CARD_COUNT) {
             PerspectiveItemCardSkeleton()
         }
