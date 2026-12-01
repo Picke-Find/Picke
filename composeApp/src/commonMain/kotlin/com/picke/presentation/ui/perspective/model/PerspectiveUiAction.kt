@@ -31,5 +31,5 @@ sealed interface PerspectiveUiAction {
 
     data object DeleteConfirm : PerspectiveUiAction
 
-    data object DeleteDismiss : StateOnly
+    data object DialogDismiss : StateOnly
 }

@@ -14,3 +14,9 @@ enum class PerspectiveSort(val apiValue: String) {
     POPULAR("popular"),
     LATEST("latest")
 }
+
+sealed interface PerspectiveDialog {
+    val perspectiveId: Long
+
+    data class Delete(override val perspectiveId: Long) : PerspectiveDialog
+}

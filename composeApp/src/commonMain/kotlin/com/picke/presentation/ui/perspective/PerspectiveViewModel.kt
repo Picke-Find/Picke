@@ -203,7 +203,7 @@ class PerspectiveViewModel(
     private fun deletePerspective(state: PerspectiveUiState) {
         if (!state.isDeleteEnabled) return
 
-        val perspectiveId = state.deletingPerspectiveId ?: return
+        val perspectiveId = state.dialog?.perspectiveId ?: return
 
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)

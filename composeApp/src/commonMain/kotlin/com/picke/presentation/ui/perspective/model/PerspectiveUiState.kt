@@ -9,7 +9,7 @@ data class PerspectiveUiState(
     val selectedOptionId: Long? = null,
     val sort: PerspectiveSort = PerspectiveSort.POPULAR,
     val editingPerspectiveId: Long? = null,
-    val deletingPerspectiveId: Long? = null
+    val dialog: PerspectiveDialog? = null
 ) {
     val myReviewingPerspective: PerspectiveUiModel?
         get() = myPerspective?.takeIf { it.status != PerspectiveStatus.PUBLISHED }
@@ -21,7 +21,7 @@ data class PerspectiveUiState(
         get() = !isRequesting
 
     internal val isDeleteEnabled: Boolean
-        get() = deletingPerspectiveId != null && !isRequesting
+        get() = dialog is PerspectiveDialog.Delete && !isRequesting
 
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting

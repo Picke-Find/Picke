@@ -44,6 +44,7 @@ import com.picke.presentation.ui.perspective.component.PerspectiveRatioBar
 import com.picke.presentation.ui.perspective.component.PerspectiveSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveStatsOption
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveDialog
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
@@ -231,11 +232,11 @@ private fun PerspectiveContent(
         }
     }
 
-    if (uiState.deletingPerspectiveId != null) {
+    if (uiState.dialog is PerspectiveDialog.Delete) {
         PickeConfirmDialog(
             message = stringResource(Res.string.comment_perspective_delete_message),
             onConfirm = { onAction(PerspectiveUiAction.DeleteConfirm) },
-            onDismiss = { onAction(PerspectiveUiAction.DeleteDismiss) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
             confirmText = stringResource(Res.string.comment_delete_confirm)
         )
     }

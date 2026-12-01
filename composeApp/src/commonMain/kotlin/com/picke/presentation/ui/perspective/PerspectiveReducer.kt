@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.perspective
 
+import com.picke.presentation.ui.perspective.model.PerspectiveDialog
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiState
@@ -22,20 +23,17 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
 
         is PerspectiveUiAction.EditClick -> state.copy(editingPerspectiveId = action.perspectiveId)
 
-        is PerspectiveUiAction.DeleteClick -> state.copy(deletingPerspectiveId = action.perspectiveId)
+        is PerspectiveUiAction.DeleteClick -> state.copy(dialog = PerspectiveDialog.Delete(action.perspectiveId))
 
         is PerspectiveUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
         }
 
         PerspectiveUiAction.DeleteConfirm -> {
-            state.copy(
-                isRequesting = state.isRequesting || state.isDeleteEnabled,
-                deletingPerspectiveId = null
-            )
+            state.copy(isRequesting = state.isRequesting || state.isDeleteEnabled, dialog = null)
         }
 
-        PerspectiveUiAction.DeleteDismiss -> state.copy(deletingPerspectiveId = null)
+        PerspectiveUiAction.DialogDismiss -> state.copy(dialog = null)
     }
 
 internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): PerspectiveUiState {
