@@ -59,6 +59,7 @@ import com.picke.resources.comment_empty_all
 import com.picke.resources.comment_empty_option
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_perspective
+import com.picke.resources.comment_like_own_perspective
 import com.picke.resources.comment_perspective_delete_message
 import com.picke.resources.comment_perspective_title
 import com.picke.resources.comment_sort_latest
@@ -101,6 +102,10 @@ fun PerspectiveScreen(
 
                 PerspectiveUiEvent.ShowActionFailedToast -> {
                     toastState.show(getString(Res.string.toast_action_failed))
+                }
+
+                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> {
+                    toastState.show(getString(Res.string.comment_like_own_perspective))
                 }
 
                 PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
@@ -200,6 +205,14 @@ private fun PerspectiveContent(
                     isRefreshing = uiState.isRefreshing,
                     listState = listState,
                     onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                    onLikeClick = { item ->
+                        val action = PerspectiveUiAction.LikeClick(
+                            perspectiveId = item.perspectiveId,
+                            isLiked = item.isLiked,
+                            isMine = item.isMine
+                        )
+                        onAction(action)
+                    },
                     onEditClick = { item ->
                         onAction(PerspectiveUiAction.EditClick(item.perspectiveId, item.content))
                     },
@@ -317,6 +330,7 @@ private fun PerspectiveListSection(
     isRefreshing: Boolean,
     listState: LazyListState,
     onRefresh: () -> Unit,
+    onLikeClick: (PerspectiveUiModel) -> Unit,
     onEditClick: (PerspectiveUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -354,6 +368,7 @@ private fun PerspectiveListSection(
             ) { item ->
                 PerspectiveItemCard(
                     item = item,
+                    onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
                     onDeleteClick = { onDeleteClick(item.perspectiveId) }
                 )

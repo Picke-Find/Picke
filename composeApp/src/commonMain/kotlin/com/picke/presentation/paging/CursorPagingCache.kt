@@ -6,6 +6,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
+import androidx.paging.map
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,6 @@ class CursorPagingCache<K, T : Any>(
     private val loadPage: suspend (key: K, cursor: String?, size: Int) -> Result<CursorPage<T>>
 ) {
     private val entries = mutableMapOf<K, Entry<T>>()
-    private val removedItemChecks = MutableStateFlow<List<(T) -> Boolean>>(emptyList())
 
     fun get(key: K): Flow<PagingData<T>> = entries.getOrPut(key) { createEntry(key) }.flow
 
@@ -39,7 +39,17 @@ class CursorPagingCache<K, T : Any>(
     }
 
     fun removeItems(isRemoved: (T) -> Boolean) {
-        removedItemChecks.update { it + isRemoved }
+        editItems { item -> item.takeUnless(isRemoved) }
+    }
+
+    fun updateItems(update: (T) -> T) {
+        editItems(update)
+    }
+
+    private fun editItems(edit: (T) -> T?) {
+        entries.values.forEach { entry ->
+            entry.edits.update { it + edit }
+        }
     }
 
     private fun createEntry(key: K): Entry<T> {
@@ -50,22 +60,39 @@ class CursorPagingCache<K, T : Any>(
             prefetchDistance = PREFETCH_DISTANCE,
             enablePlaceholders = false
         )
+        val edits = MutableStateFlow<List<(T) -> T?>>(emptyList())
         val sourceFactory = InvalidatingPagingSourceFactory {
-            CursorPagingSource { cursor -> loadPage(key, cursor, PAGE_SIZE) }
+            CursorPagingSource { cursor ->
+                val loadedEditCount = edits.value.size
+                loadPage(key, cursor, PAGE_SIZE).onSuccess {
+                    if (cursor == null) edits.update { it.drop(loadedEditCount) }
+                }
+            }
         }
         val pager = Pager(config = config, pagingSourceFactory = sourceFactory::invoke)
         val flow = pager.flow
             .cachedIn(entryScope)
-            .combine(removedItemChecks) { pagingData, checks ->
-                pagingData.filter { item -> checks.none { isRemoved -> isRemoved(item) } }
-            }
+            .combine(edits) { pagingData, itemEdits -> pagingData.applyEdits(itemEdits) }
             .cachedIn(entryScope)
-        return Entry(flow = flow, sourceFactory = sourceFactory, job = job)
+        return Entry(flow = flow, sourceFactory = sourceFactory, edits = edits, job = job)
+    }
+
+    private fun PagingData<T>.applyEdits(edits: List<(T) -> T?>): PagingData<T> =
+        filter { item -> edits.applyTo(item) != null }
+            .map { item -> edits.applyTo(item) ?: item }
+
+    private fun List<(T) -> T?>.applyTo(item: T): T? {
+        var edited = item
+        for (edit in this) {
+            edited = edit(edited) ?: return null
+        }
+        return edited
     }
 
     private class Entry<T : Any>(
         val flow: Flow<PagingData<T>>,
         val sourceFactory: InvalidatingPagingSourceFactory<String, T>,
+        val edits: MutableStateFlow<List<(T) -> T?>>,
         val job: Job
     )
 }

@@ -4,6 +4,7 @@ import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
 import com.picke.domain.feature.perspective.model.PerspectiveBoard
+import com.picke.domain.feature.perspective.model.PerspectiveLikeToggleBoard
 import com.picke.domain.feature.perspective.model.PerspectivePage
 import com.picke.domain.feature.perspective.model.PerspectiveStatusBoard
 import com.picke.domain.feature.perspective.model.PerspectiveUpdateBoard
@@ -96,6 +97,13 @@ data class PerspectiveUpdateResponseDto(
     val updatedAt: String
 )
 
+@Serializable
+data class PerspectiveLikeToggleResponseDto(
+    val perspectiveId: Long,
+    val likeCount: Int,
+    val isLiked: Boolean
+)
+
 fun PerspectivePageDto.toDomainModel(): PerspectivePage =
     PerspectivePage(
         items = items?.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } } ?: emptyList(),
@@ -170,4 +178,11 @@ fun PerspectiveUpdateResponseDto.toDomainModel(): PerspectiveUpdateBoard =
         perspectiveId = perspectiveId,
         content = content,
         updatedAt = updatedAt
+    )
+
+fun PerspectiveLikeToggleResponseDto.toDomainModel(): PerspectiveLikeToggleBoard =
+    PerspectiveLikeToggleBoard(
+        perspectiveId = perspectiveId,
+        likeCount = likeCount,
+        isLiked = isLiked
     )

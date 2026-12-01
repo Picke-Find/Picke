@@ -12,6 +12,7 @@ import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
@@ -47,6 +48,7 @@ class PerspectiveViewModel(
     private val createPerspectiveUseCase: CreatePerspectiveUseCase,
     private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
     private val deletePerspectiveUseCase: DeletePerspectiveUseCase,
+    private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
     private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
 ) : ViewModel() {
@@ -97,6 +99,8 @@ class PerspectiveViewModel(
 
             PerspectiveUiAction.Refresh -> refresh(state)
 
+            is PerspectiveUiAction.LikeClick -> toggleLike(state, action)
+
             is PerspectiveUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
             is PerspectiveUiAction.SubmitClick -> submitPerspective(state, action.content)
@@ -142,6 +146,32 @@ class PerspectiveViewModel(
 
         refreshPerspectives()
         fetchBattle()
+    }
+
+    private fun toggleLike(state: PerspectiveUiState, action: PerspectiveUiAction.LikeClick) {
+        if (action.isMine) {
+            sendEvent(PerspectiveUiEvent.ShowOwnPerspectiveLikeToast)
+            return
+        }
+        if (!state.isLikeEnabled) return
+
+        viewModelScope.launch {
+            togglePerspectiveLikeUseCase(action.perspectiveId, action.isLiked)
+                .onSuccess { like ->
+                    pagingLists.updateItems { item ->
+                        if (item.perspectiveId == like.perspectiveId) {
+                            item.copy(likeCount = like.likeCount, isLiked = like.isLiked)
+                        } else {
+                            item
+                        }
+                    }
+                    _uiState.update { reduce(it, PerspectiveMutation.PerspectiveLikeToggled) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
+                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 
     private fun submitPerspective(state: PerspectiveUiState, content: String) {

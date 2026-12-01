@@ -3,6 +3,7 @@ package com.picke.data.feature.perspective.datasource
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.perspective.model.MyPerspectiveResponseDto
 import com.picke.data.feature.perspective.model.PerspectiveCreateResponseDto
+import com.picke.data.feature.perspective.model.PerspectiveLikeToggleResponseDto
 import com.picke.data.feature.perspective.model.PerspectivePageDto
 import com.picke.data.feature.perspective.model.PerspectiveRequestDto
 import com.picke.data.feature.perspective.model.PerspectiveUpdateResponseDto
@@ -61,4 +62,10 @@ internal class PerspectiveApi(
 
     suspend fun deletePerspective(perspectiveId: Long): BaseResponse<String> =
         httpClient.delete("api/v1/perspectives/$perspectiveId").body()
+
+    suspend fun likePerspective(perspectiveId: Long): BaseResponse<PerspectiveLikeToggleResponseDto> =
+        httpClient.post("api/v1/perspectives/$perspectiveId/likes").body()
+
+    suspend fun unlikePerspective(perspectiveId: Long): BaseResponse<PerspectiveLikeToggleResponseDto> =
+        httpClient.delete("api/v1/perspectives/$perspectiveId/likes").body()
 }

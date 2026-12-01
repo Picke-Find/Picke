@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 fun PerspectiveItemCard(
     item: PerspectiveUiModel,
     modifier: Modifier = Modifier,
+    onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null
 ) {
@@ -57,7 +58,7 @@ fun PerspectiveItemCard(
         } else {
             {
                 if (!isReviewing) {
-                    PerspectiveItemCounts(item = item)
+                    PerspectiveItemCounts(item = item, onLikeClick = onLikeClick)
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -115,14 +116,18 @@ private fun perspectiveMenuItems(
 }
 
 @Composable
-private fun PerspectiveItemCounts(item: PerspectiveUiModel) {
+private fun PerspectiveItemCounts(
+    item: PerspectiveUiModel,
+    onLikeClick: (() -> Unit)?
+) {
     val likeColor = if (item.isLiked) PickeTheme.colors.primary500 else PickeTheme.colors.textMuted
 
     PickeIconCount(
         icon = Res.drawable.ic_heart_plus,
         contentDescription = stringResource(Res.string.comment_like),
         count = item.likeCount,
-        contentColor = likeColor
+        contentColor = likeColor,
+        onClick = onLikeClick
     )
     PickeIconCount(
         icon = Res.drawable.ic_message,

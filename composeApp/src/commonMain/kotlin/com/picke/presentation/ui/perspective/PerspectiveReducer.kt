@@ -16,6 +16,10 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
             if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
         }
 
+        is PerspectiveUiAction.LikeClick -> {
+            if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
+        }
+
         is PerspectiveUiAction.EditClick -> state.copy(editingPerspectiveId = action.perspectiveId)
 
         is PerspectiveUiAction.DeleteClick -> state.copy(deletingPerspectiveId = action.perspectiveId)
@@ -53,6 +57,8 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
                 isRefreshing = false
             )
         }
+
+        PerspectiveMutation.PerspectiveLikeToggled -> state
 
         PerspectiveMutation.PerspectiveSubmitted -> state.copy(editingPerspectiveId = null)
 

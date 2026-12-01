@@ -17,6 +17,9 @@ data class PerspectiveUiState(
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
 
+    internal val isLikeEnabled: Boolean
+        get() = !isRequesting
+
     internal val isDeleteEnabled: Boolean
         get() = deletingPerspectiveId != null && !isRequesting
 
