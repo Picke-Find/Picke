@@ -6,15 +6,11 @@ data class PerspectiveUiState(
     val isRequesting: Boolean = false,
     val battle: PerspectiveBattleUiModel? = null,
     val myPerspective: PerspectiveUiModel? = null,
-    val lists: Map<Long?, PerspectiveListUiModel> = emptyMap(),
     val selectedOptionId: Long? = null,
     val sort: PerspectiveSort = PerspectiveSort.POPULAR,
     val editingPerspectiveId: Long? = null,
     val deletingPerspectiveId: Long? = null
 ) {
-    val selectedList: PerspectiveListUiModel
-        get() = lists[selectedOptionId] ?: PerspectiveListUiModel()
-
     val myReviewingPerspective: PerspectiveUiModel?
         get() = myPerspective?.takeIf { it.status != PerspectiveStatus.PUBLISHED }
 

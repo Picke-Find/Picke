@@ -1,7 +1,6 @@
 package com.picke.presentation.ui.perspective
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,10 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +23,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeCommentInput
 import com.picke.presentation.ui.component.PickeEmptyState
@@ -36,6 +36,7 @@ import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveOpinionBadge
@@ -43,7 +44,6 @@ import com.picke.presentation.ui.perspective.component.PerspectiveRatioBar
 import com.picke.presentation.ui.perspective.component.PerspectiveSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveStatsOption
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
-import com.picke.presentation.ui.perspective.model.PerspectiveListUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
@@ -66,6 +66,7 @@ import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
+import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -84,6 +85,7 @@ fun PerspectiveScreen(
     viewModel: PerspectiveViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val perspectives = viewModel.perspectives.collectAsLazyPagingItems()
 
     val focusManager = LocalFocusManager.current
     val toastState = LocalPickeToastState.current
@@ -108,6 +110,7 @@ fun PerspectiveScreen(
 
     PerspectiveContent(
         uiState = uiState,
+        perspectives = perspectives,
         inputFieldState = viewModel.inputFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
@@ -117,6 +120,7 @@ fun PerspectiveScreen(
 @Composable
 private fun PerspectiveContent(
     uiState: PerspectiveUiState,
+    perspectives: LazyPagingItems<PerspectiveUiModel>,
     inputFieldState: TextFieldState,
     onAction: (PerspectiveUiAction) -> Unit,
     modifier: Modifier = Modifier
@@ -128,7 +132,6 @@ private fun PerspectiveContent(
     val battle = uiState.battle
     val battleTitle = battle?.battleTitle ?: ""
     val title = battleTitle.ifBlank { defaultTitle }
-    val list = uiState.selectedList
     val selectedOption = battle?.voteOptions?.find { it.optionId == uiState.selectedOptionId }
     val listStates = remember(uiState.sort) { mutableMapOf<Long?, LazyListState>() }
     val listState = listStates.getOrPut(uiState.selectedOptionId) { LazyListState() }
@@ -190,28 +193,21 @@ private fun PerspectiveContent(
                     onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
                 )
 
-                if (list.isLoading && list.perspectives.isEmpty()) {
-                    PerspectiveListSkeleton(modifier = Modifier.weight(1f))
-                } else {
-                    PerspectiveListSection(
-                        list = list,
-                        myReviewingPerspective = uiState.myReviewingPerspective,
-                        emptyMessage = emptyMessage,
-                        isRefreshing = uiState.isRefreshing,
-                        listState = listState,
-                        onRefresh = { onAction(PerspectiveUiAction.Refresh) },
-                        onListEndReach = { onAction(PerspectiveUiAction.ListEndReach) },
-                        onEditClick = { item ->
-                            onAction(
-                                PerspectiveUiAction.EditClick(item.perspectiveId, item.content)
-                            )
-                        },
-                        onDeleteClick = { perspectiveId ->
-                            onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                PerspectiveListSection(
+                    perspectives = perspectives,
+                    myReviewingPerspective = uiState.myReviewingPerspective,
+                    emptyMessage = emptyMessage,
+                    isRefreshing = uiState.isRefreshing,
+                    listState = listState,
+                    onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                    onEditClick = { item ->
+                        onAction(PerspectiveUiAction.EditClick(item.perspectiveId, item.content))
+                    },
+                    onDeleteClick = { perspectiveId ->
+                        onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
+                    },
+                    modifier = Modifier.weight(1f)
+                )
             } else {
                 PickeLoadFailedSection(
                     modifier = Modifier
@@ -315,13 +311,12 @@ private fun PerspectiveFilterSection(
 
 @Composable
 private fun PerspectiveListSection(
-    list: PerspectiveListUiModel,
+    perspectives: LazyPagingItems<PerspectiveUiModel>,
     myReviewingPerspective: PerspectiveUiModel?,
     emptyMessage: String,
     isRefreshing: Boolean,
     listState: LazyListState,
     onRefresh: () -> Unit,
-    onListEndReach: () -> Unit,
     onEditClick: (PerspectiveUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -345,43 +340,23 @@ private fun PerspectiveListSection(
                 }
             }
 
-            if (list.perspectives.isEmpty() && myReviewingPerspective == null) {
-                item {
-                    PickeEmptyState(
-                        message = emptyMessage,
-                        modifier = Modifier.fillParentMaxSize()
-                    )
+            pagingItems(
+                items = perspectives,
+                skeleton = { PerspectiveListSkeleton() },
+                empty = {
+                    if (myReviewingPerspective == null) {
+                        PickeEmptyState(
+                            message = emptyMessage,
+                            modifier = Modifier.fillParentMaxSize()
+                        )
+                    }
                 }
-            }
-
-            itemsIndexed(
-                items = list.perspectives,
-                key = { _, item -> item.perspectiveId }
-            ) { index, item ->
+            ) { item ->
                 PerspectiveItemCard(
                     item = item,
                     onEditClick = { onEditClick(item) },
                     onDeleteClick = { onDeleteClick(item.perspectiveId) }
                 )
-
-                if (index == list.perspectives.lastIndex) {
-                    LaunchedEffect(item.perspectiveId, list.nextCursor) {
-                        onListEndReach()
-                    }
-                }
-            }
-
-            if (list.isLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(SpacingTokens.s16),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = PickeTheme.colors.primary900)
-                    }
-                }
             }
         }
     }
@@ -391,6 +366,9 @@ private fun PerspectiveListSection(
 @Composable
 private fun PerspectiveContentPreview() {
     PickeTheme {
+        val perspectives = flowOf(PagingData.from(DummyData.dummyPerspectives))
+            .collectAsLazyPagingItems()
+
         PerspectiveContent(
             uiState = PerspectiveUiState(
                 isLoading = false,
@@ -398,9 +376,9 @@ private fun PerspectiveContentPreview() {
                     battleTitle = "원가 18만 원 명품은 사기다",
                     opinionChanged = true,
                     voteOptions = DummyData.dummyVoteOptions
-                ),
-                lists = mapOf(null to PerspectiveListUiModel(DummyData.dummyPerspectives))
+                )
             ),
+            perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),
             onAction = {}
         )

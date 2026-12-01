@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
 import com.picke.domain.common.model.BattleTarget
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
@@ -15,19 +16,26 @@ import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
+import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiState
+import com.picke.presentation.ui.perspective.model.toCursorPage
 import com.picke.presentation.ui.perspective.model.toUiModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -54,8 +62,25 @@ class PerspectiveViewModel(
 
     val inputFieldState = TextFieldState()
 
+    private val pagingLists =
+        CursorPagingCache(viewModelScope) { (optionId, sort): Pair<Long?, PerspectiveSort>, cursor, size ->
+            loadPerspectivesUseCase(
+                target = target,
+                cursor = cursor,
+                size = size,
+                optionId = optionId,
+                sort = sort.apiValue
+            ).map { it.toCursorPage() }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val perspectives: Flow<PagingData<PerspectiveUiModel>> = _uiState
+        .map { it.selectedOptionId to it.sort }
+        .distinctUntilChanged()
+        .flatMapLatest { optionAndSort -> pagingLists.get(optionAndSort) }
+
     init {
-        fetchPerspectives(_uiState.value)
+        fetchBattle()
     }
 
     fun onAction(action: PerspectiveUiAction) {
@@ -70,13 +95,7 @@ class PerspectiveViewModel(
 
             PerspectiveUiAction.BackClick -> sendEvent(PerspectiveUiEvent.NavigateBack)
 
-            is PerspectiveUiAction.OptionTabSelect -> selectOption(state, action.optionId)
-
-            is PerspectiveUiAction.SortSelect -> selectSort(state, action.sort)
-
-            PerspectiveUiAction.Refresh -> refreshPerspectives(state)
-
-            PerspectiveUiAction.ListEndReach -> fetchNextPerspectives(state)
+            PerspectiveUiAction.Refresh -> refresh(state)
 
             is PerspectiveUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
@@ -90,29 +109,17 @@ class PerspectiveViewModel(
         _uiEvent.trySend(event)
     }
 
-    private fun fetchPerspectives(state: PerspectiveUiState) {
-        val optionId = state.selectedOptionId
-        val sort = state.sort
-
+    private fun fetchBattle() {
         viewModelScope.launch {
             val voteStatsDeferred = async { getVoteStatsUseCase(target) }
             val myVoteHistoryDeferred = async { getMyVoteHistoryUseCase(target) }
             val myPerspectivesDeferred = async { getMyPerspectivesUseCase(target) }
-            val pageDeferred = async {
-                loadPerspectivesUseCase(
-                    target = target,
-                    cursor = null,
-                    optionId = optionId,
-                    sort = sort.apiValue
-                )
-            }
             val voteStats = voteStatsDeferred.await().getOrNull()
             val myVoteHistory = myVoteHistoryDeferred.await().getOrNull()
             val myPerspectives = myPerspectivesDeferred.await().getOrNull()
-            val page = pageDeferred.await().getOrNull()
 
-            if (voteStats == null || myVoteHistory == null || myPerspectives == null || page == null) {
-                _uiState.update { reduce(it, PerspectiveMutation.PerspectivesLoadFailed) }
+            if (voteStats == null || myVoteHistory == null || myPerspectives == null) {
+                _uiState.update { reduce(it, PerspectiveMutation.BattleLoadFailed) }
                 sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
                 return@launch
             }
@@ -122,71 +129,19 @@ class PerspectiveViewModel(
                 opinionChanged = myVoteHistory.opinionChanged,
                 voteOptions = voteStats.options.map { it.toUiModel() }
             )
-            val mutation = PerspectiveMutation.PerspectivesLoaded(
+            val mutation = PerspectiveMutation.BattleLoaded(
                 battle = battle,
-                myPerspective = myPerspectives.firstOrNull()?.toUiModel(),
-                optionId = optionId,
-                sort = sort,
-                page = page.toUiModel()
+                myPerspective = myPerspectives.firstOrNull()?.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
         }
     }
 
-    private fun fetchPerspectivePage(
-        optionId: Long?,
-        sort: PerspectiveSort,
-        cursor: String?
-    ) {
-        viewModelScope.launch {
-            loadPerspectivesUseCase(
-                target = target,
-                cursor = cursor,
-                optionId = optionId,
-                sort = sort.apiValue
-            ).onSuccess { page ->
-                val mutation = PerspectiveMutation.PerspectivePageLoaded(
-                    optionId = optionId,
-                    sort = sort,
-                    page = page.toUiModel()
-                )
-                _uiState.update { reduce(it, mutation) }
-            }.onFailure {
-                val mutation = PerspectiveMutation.PerspectivePageLoadFailed(optionId, sort)
-                _uiState.update { reduce(it, mutation) }
-                sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
-            }
-        }
-    }
-
-    private fun selectOption(state: PerspectiveUiState, optionId: Long?) {
-        if (state.lists.containsKey(optionId)) return
-        if (!state.listOrSeed(optionId).isFirstFetchNeeded) return
-
-        fetchPerspectivePage(optionId = optionId, sort = state.sort, cursor = null)
-    }
-
-    private fun selectSort(state: PerspectiveUiState, sort: PerspectiveSort) {
-        if (state.sort == sort) return
-
-        fetchPerspectivePage(optionId = state.selectedOptionId, sort = sort, cursor = null)
-    }
-
-    private fun refreshPerspectives(state: PerspectiveUiState) {
+    private fun refresh(state: PerspectiveUiState) {
         if (!state.isRefreshEnabled) return
 
-        fetchPerspectives(state)
-    }
-
-    private fun fetchNextPerspectives(state: PerspectiveUiState) {
-        val list = state.selectedList
-        if (!list.isNextFetchEnabled) return
-
-        fetchPerspectivePage(
-            optionId = state.selectedOptionId,
-            sort = state.sort,
-            cursor = list.nextCursor
-        )
+        refreshPerspectives()
+        fetchBattle()
     }
 
     private fun submitPerspective(state: PerspectiveUiState, content: String) {
@@ -204,8 +159,9 @@ class PerspectiveViewModel(
                 .onSuccess {
                     _uiState.update { reduce(it, PerspectiveMutation.PerspectiveSubmitted) }
                     inputFieldState.clearText()
+                    refreshPerspectives()
                     sendEvent(PerspectiveUiEvent.HideKeyboard)
-                    fetchPerspectives(_uiState.value)
+                    fetchBattle()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
@@ -222,6 +178,7 @@ class PerspectiveViewModel(
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)
                 .onSuccess {
+                    pagingLists.removeItems { it.perspectiveId == perspectiveId }
                     val mutation = PerspectiveMutation.PerspectiveDeleted(perspectiveId)
                     _uiState.update { reduce(it, mutation) }
                 }
@@ -230,5 +187,12 @@ class PerspectiveViewModel(
                     sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun refreshPerspectives() {
+        val state = _uiState.value
+        val optionAndSort = state.selectedOptionId to state.sort
+        pagingLists.retainOnly(optionAndSort)
+        pagingLists.refresh(optionAndSort)
     }
 }

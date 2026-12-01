@@ -6,26 +6,12 @@ internal sealed interface PerspectiveMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class PerspectivesLoaded(
+    data class BattleLoaded(
         val battle: PerspectiveBattleUiModel,
-        val myPerspective: PerspectiveUiModel?,
-        val optionId: Long?,
-        val sort: PerspectiveSort,
-        val page: PerspectivePageUiModel
+        val myPerspective: PerspectiveUiModel?
     ) : PerspectiveMutation
 
-    data object PerspectivesLoadFailed : PerspectiveMutation
-
-    data class PerspectivePageLoaded(
-        val optionId: Long?,
-        val sort: PerspectiveSort,
-        val page: PerspectivePageUiModel
-    ) : PerspectiveMutation
-
-    data class PerspectivePageLoadFailed(
-        val optionId: Long?,
-        val sort: PerspectiveSort
-    ) : PerspectiveMutation
+    data object BattleLoadFailed : PerspectiveMutation
 
     data object PerspectiveSubmitted : RequestFinished
 
