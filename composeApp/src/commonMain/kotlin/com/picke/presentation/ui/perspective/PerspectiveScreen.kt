@@ -35,6 +35,7 @@ import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveOpinionBadge
@@ -52,10 +53,12 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_empty_all
 import com.picke.resources.comment_empty_option
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_perspective
+import com.picke.resources.comment_perspective_delete_message
 import com.picke.resources.comment_perspective_title
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
@@ -203,6 +206,9 @@ private fun PerspectiveContent(
                                 PerspectiveUiAction.EditClick(item.perspectiveId, item.content)
                             )
                         },
+                        onDeleteClick = { perspectiveId ->
+                            onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -214,6 +220,15 @@ private fun PerspectiveContent(
                 )
             }
         }
+    }
+
+    if (uiState.deletingPerspectiveId != null) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.comment_perspective_delete_message),
+            onConfirm = { onAction(PerspectiveUiAction.DeleteConfirm) },
+            onDismiss = { onAction(PerspectiveUiAction.DeleteDismiss) },
+            confirmText = stringResource(Res.string.comment_delete_confirm)
+        )
     }
 }
 
@@ -309,6 +324,7 @@ private fun PerspectiveListSection(
     onRefresh: () -> Unit,
     onListEndReach: () -> Unit,
     onEditClick: (PerspectiveUiModel) -> Unit,
+    onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -324,7 +340,8 @@ private fun PerspectiveListSection(
                 item {
                     PerspectiveItemCard(
                         item = myReviewingPerspective,
-                        onEditClick = { onEditClick(myReviewingPerspective) }
+                        onEditClick = { onEditClick(myReviewingPerspective) },
+                        onDeleteClick = { onDeleteClick(myReviewingPerspective.perspectiveId) }
                     )
                 }
             }
@@ -344,7 +361,8 @@ private fun PerspectiveListSection(
             ) { index, item ->
                 PerspectiveItemCard(
                     item = item,
-                    onEditClick = { onEditClick(item) }
+                    onEditClick = { onEditClick(item) },
+                    onDeleteClick = { onDeleteClick(item.perspectiveId) }
                 )
 
                 if (index == list.perspectives.lastIndex) {

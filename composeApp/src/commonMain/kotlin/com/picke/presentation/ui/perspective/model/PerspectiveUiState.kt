@@ -11,7 +11,8 @@ data class PerspectiveUiState(
     val lists: Map<Long?, PerspectiveListUiModel> = emptyMap(),
     val selectedOptionId: Long? = null,
     val sort: PerspectiveSort = PerspectiveSort.POPULAR,
-    val editingPerspectiveId: Long? = null
+    val editingPerspectiveId: Long? = null,
+    val deletingPerspectiveId: Long? = null
 ) {
     val selectedList: PerspectiveListUiModel
         get() = lists[selectedOptionId] ?: PerspectiveListUiModel()
@@ -21,6 +22,9 @@ data class PerspectiveUiState(
 
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
+
+    internal val isDeleteEnabled: Boolean
+        get() = deletingPerspectiveId != null && !isRequesting
 
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting

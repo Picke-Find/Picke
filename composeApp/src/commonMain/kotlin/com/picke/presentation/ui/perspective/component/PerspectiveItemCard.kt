@@ -27,6 +27,7 @@ import com.picke.presentation.util.relativeTimeText
 import com.picke.resources.Res
 import com.picke.resources.comment_like
 import com.picke.resources.comment_me
+import com.picke.resources.comment_menu_delete
 import com.picke.resources.comment_menu_edit
 import com.picke.resources.comment_reply
 import com.picke.resources.comment_status_pending
@@ -34,27 +35,22 @@ import com.picke.resources.comment_status_rejected
 import com.picke.resources.ic_edit
 import com.picke.resources.ic_heart_plus
 import com.picke.resources.ic_message
+import com.picke.resources.ic_trash
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PerspectiveItemCard(
     item: PerspectiveUiModel,
     modifier: Modifier = Modifier,
-    onEditClick: (() -> Unit)? = null
+    onEditClick: (() -> Unit)? = null,
+    onDeleteClick: (() -> Unit)? = null
 ) {
     val isReviewing = item.status != PerspectiveStatus.PUBLISHED
-    val isEditable = item.isMine && item.status != PerspectiveStatus.PENDING
-    val menuItems = if (isEditable && onEditClick != null) {
-        listOf(
-            PickeMoreMenuItem(
-                icon = Res.drawable.ic_edit,
-                text = Res.string.comment_menu_edit,
-                onClick = onEditClick
-            )
-        )
-    } else {
-        emptyList()
-    }
+    val menuItems = perspectiveMenuItems(
+        item = item,
+        onEditClick = onEditClick,
+        onDeleteClick = onDeleteClick
+    )
     val actions: (@Composable RowScope.() -> Unit)? =
         if (isReviewing && menuItems.isEmpty()) {
             null
@@ -88,6 +84,34 @@ fun PerspectiveItemCard(
         },
         actions = actions
     )
+}
+
+private fun perspectiveMenuItems(
+    item: PerspectiveUiModel,
+    onEditClick: (() -> Unit)?,
+    onDeleteClick: (() -> Unit)?
+): List<PickeMoreMenuItem> {
+    if (!item.isMine || item.status == PerspectiveStatus.PENDING) return emptyList()
+
+    val deleteItem = if (onDeleteClick != null && item.status == PerspectiveStatus.PUBLISHED) {
+        PickeMoreMenuItem(
+            icon = Res.drawable.ic_trash,
+            text = Res.string.comment_menu_delete,
+            onClick = onDeleteClick
+        )
+    } else {
+        null
+    }
+    val editItem = if (onEditClick != null) {
+        PickeMoreMenuItem(
+            icon = Res.drawable.ic_edit,
+            text = Res.string.comment_menu_edit,
+            onClick = onEditClick
+        )
+    } else {
+        null
+    }
+    return listOfNotNull(deleteItem, editItem)
 }
 
 @Composable

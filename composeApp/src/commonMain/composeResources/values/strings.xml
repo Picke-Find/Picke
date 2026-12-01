@@ -118,6 +118,8 @@
     <string name="comment_tab_all">전체</string>
     <string name="comment_sort_popular">인기순</string>
     <string name="comment_sort_latest">최신순</string>
+    <string name="comment_perspective_delete_message">관점을 삭제하시겠습니까?</string>
+    <string name="comment_delete_confirm">삭제하기</string>
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
 

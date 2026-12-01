@@ -44,9 +44,20 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
 
         is PerspectiveUiAction.EditClick -> state.copy(editingPerspectiveId = action.perspectiveId)
 
+        is PerspectiveUiAction.DeleteClick -> state.copy(deletingPerspectiveId = action.perspectiveId)
+
         is PerspectiveUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
         }
+
+        PerspectiveUiAction.DeleteConfirm -> {
+            state.copy(
+                isRequesting = state.isRequesting || state.isDeleteEnabled,
+                deletingPerspectiveId = null
+            )
+        }
+
+        PerspectiveUiAction.DeleteDismiss -> state.copy(deletingPerspectiveId = null)
     }
 
 internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): PerspectiveUiState {
@@ -109,6 +120,18 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
         }
 
         PerspectiveMutation.PerspectiveSubmitted -> state.copy(editingPerspectiveId = null)
+
+        is PerspectiveMutation.PerspectiveDeleted -> {
+            val deletedId = mutation.perspectiveId
+            val lists = state.lists.mapValues { (_, list) ->
+                list.copy(perspectives = list.perspectives.filter { it.perspectiveId != deletedId })
+            }
+            state.copy(
+                myPerspective = state.myPerspective?.takeIf { it.perspectiveId != deletedId },
+                lists = lists,
+                editingPerspectiveId = state.editingPerspectiveId?.takeIf { it != deletedId }
+            )
+        }
     }
     return if (mutation is PerspectiveMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

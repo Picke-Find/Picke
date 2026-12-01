@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.common.model.BattleTarget
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
+import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
@@ -36,6 +37,7 @@ class PerspectiveViewModel(
     private val getMyPerspectivesUseCase: GetMyPerspectivesUseCase,
     private val createPerspectiveUseCase: CreatePerspectiveUseCase,
     private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
+    private val deletePerspectiveUseCase: DeletePerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
     private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
 ) : ViewModel() {
@@ -63,6 +65,8 @@ class PerspectiveViewModel(
 
     private fun handleSideEffect(state: PerspectiveUiState, action: PerspectiveUiAction) {
         when (action) {
+            is PerspectiveUiAction.StateOnly -> Unit
+
             PerspectiveUiAction.BackClick -> sendEvent(PerspectiveUiEvent.NavigateBack)
 
             is PerspectiveUiAction.OptionTabSelect -> selectOption(state, action.optionId)
@@ -76,6 +80,8 @@ class PerspectiveViewModel(
             is PerspectiveUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
             is PerspectiveUiAction.SubmitClick -> submitPerspective(state, action.content)
+
+            PerspectiveUiAction.DeleteConfirm -> deletePerspective(state)
         }
     }
 
@@ -196,6 +202,24 @@ class PerspectiveViewModel(
                     inputFieldState.clearText()
                     sendEvent(PerspectiveUiEvent.HideKeyboard)
                     fetchPerspectives(_uiState.value)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
+                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun deletePerspective(state: PerspectiveUiState) {
+        if (!state.isDeleteEnabled) return
+
+        val perspectiveId = state.deletingPerspectiveId ?: return
+
+        viewModelScope.launch {
+            deletePerspectiveUseCase(perspectiveId)
+                .onSuccess {
+                    val mutation = PerspectiveMutation.PerspectiveDeleted(perspectiveId)
+                    _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }

@@ -1,6 +1,7 @@
 package com.picke.data.feature.perspective.repository
 
 import com.picke.data.common.model.toResult
+import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
 import com.picke.data.feature.perspective.model.PerspectiveRequestDto
@@ -97,8 +98,10 @@ internal class PerspectiveRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun deletePerspective(perspectiveId: Long): Result<Unit> =
-        TODO(PERSPECTIVE_NOT_MIGRATED)
+    override suspend fun deletePerspective(perspectiveId: Long): Result<Unit> = apiCall {
+        perspectiveApi.deletePerspective(perspectiveId)
+            .toUnitResult("관점을 삭제하지 못했습니다.")
+    }
 
     override suspend fun retryModeration(perspectiveId: Long): Result<Unit> =
         TODO(PERSPECTIVE_NOT_MIGRATED)

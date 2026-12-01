@@ -2,6 +2,8 @@ package com.picke.presentation.ui.perspective.model
 
 sealed interface PerspectiveUiAction {
 
+    sealed interface StateOnly : PerspectiveUiAction
+
     sealed interface SideEffectOnly : PerspectiveUiAction
 
     data object BackClick : SideEffectOnly
@@ -19,5 +21,11 @@ sealed interface PerspectiveUiAction {
         val content: String
     ) : PerspectiveUiAction
 
+    data class DeleteClick(val perspectiveId: Long) : StateOnly
+
     data class SubmitClick(val content: String) : PerspectiveUiAction
+
+    data object DeleteConfirm : PerspectiveUiAction
+
+    data object DeleteDismiss : StateOnly
 }
