@@ -20,6 +20,10 @@ sealed class AppRoute(val route: String) {
         fun createRoute(battleId: Long): String = "post_vote_screen/$battleId"
     }
 
+    object Perspective : AppRoute("perspective_screen/{$ARG_BATTLE_ID}") {
+        fun createRoute(battleId: Long): String = "perspective_screen/$battleId"
+    }
+
     companion object {
         const val ARG_BATTLE_ID = "battleId"
     }

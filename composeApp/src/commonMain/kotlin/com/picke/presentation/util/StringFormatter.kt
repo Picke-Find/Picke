@@ -25,4 +25,9 @@ fun formatCount(count: Int): String {
     return if (count < 0) "-$grouped" else grouped
 }
 
+fun formatRate(rate: Float): String {
+    val tenths = (rate * 10).roundToInt()
+    return "${tenths / 10}.${abs(tenths % 10)}"
+}
+
 fun formatMinutes(durationSeconds: Int): String = (durationSeconds / SECONDS_PER_MINUTE).toString()

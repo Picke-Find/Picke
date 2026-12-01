@@ -1,84 +1,400 @@
 package com.picke.presentation.ui.perspective
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeCommentInput
+import com.picke.presentation.ui.component.PickeEmptyState
+import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickePullToRefreshBox
+import com.picke.presentation.ui.component.PickeSortFilterChip
+import com.picke.presentation.ui.component.PickeTabBar
+import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeReportDialog
+import com.picke.presentation.ui.component.pagingItems
+import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
+import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
+import com.picke.presentation.ui.perspective.component.PerspectiveOpinionBadge
+import com.picke.presentation.ui.perspective.component.PerspectiveRatioBar
+import com.picke.presentation.ui.perspective.component.PerspectiveSkeleton
+import com.picke.presentation.ui.perspective.component.PerspectiveStatsOption
+import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveDialog
+import com.picke.presentation.ui.perspective.model.PerspectiveSort
+import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
+import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
+import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveUiState
+import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.comment_delete_confirm
+import com.picke.resources.comment_empty_all
+import com.picke.resources.comment_empty_option
+import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_perspective
+import com.picke.resources.comment_like_own_perspective
+import com.picke.resources.comment_perspective_delete_message
+import com.picke.resources.comment_perspective_title
+import com.picke.resources.comment_report_duplicate
+import com.picke.resources.comment_report_success
+import com.picke.resources.comment_sort_latest
+import com.picke.resources.comment_sort_popular
+import com.picke.resources.comment_tab_all
+import com.picke.resources.toast_action_failed
+import com.picke.resources.toast_load_failed
+import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+private const val STATS_OPTION_COUNT = 2
+private const val MAX_FIXED_TAB_COUNT = 3
+
+private object PerspectiveScreenDimens {
+    val statsBadgeTopPadding = 10.dp
+}
 
 @Composable
-fun PerspectiveScreen(modifier: Modifier = Modifier) {
-    val focusManager = LocalFocusManager.current
+fun PerspectiveScreen(
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PerspectiveViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val perspectives = viewModel.perspectives.collectAsLazyPagingItems()
 
-    val inputFieldState = rememberTextFieldState()
-    val comments = remember { DummyData.dummyPerspectiveContents.toMutableStateList() }
+    val focusManager = LocalFocusManager.current
+    val toastState = LocalPickeToastState.current
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                PerspectiveUiEvent.NavigateBack -> onNavigateBack()
+
+                PerspectiveUiEvent.ShowLoadFailedToast -> {
+                    toastState.show(getString(Res.string.toast_load_failed))
+                }
+
+                PerspectiveUiEvent.ShowActionFailedToast -> {
+                    toastState.show(getString(Res.string.toast_action_failed))
+                }
+
+                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> {
+                    toastState.show(getString(Res.string.comment_like_own_perspective))
+                }
+
+                PerspectiveUiEvent.ShowReportedToast -> {
+                    toastState.show(getString(Res.string.comment_report_success))
+                }
+
+                PerspectiveUiEvent.ShowAlreadyReportedToast -> {
+                    toastState.show(getString(Res.string.comment_report_duplicate))
+                }
+
+                PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
+            }
+        }
+    }
 
     PerspectiveContent(
-        comments = comments,
-        inputFieldState = inputFieldState,
-        onSubmitPerspective = {
-            val content = inputFieldState.text.toString()
-            if (content.isNotBlank()) {
-                comments.add(content)
-                inputFieldState.clearText()
-                focusManager.clearFocus()
-            }
-        },
+        uiState = uiState,
+        perspectives = perspectives,
+        inputFieldState = viewModel.inputFieldState,
+        onAction = viewModel::onAction,
         modifier = modifier
     )
 }
 
 @Composable
 private fun PerspectiveContent(
-    comments: List<String>,
+    uiState: PerspectiveUiState,
+    perspectives: LazyPagingItems<PerspectiveUiModel>,
     inputFieldState: TextFieldState,
-    onSubmitPerspective: () -> Unit,
+    onAction: (PerspectiveUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val inputHint = stringResource(Res.string.comment_input_hint_perspective)
+    val backgroundColor = PickeTheme.colors.backgroundBeige
+
+    val defaultTitle = stringResource(Res.string.comment_perspective_title)
+
+    val battle = uiState.battle
+    val battleTitle = battle?.battleTitle ?: ""
+    val title = battleTitle.ifBlank { defaultTitle }
+    val selectedOption = battle?.voteOptions?.find { it.optionId == uiState.selectedOptionId }
+    val listStates = remember(uiState.sort) { mutableMapOf<Long?, LazyListState>() }
+    val listState = listStates.getOrPut(uiState.selectedOptionId) { LazyListState() }
+    val emptyMessage = if (selectedOption != null) {
+        stringResource(Res.string.comment_empty_option, selectedOption.title)
+    } else {
+        stringResource(Res.string.comment_empty_all)
+    }
+    val inputHint = if (uiState.editingPerspectiveId != null) {
+        stringResource(Res.string.comment_input_hint_edit)
+    } else {
+        stringResource(Res.string.comment_input_hint_perspective)
+    }
+
+    LaunchedEffect(uiState.myPerspective) {
+        listState.scrollToItem(0)
+    }
 
     Scaffold(
         modifier = modifier,
+        topBar = {
+            PickeTopAppBar(
+                backgroundColor = backgroundColor,
+                modifier = Modifier.statusBarsPadding(),
+                title = PickeTopAppBarTitle.Center(title),
+                onBackClick = { onAction(PerspectiveUiAction.BackClick) }
+            )
+        },
         bottomBar = {
             PickeCommentInput(
                 textFieldState = inputFieldState,
                 hintText = inputHint,
-                onSubmit = onSubmitPerspective
+                onSubmit = {
+                    onAction(PerspectiveUiAction.SubmitClick(inputFieldState.text.toString()))
+                },
+                editingId = uiState.editingPerspectiveId
             )
         },
-        containerColor = PickeTheme.colors.surfaceBeigeDefault
+        containerColor = backgroundColor,
+        contentWindowInsets = WindowInsets(0.dp)
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(SpacingTokens.s16),
-            verticalArrangement = Arrangement.spacedBy(SpacingTokens.s12)
+                .padding(innerPadding)
         ) {
-            items(comments) { comment ->
-                Text(
-                    text = comment,
-                    color = PickeTheme.colors.textDefault,
-                    style = PickeTheme.typography.bodySmMedium
+            if (uiState.isLoading) {
+                PerspectiveSkeleton(modifier = Modifier.weight(1f))
+            } else if (battle != null) {
+                PerspectiveStatsSection(battle = battle)
+
+                PerspectiveFilterSection(
+                    voteOptions = battle.voteOptions,
+                    selectedOption = selectedOption,
+                    selectedSort = uiState.sort,
+                    onOptionSelect = { optionId ->
+                        onAction(PerspectiveUiAction.OptionTabSelect(optionId))
+                    },
+                    onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
+                )
+
+                PerspectiveListSection(
+                    perspectives = perspectives,
+                    myReviewingPerspective = uiState.myReviewingPerspective,
+                    emptyMessage = emptyMessage,
+                    isRefreshing = uiState.isRefreshing,
+                    listState = listState,
+                    onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                    onLikeClick = { item ->
+                        val action = PerspectiveUiAction.LikeClick(
+                            perspectiveId = item.perspectiveId,
+                            isLiked = item.isLiked,
+                            isMine = item.isMine
+                        )
+                        onAction(action)
+                    },
+                    onEditClick = { item ->
+                        onAction(PerspectiveUiAction.EditClick(item.perspectiveId, item.content))
+                    },
+                    onDeleteClick = { perspectiveId ->
+                        onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
+                    },
+                    onReportClick = { perspectiveId ->
+                        onAction(PerspectiveUiAction.ReportClick(perspectiveId))
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                PickeLoadFailedSection(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(SpacingTokens.s16)
+                )
+            }
+        }
+    }
+
+    if (uiState.dialog is PerspectiveDialog.Delete) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.comment_perspective_delete_message),
+            onConfirm = { onAction(PerspectiveUiAction.DeleteConfirm) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
+            confirmText = stringResource(Res.string.comment_delete_confirm)
+        )
+    }
+
+    if (uiState.dialog is PerspectiveDialog.Report) {
+        PickeReportDialog(
+            onConfirm = { onAction(PerspectiveUiAction.ReportConfirm) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) }
+        )
+    }
+}
+
+@Composable
+private fun PerspectiveStatsSection(
+    battle: PerspectiveBattleUiModel,
+    modifier: Modifier = Modifier
+) {
+    if (battle.voteOptions.size < STATS_OPTION_COUNT) return
+
+    val leftOption = battle.voteOptions.first()
+    val rightOption = battle.voteOptions.last()
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s4),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        PerspectiveStatsOption(option = leftOption)
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = PerspectiveScreenDimens.statsBadgeTopPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            PerspectiveOpinionBadge(opinionChanged = battle.opinionChanged)
+            PerspectiveRatioBar(ratio = leftOption.ratio)
+        }
+
+        PerspectiveStatsOption(option = rightOption)
+    }
+}
+
+@Composable
+private fun PerspectiveFilterSection(
+    voteOptions: List<PerspectiveVoteOptionUiModel>,
+    selectedOption: PerspectiveVoteOptionUiModel?,
+    selectedSort: PerspectiveSort,
+    onOptionSelect: (Long?) -> Unit,
+    onSortSelect: (PerspectiveSort) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val allTabTitle = stringResource(Res.string.comment_tab_all)
+
+    val tabs = listOf(allTabTitle) + voteOptions.map { it.title }
+
+    Column(modifier = modifier) {
+        PickeTabBar(
+            tabs = tabs,
+            selectedTab = selectedOption?.title ?: allTabTitle,
+            onTabSelected = { tab -> onOptionSelect(voteOptions.find { it.title == tab }?.optionId) },
+            isScrollable = tabs.size > MAX_FIXED_TAB_COUNT
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = SpacingTokens.s16,
+                    top = SpacingTokens.s16,
+                    end = SpacingTokens.s16,
+                    bottom = SpacingTokens.s6
+                ),
+            horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8)
+        ) {
+            PerspectiveSort.entries.forEach { sort ->
+                val labelRes = when (sort) {
+                    PerspectiveSort.POPULAR -> Res.string.comment_sort_popular
+
+                    PerspectiveSort.LATEST -> Res.string.comment_sort_latest
+                }
+
+                PickeSortFilterChip(
+                    text = stringResource(labelRes),
+                    isSelected = sort == selectedSort,
+                    onClick = { onSortSelect(sort) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PerspectiveListSection(
+    perspectives: LazyPagingItems<PerspectiveUiModel>,
+    myReviewingPerspective: PerspectiveUiModel?,
+    emptyMessage: String,
+    isRefreshing: Boolean,
+    listState: LazyListState,
+    onRefresh: () -> Unit,
+    onLikeClick: (PerspectiveUiModel) -> Unit,
+    onEditClick: (PerspectiveUiModel) -> Unit,
+    onDeleteClick: (Long) -> Unit,
+    onReportClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PickePullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState
+        ) {
+            if (myReviewingPerspective != null) {
+                item {
+                    PerspectiveItemCard(
+                        item = myReviewingPerspective,
+                        onEditClick = { onEditClick(myReviewingPerspective) },
+                        onDeleteClick = { onDeleteClick(myReviewingPerspective.perspectiveId) }
+                    )
+                }
+            }
+
+            pagingItems(
+                items = perspectives,
+                skeleton = { PerspectiveListSkeleton() },
+                empty = {
+                    if (myReviewingPerspective == null) {
+                        PickeEmptyState(
+                            message = emptyMessage,
+                            modifier = Modifier.fillParentMaxSize()
+                        )
+                    }
+                }
+            ) { item ->
+                PerspectiveItemCard(
+                    item = item,
+                    onLikeClick = { onLikeClick(item) },
+                    onEditClick = { onEditClick(item) },
+                    onDeleteClick = { onDeleteClick(item.perspectiveId) },
+                    onReportClick = { onReportClick(item.perspectiveId) }
                 )
             }
         }
@@ -89,10 +405,21 @@ private fun PerspectiveContent(
 @Composable
 private fun PerspectiveContentPreview() {
     PickeTheme {
+        val perspectives = flowOf(PagingData.from(DummyData.dummyPerspectives))
+            .collectAsLazyPagingItems()
+
         PerspectiveContent(
-            comments = DummyData.dummyPerspectiveContents,
+            uiState = PerspectiveUiState(
+                isLoading = false,
+                battle = PerspectiveBattleUiModel(
+                    battleTitle = "원가 18만 원 명품은 사기다",
+                    opinionChanged = true,
+                    voteOptions = DummyData.dummyVoteOptions
+                )
+            ),
+            perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),
-            onSubmitPerspective = {}
+            onAction = {}
         )
     }
 }

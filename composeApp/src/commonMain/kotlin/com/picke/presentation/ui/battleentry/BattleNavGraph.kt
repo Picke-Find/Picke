@@ -8,7 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
-import com.picke.presentation.navigation.navigateToTabScreen
+import com.picke.presentation.ui.perspective.PerspectiveScreen
 import com.picke.presentation.ui.scenario.ScenarioScreen
 import com.picke.presentation.ui.vote.VoteScreen
 import com.picke.presentation.ui.vote.model.VoteType
@@ -25,7 +25,11 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                     popUpTo(AppRoute.BattleRouting.route) { inclusive = true }
                 }
             },
-            onNavigateToTabScreen = { navController.navigateToTabScreen() }
+            onNavigateToPerspective = { battleId ->
+                navController.navigate(AppRoute.Perspective.createRoute(battleId)) {
+                    popUpTo(AppRoute.BattleRouting.route) { inclusive = true }
+                }
+            }
         )
     }
 
@@ -81,7 +85,28 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
         VoteScreen(
             voteType = VoteType.POST,
             onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-            onNavigateToNextStep = { navController.navigateToTabScreen() }
+            onNavigateToNextStep = { battleId ->
+                navController.navigate(AppRoute.Perspective.createRoute(battleId)) {
+                    popUpTo(AppRoute.PostVote.route) { inclusive = true }
+                }
+            }
+        )
+    }
+
+    composable(
+        route = AppRoute.Perspective.route,
+        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
+    ) {
+        PerspectiveScreen(
+            onNavigateBack = dropUnlessResumed {
+                if (navController.previousBackStackEntry == null) {
+                    navController.navigate(BottomNavItem.Home.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                } else {
+                    navController.popBackStack()
+                }
+            }
         )
     }
 }

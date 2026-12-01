@@ -6,5 +6,5 @@ sealed interface BattleRoutingUiEvent {
 
     data class NavigateToPreVote(val battleId: Long) : BattleRoutingUiEvent
 
-    data object NavigateToTabScreen : BattleRoutingUiEvent
+    data class NavigateToPerspective(val battleId: Long) : BattleRoutingUiEvent
 }

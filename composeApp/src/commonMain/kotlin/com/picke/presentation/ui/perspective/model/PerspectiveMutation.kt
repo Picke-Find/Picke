@@ -1,0 +1,23 @@
+package com.picke.presentation.ui.perspective.model
+
+internal sealed interface PerspectiveMutation {
+
+    sealed interface RequestFinished : PerspectiveMutation
+
+    data object RequestFailed : RequestFinished
+
+    data class BattleLoaded(
+        val battle: PerspectiveBattleUiModel,
+        val myPerspective: PerspectiveUiModel?
+    ) : PerspectiveMutation
+
+    data object BattleLoadFailed : PerspectiveMutation
+
+    data object PerspectiveLikeToggled : RequestFinished
+
+    data object PerspectiveSubmitted : RequestFinished
+
+    data class PerspectiveDeleted(val perspectiveId: Long) : RequestFinished
+
+    data object PerspectiveReported : RequestFinished
+}

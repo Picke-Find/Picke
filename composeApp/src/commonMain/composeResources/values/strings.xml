@@ -18,6 +18,16 @@
     <string name="missing_value">-</string>
     <string name="empty_state_logo">빈 화면 로고</string>
 
+    <!-- 상대 시간 -->
+    <string name="relative_time_just_now">방금 전</string>
+    <string name="relative_time_minutes">%1$d분 전</string>
+    <string name="relative_time_hours">%1$d시간 전</string>
+    <string name="relative_time_days">%1$d일 전</string>
+    <string name="relative_time_weeks">%1$d주 전</string>
+    <string name="relative_time_one_month">한달 전</string>
+    <string name="relative_time_months">%1$d개월 전</string>
+    <string name="relative_time_years">%1$d년 전</string>
+
     <!-- 하단 탭 -->
     <string name="bottom_nav_home">홈</string>
     <string name="bottom_nav_explore">탐색</string>
@@ -80,7 +90,41 @@
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
+    <string name="comment_input_hint_edit">수정할 내용을 입력해주세요...</string>
     <string name="comment_submit">등록</string>
+
+    <!-- 댓글 -->
+    <string name="more">더보기</string>
+    <string name="comment_read_more">자세히 보기</string>
+    <string name="comment_like">좋아요</string>
+    <string name="comment_like_own_perspective">본인이 쓴 관점에는 좋아요를 누를 수 없습니다.</string>
+    <string name="comment_reply">댓글</string>
+    <string name="comment_menu_delete">삭제</string>
+    <string name="comment_menu_edit">수정</string>
+    <string name="comment_menu_report">신고</string>
+    <string name="comment_report_title">신고사유</string>
+    <string name="comment_report_confirm">신고하기</string>
+    <string name="comment_report_reason_promotion">영리목적/홍보성</string>
+    <string name="comment_report_reason_spam">같은 내용 반복 게시</string>
+    <string name="comment_report_reason_obscene">음란성/선정성</string>
+    <string name="comment_report_reason_abuse">욕설/인신공격</string>
+    <string name="comment_report_reason_etc">기타</string>
+    <string name="comment_report_success">신고가 정상 접수되었습니다.</string>
+    <string name="comment_report_duplicate">이미 신고한 사용자입니다.</string>
+    <string name="comment_me">나</string>
+    <string name="comment_status_pending">검수중</string>
+    <string name="comment_status_rejected">거절됨</string>
+    <string name="comment_vote_rate">%1$s%</string>
+    <string name="comment_opinion_changed">생각이 바뀌었어요</string>
+    <string name="comment_opinion_same">생각이 동일해요</string>
+    <string name="comment_perspective_title">관점 남기기</string>
+    <string name="comment_tab_all">전체</string>
+    <string name="comment_sort_popular">인기순</string>
+    <string name="comment_sort_latest">최신순</string>
+    <string name="comment_perspective_delete_message">관점을 삭제하시겠습니까?</string>
+    <string name="comment_delete_confirm">삭제하기</string>
+    <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
+    <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
 
     <!-- 시나리오 -->
     <string name="scenario_audio_skip_15_seconds">15초</string>

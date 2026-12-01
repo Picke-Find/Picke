@@ -6,18 +6,57 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioScriptUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 
-private const val DUMMY_PERSPECTIVE_CONTENT_COUNT = 20
-
 object DummyData {
 
-    val dummyPerspectiveContents =
-        List(DUMMY_PERSPECTIVE_CONTENT_COUNT) { index -> "더미 댓글 ${index + 1}" }
+    val dummyVoteOptions = listOf(
+        PerspectiveVoteOptionUiModel(
+            optionId = 1L,
+            title = "선하다",
+            imageUrl = null,
+            ratio = 59.5f
+        ),
+        PerspectiveVoteOptionUiModel(
+            optionId = 2L,
+            title = "대중음악도 동일하게 어쩌구",
+            imageUrl = null,
+            ratio = 40.5f
+        )
+    )
+
+    val dummyPerspectives = listOf(
+        PerspectiveUiModel(
+            perspectiveId = 1L,
+            profileImageUrl = null,
+            nickname = "사유하는 라쿤",
+            optionTitle = "변기는 변기다",
+            content = "제도화가 무서운 건, 사회적 압력이 '선택'을 '의무'로 바꿀 수 있다는 거예요. 네덜란드 사례를 보면 우려가 현실이 되고 있죠. 제도화가 진행될수록 개인의 판단보다 사회의 기준이 앞서게 됩니다.",
+            createdAt = "2026-11-30T12:00:00",
+            likeCount = 1340,
+            commentCount = 23,
+            isLiked = false,
+            isMine = false
+        ),
+        PerspectiveUiModel(
+            perspectiveId = 2L,
+            profileImageUrl = null,
+            nickname = "사색하는 사슴",
+            optionTitle = "예술이다",
+            content = "네덜란드 사례를 일반화하기엔 무리가 있지 않나요?",
+            createdAt = "2026-11-29T09:30:00",
+            likeCount = 12,
+            commentCount = 0,
+            isLiked = true,
+            isMine = true
+        )
+    )
 
     val dummyScripts = listOf(
         ScenarioScriptUiModel(
