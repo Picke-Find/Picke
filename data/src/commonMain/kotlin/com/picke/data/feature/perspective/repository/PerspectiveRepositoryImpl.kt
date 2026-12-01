@@ -3,6 +3,7 @@ package com.picke.data.feature.perspective.repository
 import com.picke.data.common.model.toResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
+import com.picke.data.feature.perspective.model.PerspectiveRequestDto
 import com.picke.data.feature.perspective.model.toDomainModel
 import com.picke.domain.common.model.BattleTarget
 import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
@@ -74,12 +75,27 @@ internal class PerspectiveRepositoryImpl(
     override suspend fun createPerspective(
         target: BattleTarget,
         content: String
-    ): Result<PerspectiveStatusBoard> = TODO(PERSPECTIVE_NOT_MIGRATED)
+    ): Result<PerspectiveStatusBoard> = apiCall {
+        val response = when (target) {
+            is BattleTarget.General -> {
+                perspectiveApi.createPerspective(target.battleId, PerspectiveRequestDto(content))
+            }
+
+            is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+        }
+        response
+            .toResult("관점을 작성하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun updatePerspective(
         perspectiveId: Long,
         content: String
-    ): Result<PerspectiveUpdateBoard> = TODO(PERSPECTIVE_NOT_MIGRATED)
+    ): Result<PerspectiveUpdateBoard> = apiCall {
+        perspectiveApi.updatePerspective(perspectiveId, PerspectiveRequestDto(content))
+            .toResult("관점을 수정하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun deletePerspective(perspectiveId: Long): Result<Unit> =
         TODO(PERSPECTIVE_NOT_MIGRATED)

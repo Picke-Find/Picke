@@ -5,9 +5,16 @@ import com.picke.data.common.error.requireField
 import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
 import com.picke.domain.feature.perspective.model.PerspectiveBoard
 import com.picke.domain.feature.perspective.model.PerspectivePage
+import com.picke.domain.feature.perspective.model.PerspectiveStatusBoard
+import com.picke.domain.feature.perspective.model.PerspectiveUpdateBoard
 import com.picke.domain.feature.perspective.model.WeeklyBestPerspectiveBoard
 import com.picke.domain.feature.perspective.model.WeeklyBestPerspectiveItemBoard
 import kotlinx.serialization.Serializable
+
+@Serializable
+data class PerspectiveRequestDto(
+    val content: String
+)
 
 @Serializable
 data class PerspectiveUserDto(
@@ -75,6 +82,20 @@ data class WeeklyBestPerspectiveItemDto(
     val participated: Boolean
 )
 
+@Serializable
+data class PerspectiveCreateResponseDto(
+    val perspectiveId: Long,
+    val status: String,
+    val createdAt: String
+)
+
+@Serializable
+data class PerspectiveUpdateResponseDto(
+    val perspectiveId: Long,
+    val content: String,
+    val updatedAt: String
+)
+
 fun PerspectivePageDto.toDomainModel(): PerspectivePage =
     PerspectivePage(
         items = items?.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } } ?: emptyList(),
@@ -135,4 +156,18 @@ private fun WeeklyBestPerspectiveItemDto.toDomainModel(): WeeklyBestPerspectiveI
         content = content,
         likeCount = likeCount,
         participated = participated
+    )
+
+fun PerspectiveCreateResponseDto.toDomainModel(): PerspectiveStatusBoard =
+    PerspectiveStatusBoard(
+        perspectiveId = perspectiveId,
+        status = status,
+        createdAt = createdAt
+    )
+
+fun PerspectiveUpdateResponseDto.toDomainModel(): PerspectiveUpdateBoard =
+    PerspectiveUpdateBoard(
+        perspectiveId = perspectiveId,
+        content = content,
+        updatedAt = updatedAt
     )

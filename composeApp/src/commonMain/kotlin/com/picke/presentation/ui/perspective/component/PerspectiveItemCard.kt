@@ -3,6 +3,7 @@ package com.picke.presentation.ui.perspective.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -13,6 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.component.PickeBadge
 import com.picke.presentation.ui.component.PickeCommentCard
 import com.picke.presentation.ui.component.PickeIconCount
+import com.picke.presentation.ui.component.PickeMoreMenu
+import com.picke.presentation.ui.component.PickeMoreMenuItem
 import com.picke.presentation.ui.perspective.model.PerspectiveStatus
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.theme.PickeTheme
@@ -24,9 +27,11 @@ import com.picke.presentation.util.relativeTimeText
 import com.picke.resources.Res
 import com.picke.resources.comment_like
 import com.picke.resources.comment_me
+import com.picke.resources.comment_menu_edit
 import com.picke.resources.comment_reply
 import com.picke.resources.comment_status_pending
 import com.picke.resources.comment_status_rejected
+import com.picke.resources.ic_edit
 import com.picke.resources.ic_heart_plus
 import com.picke.resources.ic_message
 import org.jetbrains.compose.resources.stringResource
@@ -34,14 +39,37 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PerspectiveItemCard(
     item: PerspectiveUiModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onEditClick: (() -> Unit)? = null
 ) {
     val isReviewing = item.status != PerspectiveStatus.PUBLISHED
+    val isEditable = item.isMine && item.status != PerspectiveStatus.PENDING
+    val menuItems = if (isEditable && onEditClick != null) {
+        listOf(
+            PickeMoreMenuItem(
+                icon = Res.drawable.ic_edit,
+                text = Res.string.comment_menu_edit,
+                onClick = onEditClick
+            )
+        )
+    } else {
+        emptyList()
+    }
     val actions: (@Composable RowScope.() -> Unit)? =
-        if (isReviewing) {
+        if (isReviewing && menuItems.isEmpty()) {
             null
         } else {
-            { PerspectiveItemCounts(item = item) }
+            {
+                if (!isReviewing) {
+                    PerspectiveItemCounts(item = item)
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                if (menuItems.isNotEmpty()) {
+                    PickeMoreMenu(items = menuItems)
+                }
+            }
         }
 
     PickeCommentCard(

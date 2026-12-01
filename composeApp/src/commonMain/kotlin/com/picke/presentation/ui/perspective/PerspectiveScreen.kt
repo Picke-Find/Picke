@@ -1,29 +1,33 @@
 package com.picke.presentation.ui.perspective
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeCommentInput
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
@@ -50,10 +54,13 @@ import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.comment_empty_all
 import com.picke.resources.comment_empty_option
+import com.picke.resources.comment_input_hint_edit
+import com.picke.resources.comment_input_hint_perspective
 import com.picke.resources.comment_perspective_title
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -74,6 +81,7 @@ fun PerspectiveScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val focusManager = LocalFocusManager.current
     val toastState = LocalPickeToastState.current
 
     LaunchedEffect(Unit) {
@@ -81,13 +89,22 @@ fun PerspectiveScreen(
             when (event) {
                 PerspectiveUiEvent.NavigateBack -> onNavigateBack()
 
-                PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+                PerspectiveUiEvent.ShowLoadFailedToast -> {
+                    toastState.show(getString(Res.string.toast_load_failed))
+                }
+
+                PerspectiveUiEvent.ShowActionFailedToast -> {
+                    toastState.show(getString(Res.string.toast_action_failed))
+                }
+
+                PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
         }
     }
 
     PerspectiveContent(
         uiState = uiState,
+        inputFieldState = viewModel.inputFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
     )
@@ -96,6 +113,7 @@ fun PerspectiveScreen(
 @Composable
 private fun PerspectiveContent(
     uiState: PerspectiveUiState,
+    inputFieldState: TextFieldState,
     onAction: (PerspectiveUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -113,56 +131,88 @@ private fun PerspectiveContent(
     } else {
         stringResource(Res.string.comment_empty_all)
     }
+    val inputHint = if (uiState.editingPerspectiveId != null) {
+        stringResource(Res.string.comment_input_hint_edit)
+    } else {
+        stringResource(Res.string.comment_input_hint_perspective)
+    }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(backgroundColor)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        PickeTopAppBar(
-            backgroundColor = backgroundColor,
-            title = PickeTopAppBarTitle.Center(uiState.battleTitle.ifBlank { defaultTitle }),
-            onBackClick = { onAction(PerspectiveUiAction.BackClick) }
-        )
+    LaunchedEffect(uiState.myPerspective) {
+        listState.scrollToItem(0)
+    }
 
-        if (uiState.isLoading) {
-            PerspectiveSkeleton(modifier = Modifier.weight(1f))
-        } else if (voteOptions != null) {
-            PerspectiveStatsSection(
-                voteOptions = voteOptions,
-                opinionChanged = uiState.opinionChanged
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            PickeTopAppBar(
+                backgroundColor = backgroundColor,
+                modifier = Modifier.statusBarsPadding(),
+                title = PickeTopAppBarTitle.Center(uiState.battleTitle.ifBlank { defaultTitle }),
+                onBackClick = { onAction(PerspectiveUiAction.BackClick) }
             )
-
-            PerspectiveFilterSection(
-                voteOptions = voteOptions,
-                selectedOption = selectedOption,
-                selectedSort = uiState.sort,
-                onOptionSelect = { optionId -> onAction(PerspectiveUiAction.OptionTabSelect(optionId)) },
-                onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
+        },
+        bottomBar = {
+            PickeCommentInput(
+                textFieldState = inputFieldState,
+                hintText = inputHint,
+                onSubmit = {
+                    onAction(PerspectiveUiAction.SubmitClick(inputFieldState.text.toString()))
+                },
+                editingId = uiState.editingPerspectiveId
             )
+        },
+        containerColor = backgroundColor,
+        contentWindowInsets = WindowInsets(0.dp)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            if (uiState.isLoading) {
+                PerspectiveSkeleton(modifier = Modifier.weight(1f))
+            } else if (voteOptions != null) {
+                PerspectiveStatsSection(
+                    voteOptions = voteOptions,
+                    opinionChanged = uiState.opinionChanged
+                )
 
-            if (list.isLoading && list.perspectives.isEmpty()) {
-                PerspectiveListSkeleton(modifier = Modifier.weight(1f))
+                PerspectiveFilterSection(
+                    voteOptions = voteOptions,
+                    selectedOption = selectedOption,
+                    selectedSort = uiState.sort,
+                    onOptionSelect = { optionId ->
+                        onAction(PerspectiveUiAction.OptionTabSelect(optionId))
+                    },
+                    onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
+                )
+
+                if (list.isLoading && list.perspectives.isEmpty()) {
+                    PerspectiveListSkeleton(modifier = Modifier.weight(1f))
+                } else {
+                    PerspectiveListSection(
+                        list = list,
+                        myReviewingPerspective = uiState.myReviewingPerspective,
+                        emptyMessage = emptyMessage,
+                        isRefreshing = uiState.isRefreshing,
+                        listState = listState,
+                        onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                        onListEndReach = { onAction(PerspectiveUiAction.ListEndReach) },
+                        onEditClick = { item ->
+                            onAction(
+                                PerspectiveUiAction.EditClick(item.perspectiveId, item.content)
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             } else {
-                PerspectiveListSection(
-                    list = list,
-                    myReviewingPerspective = uiState.myReviewingPerspective,
-                    emptyMessage = emptyMessage,
-                    isRefreshing = uiState.isRefreshing,
-                    listState = listState,
-                    onRefresh = { onAction(PerspectiveUiAction.Refresh) },
-                    onListEndReach = { onAction(PerspectiveUiAction.ListEndReach) },
-                    modifier = Modifier.weight(1f)
+                PickeLoadFailedSection(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(SpacingTokens.s16)
                 )
             }
-        } else {
-            PickeLoadFailedSection(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(SpacingTokens.s16)
-            )
         }
     }
 }
@@ -258,6 +308,7 @@ private fun PerspectiveListSection(
     listState: LazyListState,
     onRefresh: () -> Unit,
     onListEndReach: () -> Unit,
+    onEditClick: (PerspectiveUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -271,7 +322,10 @@ private fun PerspectiveListSection(
         ) {
             if (myReviewingPerspective != null) {
                 item {
-                    PerspectiveItemCard(item = myReviewingPerspective)
+                    PerspectiveItemCard(
+                        item = myReviewingPerspective,
+                        onEditClick = { onEditClick(myReviewingPerspective) }
+                    )
                 }
             }
 
@@ -288,7 +342,10 @@ private fun PerspectiveListSection(
                 items = list.perspectives,
                 key = { _, item -> item.perspectiveId }
             ) { index, item ->
-                PerspectiveItemCard(item = item)
+                PerspectiveItemCard(
+                    item = item,
+                    onEditClick = { onEditClick(item) }
+                )
 
                 if (index == list.perspectives.lastIndex) {
                     LaunchedEffect(item.perspectiveId, list.nextCursor) {
@@ -325,6 +382,7 @@ private fun PerspectiveContentPreview() {
                 voteOptions = DummyData.dummyVoteOptions,
                 lists = mapOf(null to PerspectiveListUiModel(DummyData.dummyPerspectives))
             ),
+            inputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }

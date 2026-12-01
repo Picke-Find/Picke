@@ -2,6 +2,10 @@ package com.picke.presentation.ui.perspective.model
 
 internal sealed interface PerspectiveMutation {
 
+    sealed interface RequestFinished : PerspectiveMutation
+
+    data object RequestFailed : RequestFinished
+
     data class PerspectivesLoaded(
         val battleTitle: String,
         val opinionChanged: Boolean,
@@ -24,4 +28,6 @@ internal sealed interface PerspectiveMutation {
         val optionId: Long?,
         val sort: PerspectiveSort
     ) : PerspectiveMutation
+
+    data object PerspectiveSubmitted : RequestFinished
 }

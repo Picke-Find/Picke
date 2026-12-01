@@ -28,9 +28,11 @@ import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
+import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
@@ -79,6 +81,8 @@ private val useCaseModule = module {
     factory { LoadPerspectivesUseCase(get()) }
     factory { GetMyPerspectivesUseCase(get()) }
     factory { GetWeeklyBestPerspectivesUseCase(get()) }
+    factory { CreatePerspectiveUseCase(get()) }
+    factory { UpdatePerspectiveUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -132,6 +136,8 @@ private val presentationModule = module {
             savedStateHandle = get(),
             loadPerspectivesUseCase = get(),
             getMyPerspectivesUseCase = get(),
+            createPerspectiveUseCase = get(),
+            updatePerspectiveUseCase = get(),
             getVoteStatsUseCase = get(),
             getMyVoteHistoryUseCase = get()
         )

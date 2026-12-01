@@ -13,4 +13,11 @@ sealed interface PerspectiveUiAction {
     data object Refresh : PerspectiveUiAction
 
     data object ListEndReach : PerspectiveUiAction
+
+    data class EditClick(
+        val perspectiveId: Long,
+        val content: String
+    ) : PerspectiveUiAction
+
+    data class SubmitClick(val content: String) : PerspectiveUiAction
 }

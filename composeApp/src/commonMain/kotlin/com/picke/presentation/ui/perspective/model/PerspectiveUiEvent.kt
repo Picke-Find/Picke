@@ -5,4 +5,8 @@ sealed interface PerspectiveUiEvent {
     data object NavigateBack : PerspectiveUiEvent
 
     data object ShowLoadFailedToast : PerspectiveUiEvent
+
+    data object ShowActionFailedToast : PerspectiveUiEvent
+
+    data object HideKeyboard : PerspectiveUiEvent
 }

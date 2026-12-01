@@ -1,11 +1,16 @@
 package com.picke.presentation.ui.perspective
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.common.model.BattleTarget
+import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
@@ -29,6 +34,8 @@ class PerspectiveViewModel(
     savedStateHandle: SavedStateHandle,
     private val loadPerspectivesUseCase: LoadPerspectivesUseCase,
     private val getMyPerspectivesUseCase: GetMyPerspectivesUseCase,
+    private val createPerspectiveUseCase: CreatePerspectiveUseCase,
+    private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
     private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
 ) : ViewModel() {
@@ -41,6 +48,8 @@ class PerspectiveViewModel(
 
     private val _uiEvent = Channel<PerspectiveUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PerspectiveUiEvent> = _uiEvent.receiveAsFlow()
+
+    val inputFieldState = TextFieldState()
 
     init {
         fetchPerspectives(_uiState.value)
@@ -63,6 +72,10 @@ class PerspectiveViewModel(
             PerspectiveUiAction.Refresh -> refreshPerspectives(state)
 
             PerspectiveUiAction.ListEndReach -> fetchNextPerspectives(state)
+
+            is PerspectiveUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
+
+            is PerspectiveUiAction.SubmitClick -> submitPerspective(state, action.content)
         }
     }
 
@@ -164,5 +177,30 @@ class PerspectiveViewModel(
             sort = state.sort,
             cursor = list.nextCursor
         )
+    }
+
+    private fun submitPerspective(state: PerspectiveUiState, content: String) {
+        if (!state.isSubmitEnabled(content)) return
+
+        val editingPerspectiveId = state.editingPerspectiveId
+
+        viewModelScope.launch {
+            val result = if (editingPerspectiveId != null) {
+                updatePerspectiveUseCase(editingPerspectiveId, content)
+            } else {
+                createPerspectiveUseCase(target, content)
+            }
+            result
+                .onSuccess {
+                    _uiState.update { reduce(it, PerspectiveMutation.PerspectiveSubmitted) }
+                    inputFieldState.clearText()
+                    sendEvent(PerspectiveUiEvent.HideKeyboard)
+                    fetchPerspectives(_uiState.value)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
+                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 }

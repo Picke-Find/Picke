@@ -3,13 +3,15 @@ package com.picke.presentation.ui.perspective.model
 data class PerspectiveUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
+    val isRequesting: Boolean = false,
     val battleTitle: String = "",
     val opinionChanged: Boolean = false,
     val voteOptions: List<PerspectiveVoteOptionUiModel>? = null,
     val myPerspective: PerspectiveUiModel? = null,
     val lists: Map<Long?, PerspectiveListUiModel> = emptyMap(),
     val selectedOptionId: Long? = null,
-    val sort: PerspectiveSort = PerspectiveSort.POPULAR
+    val sort: PerspectiveSort = PerspectiveSort.POPULAR,
+    val editingPerspectiveId: Long? = null
 ) {
     val selectedList: PerspectiveListUiModel
         get() = lists[selectedOptionId] ?: PerspectiveListUiModel()
@@ -19,6 +21,9 @@ data class PerspectiveUiState(
 
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
+
+    internal fun isSubmitEnabled(content: String): Boolean =
+        content.isNotBlank() && !isLoading && !isRequesting
 
     internal fun listOrSeed(optionId: Long?): PerspectiveListUiModel {
         val list = lists[optionId]

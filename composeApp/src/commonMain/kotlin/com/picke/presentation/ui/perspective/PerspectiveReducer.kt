@@ -41,10 +41,18 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
                 state
             }
         }
+
+        is PerspectiveUiAction.EditClick -> state.copy(editingPerspectiveId = action.perspectiveId)
+
+        is PerspectiveUiAction.SubmitClick -> {
+            if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
+        }
     }
 
-internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): PerspectiveUiState =
-    when (mutation) {
+internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): PerspectiveUiState {
+    val reduced = when (mutation) {
+        PerspectiveMutation.RequestFailed -> state
+
         is PerspectiveMutation.PerspectivesLoaded -> {
             val list = PerspectiveListUiModel(
                 perspectives = mutation.page.perspectives,
@@ -99,4 +107,8 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
                 state.copy(lists = state.lists + (mutation.optionId to list.copy(isLoading = false)))
             }
         }
+
+        PerspectiveMutation.PerspectiveSubmitted -> state.copy(editingPerspectiveId = null)
     }
+    return if (mutation is PerspectiveMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}
