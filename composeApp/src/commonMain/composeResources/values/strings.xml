@@ -18,6 +18,16 @@
     <string name="missing_value">-</string>
     <string name="empty_state_logo">빈 화면 로고</string>
 
+    <!-- 상대 시간 -->
+    <string name="relative_time_just_now">방금 전</string>
+    <string name="relative_time_minutes">%1$d분 전</string>
+    <string name="relative_time_hours">%1$d시간 전</string>
+    <string name="relative_time_days">%1$d일 전</string>
+    <string name="relative_time_weeks">%1$d주 전</string>
+    <string name="relative_time_one_month">한달 전</string>
+    <string name="relative_time_months">%1$d개월 전</string>
+    <string name="relative_time_years">%1$d년 전</string>
+
     <!-- 하단 탭 -->
     <string name="bottom_nav_home">홈</string>
     <string name="bottom_nav_explore">탐색</string>
