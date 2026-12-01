@@ -140,8 +140,10 @@ class PickeColors {
     val colorSurfaceWhite: Color = ModeColorTokens.colorSurfaceWhite
     val colorSurfaceBeigeDark: Color = ModeColorTokens.colorSurfaceBeigeDark
     val colorSurfaceBeigeDarker: Color = ModeColorTokens.colorSurfaceBeigeDarker
+    val colorBorderGray: Color = ModeColorTokens.colorBorderGray
     val colorBorderGrayDark: Color = ModeColorTokens.colorBorderGrayDark
     val colorBorderPrimaryLight: Color = ModeColorTokens.colorBorderPrimaryLight
+    val colorBorderPrimary: Color = ModeColorTokens.colorBorderPrimary
     val colorBorderSecondary: Color = ModeColorTokens.colorBorderSecondary
     val colorBorderBeige: Color = ModeColorTokens.colorBorderBeige
     val colorBorderBeigeDark: Color = ModeColorTokens.colorBorderBeigeDark
@@ -155,6 +157,7 @@ class PickeColors {
     val colorTextInverse: Color = ModeColorTokens.colorTextInverse
     val colorTextPrimary: Color = ModeColorTokens.colorTextPrimary
     val colorIconInverse: Color = ModeColorTokens.colorIconInverse
+    val colorElementPrimary: Color = ModeColorTokens.colorElementPrimary
     val colorElementPrimaryLighter: Color = ModeColorTokens.colorElementPrimaryLighter
     val colorElementBeige: Color = ModeColorTokens.colorElementBeige
     val colorElementBeigeLight: Color = ModeColorTokens.colorElementBeigeLight
