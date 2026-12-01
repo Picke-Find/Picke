@@ -27,9 +27,13 @@ sealed interface PerspectiveUiAction {
 
     data class DeleteClick(val perspectiveId: Long) : StateOnly
 
+    data class ReportClick(val perspectiveId: Long) : StateOnly
+
     data class SubmitClick(val content: String) : PerspectiveUiAction
 
     data object DeleteConfirm : PerspectiveUiAction
+
+    data object ReportConfirm : PerspectiveUiAction
 
     data object DialogDismiss : StateOnly
 }

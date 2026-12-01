@@ -12,6 +12,8 @@ import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.ReportPerspectiveResult
+import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
@@ -49,6 +51,7 @@ class PerspectiveViewModel(
     private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
     private val deletePerspectiveUseCase: DeletePerspectiveUseCase,
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
+    private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
     private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
 ) : ViewModel() {
@@ -106,6 +109,8 @@ class PerspectiveViewModel(
             is PerspectiveUiAction.SubmitClick -> submitPerspective(state, action.content)
 
             PerspectiveUiAction.DeleteConfirm -> deletePerspective(state)
+
+            PerspectiveUiAction.ReportConfirm -> reportPerspective(state)
         }
     }
 
@@ -217,6 +222,30 @@ class PerspectiveViewModel(
                     sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun reportPerspective(state: PerspectiveUiState) {
+        if (!state.isReportEnabled) return
+
+        val perspectiveId = state.dialog?.perspectiveId ?: return
+
+        viewModelScope.launch {
+            reportPerspectiveUseCase(perspectiveId)
+                .onSuccess { result ->
+                    _uiState.update { reduce(it, PerspectiveMutation.PerspectiveReported) }
+                    sendEvent(result.toastEvent())
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
+                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun ReportPerspectiveResult.toastEvent(): PerspectiveUiEvent = when (this) {
+        ReportPerspectiveResult.Reported -> PerspectiveUiEvent.ShowReportedToast
+
+        ReportPerspectiveResult.AlreadyReported -> PerspectiveUiEvent.ShowAlreadyReportedToast
     }
 
     private fun refreshPerspectives() {

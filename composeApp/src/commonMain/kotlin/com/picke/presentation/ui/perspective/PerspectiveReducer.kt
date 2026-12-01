@@ -25,12 +25,23 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
 
         is PerspectiveUiAction.DeleteClick -> state.copy(dialog = PerspectiveDialog.Delete(action.perspectiveId))
 
+        is PerspectiveUiAction.ReportClick -> {
+            state.copy(dialog = PerspectiveDialog.Report(action.perspectiveId))
+        }
+
         is PerspectiveUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
         }
 
         PerspectiveUiAction.DeleteConfirm -> {
             state.copy(isRequesting = state.isRequesting || state.isDeleteEnabled, dialog = null)
+        }
+
+        PerspectiveUiAction.ReportConfirm -> {
+            state.copy(
+                isRequesting = state.isRequesting || state.isReportEnabled,
+                dialog = null
+            )
         }
 
         PerspectiveUiAction.DialogDismiss -> state.copy(dialog = null)
@@ -67,6 +78,8 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
                 editingPerspectiveId = state.editingPerspectiveId?.takeIf { it != deletedId }
             )
         }
+
+        PerspectiveMutation.PerspectiveReported -> state
     }
     return if (mutation is PerspectiveMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

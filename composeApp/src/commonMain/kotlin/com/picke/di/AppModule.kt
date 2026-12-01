@@ -33,6 +33,7 @@ import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
@@ -87,6 +88,7 @@ private val useCaseModule = module {
     factory { UpdatePerspectiveUseCase(get()) }
     factory { DeletePerspectiveUseCase(get()) }
     factory { TogglePerspectiveLikeUseCase(get()) }
+    factory { ReportPerspectiveUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -144,6 +146,7 @@ private val presentationModule = module {
             updatePerspectiveUseCase = get(),
             deletePerspectiveUseCase = get(),
             togglePerspectiveLikeUseCase = get(),
+            reportPerspectiveUseCase = get(),
             getVoteStatsUseCase = get(),
             getMyVoteHistoryUseCase = get()
         )

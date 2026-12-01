@@ -23,6 +23,9 @@ data class PerspectiveUiState(
     internal val isDeleteEnabled: Boolean
         get() = dialog is PerspectiveDialog.Delete && !isRequesting
 
+    internal val isReportEnabled: Boolean
+        get() = dialog is PerspectiveDialog.Report && !isRequesting
+
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting
 }

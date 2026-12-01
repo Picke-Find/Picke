@@ -71,7 +71,10 @@ fun PickeReportDialog(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(PickeReportDialogDimens.cornerRadius),
             color = PickeTheme.colors.beige500,
-            border = BorderStroke(ComponentNumberTokens.borderWidthMedium, PickeTheme.colors.primary500)
+            border = BorderStroke(
+                ComponentNumberTokens.borderWidthMedium,
+                PickeTheme.colors.primary500
+            )
         ) {
             Column(
                 modifier = Modifier.padding(top = SpacingTokens.s20),
@@ -85,7 +88,10 @@ fun PickeReportDialog(
                 )
 
                 Column(
-                    modifier = Modifier.padding(horizontal = SpacingTokens.s20, vertical = SpacingTokens.s12),
+                    modifier = Modifier.padding(
+                        horizontal = SpacingTokens.s20,
+                        vertical = SpacingTokens.s12
+                    ),
                     verticalArrangement = Arrangement.spacedBy(SpacingTokens.s16)
                 ) {
                     ReportReason.entries.chunked(REASON_COLUMNS).forEach { rowReasons ->

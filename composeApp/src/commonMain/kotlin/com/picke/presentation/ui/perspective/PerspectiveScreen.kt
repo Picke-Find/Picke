@@ -36,6 +36,7 @@ import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeReportDialog
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
@@ -63,6 +64,8 @@ import com.picke.resources.comment_input_hint_perspective
 import com.picke.resources.comment_like_own_perspective
 import com.picke.resources.comment_perspective_delete_message
 import com.picke.resources.comment_perspective_title
+import com.picke.resources.comment_report_duplicate
+import com.picke.resources.comment_report_success
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
@@ -107,6 +110,14 @@ fun PerspectiveScreen(
 
                 PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> {
                     toastState.show(getString(Res.string.comment_like_own_perspective))
+                }
+
+                PerspectiveUiEvent.ShowReportedToast -> {
+                    toastState.show(getString(Res.string.comment_report_success))
+                }
+
+                PerspectiveUiEvent.ShowAlreadyReportedToast -> {
+                    toastState.show(getString(Res.string.comment_report_duplicate))
                 }
 
                 PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
@@ -220,6 +231,9 @@ private fun PerspectiveContent(
                     onDeleteClick = { perspectiveId ->
                         onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
                     },
+                    onReportClick = { perspectiveId ->
+                        onAction(PerspectiveUiAction.ReportClick(perspectiveId))
+                    },
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -238,6 +252,13 @@ private fun PerspectiveContent(
             onConfirm = { onAction(PerspectiveUiAction.DeleteConfirm) },
             onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
             confirmText = stringResource(Res.string.comment_delete_confirm)
+        )
+    }
+
+    if (uiState.dialog is PerspectiveDialog.Report) {
+        PickeReportDialog(
+            onConfirm = { onAction(PerspectiveUiAction.ReportConfirm) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) }
         )
     }
 }
@@ -334,6 +355,7 @@ private fun PerspectiveListSection(
     onLikeClick: (PerspectiveUiModel) -> Unit,
     onEditClick: (PerspectiveUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
+    onReportClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -371,7 +393,8 @@ private fun PerspectiveListSection(
                     item = item,
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
-                    onDeleteClick = { onDeleteClick(item.perspectiveId) }
+                    onDeleteClick = { onDeleteClick(item.perspectiveId) },
+                    onReportClick = { onReportClick(item.perspectiveId) }
                 )
             }
         }

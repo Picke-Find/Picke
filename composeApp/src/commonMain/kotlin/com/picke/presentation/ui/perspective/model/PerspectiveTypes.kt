@@ -19,4 +19,6 @@ sealed interface PerspectiveDialog {
     val perspectiveId: Long
 
     data class Delete(override val perspectiveId: Long) : PerspectiveDialog
+
+    data class Report(override val perspectiveId: Long) : PerspectiveDialog
 }

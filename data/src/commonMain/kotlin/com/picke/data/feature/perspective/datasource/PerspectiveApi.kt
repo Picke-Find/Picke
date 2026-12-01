@@ -68,4 +68,7 @@ internal class PerspectiveApi(
 
     suspend fun unlikePerspective(perspectiveId: Long): BaseResponse<PerspectiveLikeToggleResponseDto> =
         httpClient.delete("api/v1/perspectives/$perspectiveId/likes").body()
+
+    suspend fun reportPerspective(perspectiveId: Long): BaseResponse<String> =
+        httpClient.post("api/v1/perspectives/$perspectiveId/reports").body()
 }

@@ -10,5 +10,9 @@ sealed interface PerspectiveUiEvent {
 
     data object ShowOwnPerspectiveLikeToast : PerspectiveUiEvent
 
+    data object ShowReportedToast : PerspectiveUiEvent
+
+    data object ShowAlreadyReportedToast : PerspectiveUiEvent
+
     data object HideKeyboard : PerspectiveUiEvent
 }

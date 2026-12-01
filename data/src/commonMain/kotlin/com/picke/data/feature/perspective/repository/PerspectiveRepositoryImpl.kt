@@ -122,6 +122,8 @@ internal class PerspectiveRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun reportPerspective(perspectiveId: Long): Result<Unit> =
-        TODO(PERSPECTIVE_NOT_MIGRATED)
+    override suspend fun reportPerspective(perspectiveId: Long): Result<Unit> = apiCall {
+        perspectiveApi.reportPerspective(perspectiveId)
+            .toUnitResult("관점을 신고하지 못했습니다.")
+    }
 }
