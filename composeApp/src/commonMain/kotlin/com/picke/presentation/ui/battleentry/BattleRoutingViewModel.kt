@@ -42,7 +42,7 @@ class BattleRoutingViewModel(
             val step =
                 getBattleStatusUseCase(battleId).getOrNull()?.let { BattleStep.from(it.step) }
             val event = if (step == BattleStep.COMPLETED) {
-                BattleRoutingUiEvent.NavigateToTabScreen
+                BattleRoutingUiEvent.NavigateToPerspective(battleId)
             } else {
                 BattleRoutingUiEvent.NavigateToPreVote(battleId)
             }

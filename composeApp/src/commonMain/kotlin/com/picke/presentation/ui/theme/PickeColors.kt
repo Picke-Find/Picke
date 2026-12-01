@@ -168,7 +168,9 @@ class PickeColors {
     val colorButtonSecondaryFillDisabled: Color = ModeColorTokens.colorButtonSecondaryFillDisabled
 
     // Primitive palette
+    val colorDanger50: Color = PrimitiveColorTokens.colorDanger50
     val colorDanger500: Color = PrimitiveColorTokens.colorDanger500
+    val colorDanger600: Color = PrimitiveColorTokens.colorDanger600
 }
 
 val LocalPickeColors = staticCompositionLocalOf { PickeColors() }

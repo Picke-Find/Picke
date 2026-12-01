@@ -16,6 +16,7 @@ import com.picke.domain.feature.perspective.model.WeeklyBestPerspectiveBoard
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 
 private const val PERSPECTIVE_NOT_MIGRATED = "관점 화면을 옮길 때 구현"
+private const val CLASS_PERSPECTIVE_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
 
 internal class PerspectiveRepositoryImpl(
     private val perspectiveApi: PerspectiveApi
@@ -27,10 +28,36 @@ internal class PerspectiveRepositoryImpl(
         size: Int,
         optionId: Long?,
         sort: String
-    ): Result<PerspectivePage> = TODO(PERSPECTIVE_NOT_MIGRATED)
+    ): Result<PerspectivePage> = apiCall {
+        val response = when (target) {
+            is BattleTarget.General -> {
+                perspectiveApi.getPerspectives(
+                    battleId = target.battleId,
+                    cursor = cursor,
+                    size = size,
+                    optionId = optionId,
+                    sort = sort
+                )
+            }
+
+            is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+        }
+        response
+            .toResult("관점 목록을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun getMyPerspectives(target: BattleTarget): Result<List<MyPerspectiveBoard>> =
-        TODO(PERSPECTIVE_NOT_MIGRATED)
+        apiCall {
+            val response = when (target) {
+                is BattleTarget.General -> perspectiveApi.getMyPerspectives(target.battleId)
+
+                is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+            }
+            response
+                .toResult("내 관점을 불러오지 못했습니다.")
+                .map { myPerspectives -> myPerspectives.map { it.toDomainModel() } }
+        }
 
     override suspend fun getPerspective(perspectiveId: Long): Result<PerspectiveDetailBoard> =
         TODO(PERSPECTIVE_NOT_MIGRATED)

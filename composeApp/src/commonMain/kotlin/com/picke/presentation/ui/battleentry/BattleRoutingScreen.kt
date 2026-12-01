@@ -21,7 +21,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun BattleRoutingScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPreVote: (Long) -> Unit,
-    onNavigateToTabScreen: () -> Unit,
+    onNavigateToPerspective: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BattleRoutingViewModel = koinViewModel()
 ) {
@@ -32,7 +32,7 @@ fun BattleRoutingScreen(
 
                 is BattleRoutingUiEvent.NavigateToPreVote -> onNavigateToPreVote(event.battleId)
 
-                BattleRoutingUiEvent.NavigateToTabScreen -> onNavigateToTabScreen()
+                is BattleRoutingUiEvent.NavigateToPerspective -> onNavigateToPerspective(event.battleId)
             }
         }
     }
