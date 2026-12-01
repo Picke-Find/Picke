@@ -7,9 +7,7 @@ internal sealed interface PerspectiveMutation {
     data object RequestFailed : RequestFinished
 
     data class PerspectivesLoaded(
-        val battleTitle: String,
-        val opinionChanged: Boolean,
-        val voteOptions: List<PerspectiveVoteOptionUiModel>,
+        val battle: PerspectiveBattleUiModel,
         val myPerspective: PerspectiveUiModel?,
         val optionId: Long?,
         val sort: PerspectiveSort,

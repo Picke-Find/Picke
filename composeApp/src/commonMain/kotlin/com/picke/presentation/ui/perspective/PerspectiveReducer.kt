@@ -79,9 +79,7 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
             state.copy(
                 isLoading = false,
                 isRefreshing = false,
-                battleTitle = mutation.battleTitle,
-                opinionChanged = mutation.opinionChanged,
-                voteOptions = mutation.voteOptions,
+                battle = mutation.battle,
                 myPerspective = mutation.myPerspective,
                 lists = lists
             )
@@ -134,4 +132,16 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
         }
     }
     return if (mutation is PerspectiveMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}
+
+internal fun PerspectiveUiState.listOrSeed(optionId: Long?): PerspectiveListUiModel {
+    val list = lists[optionId]
+    if (list != null) return list
+
+    val allList = lists[null]
+    val seed = PerspectiveListUiModel(
+        perspectives = allList?.perspectives?.filter { it.optionId == optionId } ?: emptyList(),
+        hasNext = allList?.hasNext ?: true
+    )
+    return seed.copy(isLoading = seed.isFirstFetchNeeded)
 }

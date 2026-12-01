@@ -42,6 +42,7 @@ import com.picke.presentation.ui.perspective.component.PerspectiveOpinionBadge
 import com.picke.presentation.ui.perspective.component.PerspectiveRatioBar
 import com.picke.presentation.ui.perspective.component.PerspectiveSkeleton
 import com.picke.presentation.ui.perspective.component.PerspectiveStatsOption
+import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveListUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
@@ -124,9 +125,11 @@ private fun PerspectiveContent(
 
     val defaultTitle = stringResource(Res.string.comment_perspective_title)
 
-    val voteOptions = uiState.voteOptions
+    val battle = uiState.battle
+    val battleTitle = battle?.battleTitle ?: ""
+    val title = battleTitle.ifBlank { defaultTitle }
     val list = uiState.selectedList
-    val selectedOption = voteOptions?.find { it.optionId == uiState.selectedOptionId }
+    val selectedOption = battle?.voteOptions?.find { it.optionId == uiState.selectedOptionId }
     val listStates = remember(uiState.sort) { mutableMapOf<Long?, LazyListState>() }
     val listState = listStates.getOrPut(uiState.selectedOptionId) { LazyListState() }
     val emptyMessage = if (selectedOption != null) {
@@ -150,7 +153,7 @@ private fun PerspectiveContent(
             PickeTopAppBar(
                 backgroundColor = backgroundColor,
                 modifier = Modifier.statusBarsPadding(),
-                title = PickeTopAppBarTitle.Center(uiState.battleTitle.ifBlank { defaultTitle }),
+                title = PickeTopAppBarTitle.Center(title),
                 onBackClick = { onAction(PerspectiveUiAction.BackClick) }
             )
         },
@@ -174,14 +177,11 @@ private fun PerspectiveContent(
         ) {
             if (uiState.isLoading) {
                 PerspectiveSkeleton(modifier = Modifier.weight(1f))
-            } else if (voteOptions != null) {
-                PerspectiveStatsSection(
-                    voteOptions = voteOptions,
-                    opinionChanged = uiState.opinionChanged
-                )
+            } else if (battle != null) {
+                PerspectiveStatsSection(battle = battle)
 
                 PerspectiveFilterSection(
-                    voteOptions = voteOptions,
+                    voteOptions = battle.voteOptions,
                     selectedOption = selectedOption,
                     selectedSort = uiState.sort,
                     onOptionSelect = { optionId ->
@@ -234,14 +234,13 @@ private fun PerspectiveContent(
 
 @Composable
 private fun PerspectiveStatsSection(
-    voteOptions: List<PerspectiveVoteOptionUiModel>,
-    opinionChanged: Boolean,
+    battle: PerspectiveBattleUiModel,
     modifier: Modifier = Modifier
 ) {
-    if (voteOptions.size < STATS_OPTION_COUNT) return
+    if (battle.voteOptions.size < STATS_OPTION_COUNT) return
 
-    val leftOption = voteOptions.first()
-    val rightOption = voteOptions.last()
+    val leftOption = battle.voteOptions.first()
+    val rightOption = battle.voteOptions.last()
 
     Row(
         modifier = modifier
@@ -257,7 +256,7 @@ private fun PerspectiveStatsSection(
                 .padding(top = PerspectiveScreenDimens.statsBadgeTopPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PerspectiveOpinionBadge(opinionChanged = opinionChanged)
+            PerspectiveOpinionBadge(opinionChanged = battle.opinionChanged)
             PerspectiveRatioBar(ratio = leftOption.ratio)
         }
 
@@ -395,9 +394,11 @@ private fun PerspectiveContentPreview() {
         PerspectiveContent(
             uiState = PerspectiveUiState(
                 isLoading = false,
-                battleTitle = "원가 18만 원 명품은 사기다",
-                opinionChanged = true,
-                voteOptions = DummyData.dummyVoteOptions,
+                battle = PerspectiveBattleUiModel(
+                    battleTitle = "원가 18만 원 명품은 사기다",
+                    opinionChanged = true,
+                    voteOptions = DummyData.dummyVoteOptions
+                ),
                 lists = mapOf(null to PerspectiveListUiModel(DummyData.dummyPerspectives))
             ),
             inputFieldState = rememberTextFieldState(),

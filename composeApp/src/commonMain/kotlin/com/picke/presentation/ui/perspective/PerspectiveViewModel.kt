@@ -15,6 +15,7 @@ import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
@@ -116,10 +117,13 @@ class PerspectiveViewModel(
                 return@launch
             }
 
-            val mutation = PerspectiveMutation.PerspectivesLoaded(
+            val battle = PerspectiveBattleUiModel(
                 battleTitle = myVoteHistory.battleTitle,
                 opinionChanged = myVoteHistory.opinionChanged,
-                voteOptions = voteStats.options.map { it.toUiModel() },
+                voteOptions = voteStats.options.map { it.toUiModel() }
+            )
+            val mutation = PerspectiveMutation.PerspectivesLoaded(
+                battle = battle,
                 myPerspective = myPerspectives.firstOrNull()?.toUiModel(),
                 optionId = optionId,
                 sort = sort,
