@@ -130,6 +130,8 @@ kotlin {
                 implementation(libs.koin.compose.viewmodel)
                 implementation(libs.coil.compose)
                 implementation(libs.coil.network.ktor3)
+                implementation(libs.androidx.paging.common)
+                implementation(libs.androidx.paging.compose)
             }
         }
         androidMain {
