@@ -11,6 +11,10 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         CommentUiAction.Refresh -> if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
 
+        is CommentUiAction.LikeClick -> {
+            if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
+        }
+
         is CommentUiAction.EditClick -> state.copy(editingCommentId = action.commentId)
 
         is CommentUiAction.DeleteClick -> {
@@ -46,6 +50,8 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
                 isRefreshing = false
             )
         }
+
+        CommentMutation.CommentLikeToggled -> state
 
         CommentMutation.CommentSubmitted -> state.copy(editingCommentId = null)
 

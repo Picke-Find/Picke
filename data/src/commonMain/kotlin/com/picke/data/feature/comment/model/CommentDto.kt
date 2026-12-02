@@ -4,6 +4,7 @@ import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.comment.model.CommentBoard
 import com.picke.domain.feature.comment.model.CommentCreateBoard
+import com.picke.domain.feature.comment.model.CommentLikeToggleBoard
 import com.picke.domain.feature.comment.model.CommentPageBoard
 import com.picke.domain.feature.comment.model.CommentUpdateBoard
 import com.picke.domain.feature.comment.model.CommentUserBoard
@@ -60,6 +61,13 @@ data class CommentUpdateResponseDto(
     val updatedAt: String
 )
 
+@Serializable
+data class CommentLikeToggleResponseDto(
+    val perspectiveId: Long,
+    val likeCount: Int,
+    val isLiked: Boolean
+)
+
 private fun CommentUserDto.toDomainModel(): CommentUserBoard =
     CommentUserBoard(
         userTag = userTag,
@@ -104,4 +112,11 @@ fun CommentUpdateResponseDto.toDomainModel(): CommentUpdateBoard =
         commentId = commentId,
         content = content,
         updatedAt = updatedAt
+    )
+
+fun CommentLikeToggleResponseDto.toDomainModel(): CommentLikeToggleBoard =
+    CommentLikeToggleBoard(
+        perspectiveId = perspectiveId,
+        likeCount = likeCount,
+        isLiked = isLiked
     )

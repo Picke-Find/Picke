@@ -29,6 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CommentItemCard(
     item: CommentUiModel,
     modifier: Modifier = Modifier,
+    onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null
 ) {
@@ -59,7 +60,8 @@ fun CommentItemCard(
                 icon = Res.drawable.ic_heart_plus,
                 contentDescription = stringResource(Res.string.comment_like),
                 count = item.likeCount,
-                contentColor = likeColor
+                contentColor = likeColor,
+                onClick = onLikeClick
             )
 
             Spacer(modifier = Modifier.weight(1f))

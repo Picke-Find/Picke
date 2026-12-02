@@ -13,6 +13,9 @@ data class CommentUiState(
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
 
+    internal val isLikeEnabled: Boolean
+        get() = !isRequesting
+
     internal val isDeleteEnabled: Boolean
         get() = dialog is CommentDialog.CommentDelete && !isRequesting
 

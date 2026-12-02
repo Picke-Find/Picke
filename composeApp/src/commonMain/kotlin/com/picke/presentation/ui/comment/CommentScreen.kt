@@ -46,6 +46,7 @@ import com.picke.resources.Res
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
+import com.picke.resources.comment_like_own_reply
 import com.picke.resources.comment_reply_delete_message
 import com.picke.resources.comment_reply_title
 import com.picke.resources.toast_action_failed
@@ -75,6 +76,10 @@ fun CommentScreen(
                 CommentUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 CommentUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                CommentUiEvent.ShowOwnCommentLikeToast -> {
+                    toastState.show(getString(Res.string.comment_like_own_reply))
+                }
 
                 CommentUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
@@ -148,6 +153,14 @@ private fun CommentContent(
                     comments = comments,
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = { onAction(CommentUiAction.Refresh) },
+                    onLikeClick = { item ->
+                        val action = CommentUiAction.LikeClick(
+                            commentId = item.commentId,
+                            isLiked = item.isLiked,
+                            isMine = item.isMine
+                        )
+                        onAction(action)
+                    },
                     onEditClick = { item ->
                         onAction(CommentUiAction.EditClick(item.commentId, item.content))
                     },
@@ -181,6 +194,7 @@ private fun CommentListSection(
     comments: LazyPagingItems<CommentUiModel>,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onLikeClick: (CommentUiModel) -> Unit,
     onEditClick: (CommentUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -201,6 +215,7 @@ private fun CommentListSection(
             ) { item ->
                 CommentItemCard(
                     item = item,
+                    onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
                     onDeleteClick = { onDeleteClick(item.commentId) }
                 )

@@ -29,6 +29,7 @@ import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
@@ -100,6 +101,7 @@ private val useCaseModule = module {
     factory { CreateCommentUseCase(get()) }
     factory { UpdateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
+    factory { ToggleCommentLikeUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -169,7 +171,8 @@ private val presentationModule = module {
             loadCommentsUseCase = get(),
             createCommentUseCase = get(),
             updateCommentUseCase = get(),
-            deleteCommentUseCase = get()
+            deleteCommentUseCase = get(),
+            toggleCommentLikeUseCase = get()
         )
     }
 }

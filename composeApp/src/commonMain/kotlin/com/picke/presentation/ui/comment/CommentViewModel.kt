@@ -10,6 +10,7 @@ import androidx.paging.PagingData
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
@@ -38,7 +39,8 @@ class CommentViewModel(
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val updateCommentUseCase: UpdateCommentUseCase,
-    private val deleteCommentUseCase: DeleteCommentUseCase
+    private val deleteCommentUseCase: DeleteCommentUseCase,
+    private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase
 ) : ViewModel() {
 
     private val perspectiveId: Long =
@@ -80,6 +82,8 @@ class CommentViewModel(
 
             CommentUiAction.Refresh -> refresh(state)
 
+            is CommentUiAction.LikeClick -> toggleLike(state, action)
+
             is CommentUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
             is CommentUiAction.SubmitClick -> submitComment(state, action.content)
@@ -111,6 +115,32 @@ class CommentViewModel(
 
         pagingLists.refresh(Unit)
         fetchPerspective()
+    }
+
+    private fun toggleLike(state: CommentUiState, action: CommentUiAction.LikeClick) {
+        if (action.isMine) {
+            sendEvent(CommentUiEvent.ShowOwnCommentLikeToast)
+            return
+        }
+        if (!state.isLikeEnabled) return
+
+        viewModelScope.launch {
+            toggleCommentLikeUseCase(action.commentId, action.isLiked)
+                .onSuccess { like ->
+                    pagingLists.updateItems { item ->
+                        if (item.commentId == action.commentId) {
+                            item.copy(likeCount = like.likeCount, isLiked = like.isLiked)
+                        } else {
+                            item
+                        }
+                    }
+                    _uiState.update { reduce(it, CommentMutation.CommentLikeToggled) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 
     private fun submitComment(state: CommentUiState, content: String) {

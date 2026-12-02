@@ -53,11 +53,17 @@ internal class CommentRepositoryImpl(
                 .toUnitResult("댓글을 삭제하지 못했습니다.")
         }
 
-    override suspend fun likeComment(commentId: Long): Result<CommentLikeToggleBoard> =
-        TODO(COMMENT_NOT_MIGRATED)
+    override suspend fun likeComment(commentId: Long): Result<CommentLikeToggleBoard> = apiCall {
+        commentApi.likeComment(commentId)
+            .toResult("좋아요를 등록하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun unlikeComment(commentId: Long): Result<CommentLikeToggleBoard> =
-        TODO(COMMENT_NOT_MIGRATED)
+    override suspend fun unlikeComment(commentId: Long): Result<CommentLikeToggleBoard> = apiCall {
+        commentApi.unlikeComment(commentId)
+            .toResult("좋아요를 취소하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun reportComment(perspectiveId: Long, commentId: Long): Result<Unit> =
         TODO(COMMENT_NOT_MIGRATED)

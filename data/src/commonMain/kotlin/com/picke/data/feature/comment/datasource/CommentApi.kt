@@ -2,6 +2,7 @@ package com.picke.data.feature.comment.datasource
 
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.comment.model.CommentCreateResponseDto
+import com.picke.data.feature.comment.model.CommentLikeToggleResponseDto
 import com.picke.data.feature.comment.model.CommentListResponseDto
 import com.picke.data.feature.comment.model.CommentRequestDto
 import com.picke.data.feature.comment.model.CommentUpdateResponseDto
@@ -51,4 +52,10 @@ internal class CommentApi(
 
     suspend fun deleteComment(perspectiveId: Long, commentId: Long): BaseResponse<String> =
         httpClient.delete("api/v1/perspectives/$perspectiveId/comments/$commentId").body()
+
+    suspend fun likeComment(commentId: Long): BaseResponse<CommentLikeToggleResponseDto> =
+        httpClient.post("api/v1/comments/$commentId/likes").body()
+
+    suspend fun unlikeComment(commentId: Long): BaseResponse<CommentLikeToggleResponseDto> =
+        httpClient.delete("api/v1/comments/$commentId/likes").body()
 }

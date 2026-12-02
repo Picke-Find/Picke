@@ -8,5 +8,7 @@ sealed interface CommentUiEvent {
 
     data object ShowActionFailedToast : CommentUiEvent
 
+    data object ShowOwnCommentLikeToast : CommentUiEvent
+
     data object HideKeyboard : CommentUiEvent
 }
