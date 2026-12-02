@@ -14,6 +14,7 @@ import com.picke.domain.feature.comment.usecase.ReportCommentResult
 import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
+import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.ReportPerspectiveResult
 import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
@@ -49,6 +50,7 @@ class CommentViewModel(
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
+    private val deletePerspectiveUseCase: DeletePerspectiveUseCase,
     private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
@@ -109,7 +111,7 @@ class CommentViewModel(
 
             is CommentUiAction.SubmitClick -> submitInput(state, action.content)
 
-            CommentUiAction.DeleteConfirm -> deleteComment(state)
+            CommentUiAction.DeleteConfirm -> delete(state)
 
             CommentUiAction.ReportConfirm -> report(state)
         }
@@ -266,12 +268,33 @@ class CommentViewModel(
         sendEvent(CommentUiEvent.HideKeyboard)
     }
 
-    private fun deleteComment(state: CommentUiState) {
+    private fun delete(state: CommentUiState) {
         if (!state.isDeleteEnabled) return
 
-        val dialog = state.dialog as? CommentDialog.CommentDelete ?: return
-        val commentId = dialog.commentId
+        when (val dialog = state.dialog) {
+            CommentDialog.PerspectiveDelete -> deletePerspective()
 
+            is CommentDialog.CommentDelete -> deleteComment(dialog.commentId)
+
+            CommentDialog.PerspectiveReport, is CommentDialog.CommentReport, null -> Unit
+        }
+    }
+
+    private fun deletePerspective() {
+        viewModelScope.launch {
+            deletePerspectiveUseCase(perspectiveId)
+                .onSuccess {
+                    perspectiveChangeBus.send(PerspectiveChange.Deleted(perspectiveId))
+                    sendEvent(CommentUiEvent.NavigateBack)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun deleteComment(commentId: Long) {
         viewModelScope.launch {
             deleteCommentUseCase(perspectiveId, commentId)
                 .onSuccess {
@@ -293,7 +316,7 @@ class CommentViewModel(
 
             is CommentDialog.CommentReport -> reportComment(dialog.commentId)
 
-            is CommentDialog.CommentDelete, null -> Unit
+            CommentDialog.PerspectiveDelete, is CommentDialog.CommentDelete, null -> Unit
         }
     }
 

@@ -18,6 +18,8 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         is CommentUiAction.PerspectiveEditClick -> state.copy(editTarget = CommentEditTarget.Perspective)
 
+        CommentUiAction.PerspectiveDeleteClick -> state.copy(dialog = CommentDialog.PerspectiveDelete)
+
         CommentUiAction.PerspectiveReportClick -> state.copy(dialog = CommentDialog.PerspectiveReport)
 
         is CommentUiAction.CommentLikeClick -> {

@@ -9,6 +9,8 @@ sealed interface CommentEditTarget {
 
 sealed interface CommentDialog {
 
+    data object PerspectiveDelete : CommentDialog
+
     data object PerspectiveReport : CommentDialog
 
     data class CommentDelete(val commentId: Long) : CommentDialog

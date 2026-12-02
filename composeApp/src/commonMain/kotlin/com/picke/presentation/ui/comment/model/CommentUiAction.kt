@@ -17,6 +17,8 @@ sealed interface CommentUiAction {
 
     data class PerspectiveEditClick(val content: String) : CommentUiAction
 
+    data object PerspectiveDeleteClick : StateOnly
+
     data object PerspectiveReportClick : StateOnly
 
     data class CommentLikeClick(

@@ -19,6 +19,9 @@ data class CommentUiState(
             null -> null
         }
 
+    val isDeleteDialogVisible: Boolean
+        get() = dialog == CommentDialog.PerspectiveDelete || dialog is CommentDialog.CommentDelete
+
     val isReportDialogVisible: Boolean
         get() = dialog == CommentDialog.PerspectiveReport || dialog is CommentDialog.CommentReport
 
@@ -29,7 +32,7 @@ data class CommentUiState(
         get() = !isRequesting
 
     internal val isDeleteEnabled: Boolean
-        get() = dialog is CommentDialog.CommentDelete && !isRequesting
+        get() = isDeleteDialogVisible && !isRequesting
 
     internal val isReportEnabled: Boolean
         get() = isReportDialogVisible && !isRequesting

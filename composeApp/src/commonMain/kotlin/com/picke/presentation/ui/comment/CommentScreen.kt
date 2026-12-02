@@ -49,6 +49,7 @@ import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
 import com.picke.resources.comment_like_own_perspective
 import com.picke.resources.comment_like_own_reply
+import com.picke.resources.comment_perspective_delete_message
 import com.picke.resources.comment_reply_delete_message
 import com.picke.resources.comment_reply_title
 import com.picke.resources.comment_report_duplicate
@@ -119,6 +120,11 @@ private fun CommentContent(
     } else {
         stringResource(Res.string.comment_input_hint_reply)
     }
+    val deleteMessage = if (uiState.dialog == CommentDialog.PerspectiveDelete) {
+        Res.string.comment_perspective_delete_message
+    } else {
+        Res.string.comment_reply_delete_message
+    }
 
     Scaffold(
         modifier = modifier,
@@ -165,6 +171,7 @@ private fun CommentContent(
                     onEditClick = {
                         onAction(CommentUiAction.PerspectiveEditClick(perspective.content))
                     },
+                    onDeleteClick = { onAction(CommentUiAction.PerspectiveDeleteClick) },
                     onReportClick = { onAction(CommentUiAction.PerspectiveReportClick) }
                 )
 
@@ -201,9 +208,9 @@ private fun CommentContent(
         }
     }
 
-    if (uiState.dialog is CommentDialog.CommentDelete) {
+    if (uiState.isDeleteDialogVisible) {
         PickeConfirmDialog(
-            message = stringResource(Res.string.comment_reply_delete_message),
+            message = stringResource(deleteMessage),
             onConfirm = { onAction(CommentUiAction.DeleteConfirm) },
             onDismiss = { onAction(CommentUiAction.DialogDismiss) },
             confirmText = stringResource(Res.string.comment_delete_confirm)

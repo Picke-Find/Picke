@@ -131,6 +131,8 @@ class PerspectiveViewModel(
             perspectiveChangeBus.changes.collect { change ->
                 when (change) {
                     is PerspectiveChange.Updated -> updatePerspective(change.perspective)
+
+                    is PerspectiveChange.Deleted -> removePerspective(change.perspectiveId)
                 }
             }
         }
@@ -242,11 +244,7 @@ class PerspectiveViewModel(
 
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)
-                .onSuccess {
-                    pagingLists.removeItems { it.perspectiveId == perspectiveId }
-                    val mutation = PerspectiveMutation.PerspectiveDeleted(perspectiveId)
-                    _uiState.update { reduce(it, mutation) }
-                }
+                .onSuccess { removePerspective(perspectiveId) }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
                     sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
@@ -291,6 +289,11 @@ class PerspectiveViewModel(
                 item
             }
         }
+    }
+
+    private fun removePerspective(perspectiveId: Long) {
+        pagingLists.removeItems { it.perspectiveId == perspectiveId }
+        _uiState.update { reduce(it, PerspectiveMutation.PerspectiveDeleted(perspectiveId)) }
     }
 
     private fun syncPerspectives(myPerspective: PerspectiveUiModel, isEdited: Boolean) {
