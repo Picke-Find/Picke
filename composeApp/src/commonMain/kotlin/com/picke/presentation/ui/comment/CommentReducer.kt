@@ -11,6 +11,14 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         CommentUiAction.Refresh -> if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
 
+        CommentUiAction.PerspectiveLikeClick -> {
+            if (state.perspective?.isMine == false && state.isLikeEnabled) {
+                state.copy(isRequesting = true)
+            } else {
+                state
+            }
+        }
+
         is CommentUiAction.LikeClick -> {
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
@@ -57,6 +65,14 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
                 isLoading = false,
                 isRefreshing = false
             )
+        }
+
+        is CommentMutation.PerspectiveLikeToggled -> {
+            val perspective = state.perspective?.copy(
+                likeCount = mutation.likeCount,
+                isLiked = mutation.isLiked
+            )
+            state.copy(perspective = perspective)
         }
 
         CommentMutation.CommentLikeToggled -> state

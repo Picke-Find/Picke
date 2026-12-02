@@ -12,6 +12,11 @@ internal sealed interface CommentMutation {
 
     data object PerspectiveLoadFailed : CommentMutation
 
+    data class PerspectiveLikeToggled(
+        val likeCount: Int,
+        val isLiked: Boolean
+    ) : RequestFinished
+
     data object CommentLikeToggled : RequestFinished
 
     data object CommentSubmitted : RequestFinished

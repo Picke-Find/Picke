@@ -10,6 +10,8 @@ sealed interface CommentUiAction {
 
     data object Refresh : CommentUiAction
 
+    data object PerspectiveLikeClick : CommentUiAction
+
     data class LikeClick(
         val commentId: Long,
         val isLiked: Boolean,

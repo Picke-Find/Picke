@@ -47,6 +47,7 @@ import com.picke.resources.Res
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
+import com.picke.resources.comment_like_own_perspective
 import com.picke.resources.comment_like_own_reply
 import com.picke.resources.comment_reply_delete_message
 import com.picke.resources.comment_reply_title
@@ -79,6 +80,8 @@ fun CommentScreen(
                 CommentUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 CommentUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                CommentUiEvent.ShowOwnPerspectiveLikeToast -> toastState.show(getString(Res.string.comment_like_own_perspective))
 
                 CommentUiEvent.ShowOwnCommentLikeToast -> toastState.show(getString(Res.string.comment_like_own_reply))
 
@@ -151,7 +154,8 @@ private fun CommentContent(
                 PerspectiveItemCard(
                     item = perspective,
                     contentColor = PickeTheme.colors.textBody,
-                    isContentExpanded = true
+                    isContentExpanded = true,
+                    onLikeClick = { onAction(CommentUiAction.PerspectiveLikeClick) }
                 )
 
                 CommentListSection(

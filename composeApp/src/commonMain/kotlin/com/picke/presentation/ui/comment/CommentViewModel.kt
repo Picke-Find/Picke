@@ -15,6 +15,7 @@ import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
+import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
@@ -38,6 +39,7 @@ import kotlinx.coroutines.launch
 class CommentViewModel(
     savedStateHandle: SavedStateHandle,
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
+    private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val updateCommentUseCase: UpdateCommentUseCase,
@@ -85,7 +87,9 @@ class CommentViewModel(
 
             CommentUiAction.Refresh -> refresh(state)
 
-            is CommentUiAction.LikeClick -> toggleLike(state, action)
+            CommentUiAction.PerspectiveLikeClick -> togglePerspectiveLike(state)
+
+            is CommentUiAction.LikeClick -> toggleCommentLike(state, action)
 
             is CommentUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
@@ -122,7 +126,31 @@ class CommentViewModel(
         fetchPerspective()
     }
 
-    private fun toggleLike(state: CommentUiState, action: CommentUiAction.LikeClick) {
+    private fun togglePerspectiveLike(state: CommentUiState) {
+        val perspective = state.perspective ?: return
+        if (perspective.isMine) {
+            sendEvent(CommentUiEvent.ShowOwnPerspectiveLikeToast)
+            return
+        }
+        if (!state.isLikeEnabled) return
+
+        viewModelScope.launch {
+            togglePerspectiveLikeUseCase(perspectiveId, perspective.isLiked)
+                .onSuccess { like ->
+                    val mutation = CommentMutation.PerspectiveLikeToggled(
+                        likeCount = like.likeCount,
+                        isLiked = like.isLiked
+                    )
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun toggleCommentLike(state: CommentUiState, action: CommentUiAction.LikeClick) {
         if (action.isMine) {
             sendEvent(CommentUiEvent.ShowOwnCommentLikeToast)
             return

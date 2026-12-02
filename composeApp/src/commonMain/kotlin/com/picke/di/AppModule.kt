@@ -170,6 +170,7 @@ private val presentationModule = module {
         CommentViewModel(
             savedStateHandle = get(),
             loadMainPerspectiveUseCase = get(),
+            togglePerspectiveLikeUseCase = get(),
             loadCommentsUseCase = get(),
             createCommentUseCase = get(),
             updateCommentUseCase = get(),
