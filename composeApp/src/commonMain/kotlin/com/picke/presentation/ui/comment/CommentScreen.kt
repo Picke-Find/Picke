@@ -114,7 +114,7 @@ private fun CommentContent(
     val backgroundColor = PickeTheme.colors.backgroundBeige
 
     val perspective = uiState.perspective
-    val inputHint = if (uiState.editingCommentId != null) {
+    val inputHint = if (uiState.editTarget != null) {
         stringResource(Res.string.comment_input_hint_edit)
     } else {
         stringResource(Res.string.comment_input_hint_reply)
@@ -137,7 +137,7 @@ private fun CommentContent(
                 onSubmit = {
                     onAction(CommentUiAction.SubmitClick(inputFieldState.text.toString()))
                 },
-                editingId = uiState.editingCommentId
+                editingId = uiState.editingId
             )
         },
         containerColor = backgroundColor,

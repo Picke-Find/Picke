@@ -7,9 +7,16 @@ data class CommentUiState(
     val isRefreshing: Boolean = false,
     val isRequesting: Boolean = false,
     val perspective: PerspectiveUiModel? = null,
-    val editingCommentId: Long? = null,
+    val editTarget: CommentEditTarget? = null,
     val dialog: CommentDialog? = null
 ) {
+    val editingId: Long?
+        get() = when (editTarget) {
+            is CommentEditTarget.Comment -> editTarget.commentId
+
+            null -> null
+        }
+
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
 

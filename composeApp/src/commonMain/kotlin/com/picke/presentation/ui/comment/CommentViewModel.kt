@@ -20,6 +20,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.comment.model.CommentDialog
+import com.picke.presentation.ui.comment.model.CommentEditTarget
 import com.picke.presentation.ui.comment.model.CommentMutation
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiEvent
@@ -179,13 +180,15 @@ class CommentViewModel(
     private fun submitComment(state: CommentUiState, content: String) {
         if (!state.isSubmitEnabled(content)) return
 
-        val editingCommentId = state.editingCommentId
+        val editTarget = state.editTarget
 
         viewModelScope.launch {
-            val result = if (editingCommentId != null) {
-                updateCommentUseCase(perspectiveId, editingCommentId, content)
-            } else {
-                createCommentUseCase(perspectiveId, content)
+            val result = when (editTarget) {
+                is CommentEditTarget.Comment -> {
+                    updateCommentUseCase(perspectiveId, editTarget.commentId, content)
+                }
+
+                null -> createCommentUseCase(perspectiveId, content)
             }
             result
                 .onSuccess {
@@ -193,7 +196,7 @@ class CommentViewModel(
                     inputFieldState.clearText()
                     pagingLists.refresh(Unit)
                     sendEvent(CommentUiEvent.HideKeyboard)
-                    if (editingCommentId == null) fetchPerspective()
+                    if (editTarget == null) fetchPerspective()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }

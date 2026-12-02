@@ -1,6 +1,7 @@
 package com.picke.presentation.ui.comment
 
 import com.picke.presentation.ui.comment.model.CommentDialog
+import com.picke.presentation.ui.comment.model.CommentEditTarget
 import com.picke.presentation.ui.comment.model.CommentMutation
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiState
@@ -23,15 +24,11 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
 
-        is CommentUiAction.EditClick -> state.copy(editingCommentId = action.commentId)
+        is CommentUiAction.EditClick -> state.copy(editTarget = CommentEditTarget.Comment(action.commentId))
 
-        is CommentUiAction.DeleteClick -> {
-            state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
-        }
+        is CommentUiAction.DeleteClick -> state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
 
-        is CommentUiAction.ReportClick -> {
-            state.copy(dialog = CommentDialog.CommentReport(action.commentId))
-        }
+        is CommentUiAction.ReportClick -> state.copy(dialog = CommentDialog.CommentReport(action.commentId))
 
         is CommentUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
@@ -77,11 +74,11 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
 
         CommentMutation.CommentLikeToggled -> state
 
-        CommentMutation.CommentSubmitted -> state.copy(editingCommentId = null)
+        CommentMutation.CommentSubmitted -> state.copy(editTarget = null)
 
         is CommentMutation.CommentDeleted -> {
-            val deletedId = mutation.commentId
-            state.copy(editingCommentId = state.editingCommentId?.takeIf { it != deletedId })
+            val deletedTarget = CommentEditTarget.Comment(mutation.commentId)
+            state.copy(editTarget = state.editTarget?.takeIf { it != deletedTarget })
         }
 
         CommentMutation.CommentReported -> state

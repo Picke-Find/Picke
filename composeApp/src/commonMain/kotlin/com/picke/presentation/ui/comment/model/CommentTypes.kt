@@ -1,5 +1,10 @@
 package com.picke.presentation.ui.comment.model
 
+sealed interface CommentEditTarget {
+
+    data class Comment(val commentId: Long) : CommentEditTarget
+}
+
 sealed interface CommentDialog {
 
     data class CommentDelete(val commentId: Long) : CommentDialog
