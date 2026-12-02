@@ -18,6 +18,8 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         is CommentUiAction.PerspectiveEditClick -> state.copy(editTarget = CommentEditTarget.Perspective)
 
+        CommentUiAction.PerspectiveReportClick -> state.copy(dialog = CommentDialog.PerspectiveReport)
+
         is CommentUiAction.CommentLikeClick -> {
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
@@ -75,6 +77,8 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
             )
             state.copy(perspective = perspective)
         }
+
+        CommentMutation.PerspectiveReported -> state
 
         CommentMutation.CommentLikeToggled -> state
 

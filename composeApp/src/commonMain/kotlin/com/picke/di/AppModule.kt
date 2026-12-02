@@ -172,6 +172,7 @@ private val presentationModule = module {
             loadMainPerspectiveUseCase = get(),
             togglePerspectiveLikeUseCase = get(),
             updatePerspectiveUseCase = get(),
+            reportPerspectiveUseCase = get(),
             loadCommentsUseCase = get(),
             createCommentUseCase = get(),
             updateCommentUseCase = get(),

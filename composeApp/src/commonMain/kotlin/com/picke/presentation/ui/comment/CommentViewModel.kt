@@ -15,6 +15,8 @@ import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
+import com.picke.domain.feature.perspective.usecase.ReportPerspectiveResult
+import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
@@ -43,6 +45,7 @@ class CommentViewModel(
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
+    private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val updateCommentUseCase: UpdateCommentUseCase,
@@ -102,7 +105,7 @@ class CommentViewModel(
 
             CommentUiAction.DeleteConfirm -> deleteComment(state)
 
-            CommentUiAction.ReportConfirm -> reportComment(state)
+            CommentUiAction.ReportConfirm -> report(state)
         }
     }
 
@@ -265,13 +268,35 @@ class CommentViewModel(
         }
     }
 
-    private fun reportComment(state: CommentUiState) {
+    private fun report(state: CommentUiState) {
         if (!state.isReportEnabled) return
 
-        val dialog = state.dialog as? CommentDialog.CommentReport ?: return
+        when (val dialog = state.dialog) {
+            CommentDialog.PerspectiveReport -> reportPerspective()
 
+            is CommentDialog.CommentReport -> reportComment(dialog.commentId)
+
+            is CommentDialog.CommentDelete, null -> Unit
+        }
+    }
+
+    private fun reportPerspective() {
         viewModelScope.launch {
-            reportCommentUseCase(perspectiveId, dialog.commentId)
+            reportPerspectiveUseCase(perspectiveId)
+                .onSuccess { result ->
+                    _uiState.update { reduce(it, CommentMutation.PerspectiveReported) }
+                    sendEvent(result.toastEvent())
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun reportComment(commentId: Long) {
+        viewModelScope.launch {
+            reportCommentUseCase(perspectiveId, commentId)
                 .onSuccess { result ->
                     _uiState.update { reduce(it, CommentMutation.CommentReported) }
                     sendEvent(result.toastEvent())
@@ -281,6 +306,12 @@ class CommentViewModel(
                     sendEvent(CommentUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun ReportPerspectiveResult.toastEvent(): CommentUiEvent = when (this) {
+        ReportPerspectiveResult.Reported -> CommentUiEvent.ShowReportedToast
+
+        ReportPerspectiveResult.AlreadyReported -> CommentUiEvent.ShowAlreadyReportedToast
     }
 
     private fun ReportCommentResult.toastEvent(): CommentUiEvent = when (this) {

@@ -164,7 +164,8 @@ private fun CommentContent(
                     },
                     onEditClick = {
                         onAction(CommentUiAction.PerspectiveEditClick(perspective.content))
-                    }
+                    },
+                    onReportClick = { onAction(CommentUiAction.PerspectiveReportClick) }
                 )
 
                 CommentListSection(
@@ -209,7 +210,7 @@ private fun CommentContent(
         )
     }
 
-    if (uiState.dialog is CommentDialog.CommentReport) {
+    if (uiState.isReportDialogVisible) {
         PickeReportDialog(
             onConfirm = { onAction(CommentUiAction.ReportConfirm) },
             onDismiss = { onAction(CommentUiAction.DialogDismiss) }

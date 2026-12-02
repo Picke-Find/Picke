@@ -17,6 +17,8 @@ internal sealed interface CommentMutation {
         val isLiked: Boolean
     ) : RequestFinished
 
+    data object PerspectiveReported : RequestFinished
+
     data object CommentLikeToggled : RequestFinished
 
     data class PerspectiveUpdated(val content: String) : RequestFinished

@@ -19,6 +19,9 @@ data class CommentUiState(
             null -> null
         }
 
+    val isReportDialogVisible: Boolean
+        get() = dialog == CommentDialog.PerspectiveReport || dialog is CommentDialog.CommentReport
+
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
 
@@ -29,7 +32,7 @@ data class CommentUiState(
         get() = dialog is CommentDialog.CommentDelete && !isRequesting
 
     internal val isReportEnabled: Boolean
-        get() = dialog is CommentDialog.CommentReport && !isRequesting
+        get() = isReportDialogVisible && !isRequesting
 
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting
