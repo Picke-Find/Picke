@@ -12,20 +12,20 @@ sealed interface CommentUiAction {
 
     data object PerspectiveLikeClick : CommentUiAction
 
-    data class LikeClick(
+    data class CommentLikeClick(
         val commentId: Long,
         val isLiked: Boolean,
         val isMine: Boolean
     ) : CommentUiAction
 
-    data class EditClick(
+    data class CommentEditClick(
         val commentId: Long,
         val content: String
     ) : CommentUiAction
 
-    data class DeleteClick(val commentId: Long) : StateOnly
+    data class CommentDeleteClick(val commentId: Long) : StateOnly
 
-    data class ReportClick(val commentId: Long) : StateOnly
+    data class CommentReportClick(val commentId: Long) : StateOnly
 
     data class SubmitClick(val content: String) : CommentUiAction
 

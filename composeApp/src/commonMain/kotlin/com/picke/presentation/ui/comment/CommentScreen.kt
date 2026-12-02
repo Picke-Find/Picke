@@ -163,7 +163,7 @@ private fun CommentContent(
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = { onAction(CommentUiAction.Refresh) },
                     onLikeClick = { item ->
-                        val action = CommentUiAction.LikeClick(
+                        val action = CommentUiAction.CommentLikeClick(
                             commentId = item.commentId,
                             isLiked = item.isLiked,
                             isMine = item.isMine
@@ -171,13 +171,13 @@ private fun CommentContent(
                         onAction(action)
                     },
                     onEditClick = { item ->
-                        onAction(CommentUiAction.EditClick(item.commentId, item.content))
+                        onAction(CommentUiAction.CommentEditClick(item.commentId, item.content))
                     },
                     onDeleteClick = { commentId ->
-                        onAction(CommentUiAction.DeleteClick(commentId))
+                        onAction(CommentUiAction.CommentDeleteClick(commentId))
                     },
                     onReportClick = { commentId ->
-                        onAction(CommentUiAction.ReportClick(commentId))
+                        onAction(CommentUiAction.CommentReportClick(commentId))
                     },
                     modifier = Modifier.weight(1f)
                 )

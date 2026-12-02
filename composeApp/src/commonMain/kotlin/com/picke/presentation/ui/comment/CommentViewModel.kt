@@ -90,9 +90,9 @@ class CommentViewModel(
 
             CommentUiAction.PerspectiveLikeClick -> togglePerspectiveLike(state)
 
-            is CommentUiAction.LikeClick -> toggleCommentLike(state, action)
+            is CommentUiAction.CommentLikeClick -> toggleCommentLike(state, action)
 
-            is CommentUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
+            is CommentUiAction.CommentEditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
             is CommentUiAction.SubmitClick -> submitComment(state, action.content)
 
@@ -151,7 +151,7 @@ class CommentViewModel(
         }
     }
 
-    private fun toggleCommentLike(state: CommentUiState, action: CommentUiAction.LikeClick) {
+    private fun toggleCommentLike(state: CommentUiState, action: CommentUiAction.CommentLikeClick) {
         if (action.isMine) {
             sendEvent(CommentUiEvent.ShowOwnCommentLikeToast)
             return

@@ -20,15 +20,15 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
             }
         }
 
-        is CommentUiAction.LikeClick -> {
+        is CommentUiAction.CommentLikeClick -> {
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
 
-        is CommentUiAction.EditClick -> state.copy(editTarget = CommentEditTarget.Comment(action.commentId))
+        is CommentUiAction.CommentEditClick -> state.copy(editTarget = CommentEditTarget.Comment(action.commentId))
 
-        is CommentUiAction.DeleteClick -> state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
+        is CommentUiAction.CommentDeleteClick -> state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
 
-        is CommentUiAction.ReportClick -> state.copy(dialog = CommentDialog.CommentReport(action.commentId))
+        is CommentUiAction.CommentReportClick -> state.copy(dialog = CommentDialog.CommentReport(action.commentId))
 
         is CommentUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
