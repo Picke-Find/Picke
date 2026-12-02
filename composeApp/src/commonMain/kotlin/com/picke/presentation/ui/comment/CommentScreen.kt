@@ -37,6 +37,7 @@ import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeReportDialog
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.theme.PickeTheme
@@ -49,6 +50,8 @@ import com.picke.resources.comment_input_hint_reply
 import com.picke.resources.comment_like_own_reply
 import com.picke.resources.comment_reply_delete_message
 import com.picke.resources.comment_reply_title
+import com.picke.resources.comment_report_duplicate
+import com.picke.resources.comment_report_success
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import kotlinx.coroutines.flow.flowOf
@@ -77,9 +80,11 @@ fun CommentScreen(
 
                 CommentUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
-                CommentUiEvent.ShowOwnCommentLikeToast -> {
-                    toastState.show(getString(Res.string.comment_like_own_reply))
-                }
+                CommentUiEvent.ShowOwnCommentLikeToast -> toastState.show(getString(Res.string.comment_like_own_reply))
+
+                CommentUiEvent.ShowReportedToast -> toastState.show(getString(Res.string.comment_report_success))
+
+                CommentUiEvent.ShowAlreadyReportedToast -> toastState.show(getString(Res.string.comment_report_duplicate))
 
                 CommentUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
@@ -167,6 +172,9 @@ private fun CommentContent(
                     onDeleteClick = { commentId ->
                         onAction(CommentUiAction.DeleteClick(commentId))
                     },
+                    onReportClick = { commentId ->
+                        onAction(CommentUiAction.ReportClick(commentId))
+                    },
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -187,6 +195,13 @@ private fun CommentContent(
             confirmText = stringResource(Res.string.comment_delete_confirm)
         )
     }
+
+    if (uiState.dialog is CommentDialog.CommentReport) {
+        PickeReportDialog(
+            onConfirm = { onAction(CommentUiAction.ReportConfirm) },
+            onDismiss = { onAction(CommentUiAction.DialogDismiss) }
+        )
+    }
 }
 
 @Composable
@@ -197,6 +212,7 @@ private fun CommentListSection(
     onLikeClick: (CommentUiModel) -> Unit,
     onEditClick: (CommentUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
+    onReportClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -217,7 +233,8 @@ private fun CommentListSection(
                     item = item,
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
-                    onDeleteClick = { onDeleteClick(item.commentId) }
+                    onDeleteClick = { onDeleteClick(item.commentId) },
+                    onReportClick = { onReportClick(item.commentId) }
                 )
             }
         }

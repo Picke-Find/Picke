@@ -23,9 +23,13 @@ sealed interface CommentUiAction {
 
     data class DeleteClick(val commentId: Long) : StateOnly
 
+    data class ReportClick(val commentId: Long) : StateOnly
+
     data class SubmitClick(val content: String) : CommentUiAction
 
     data object DeleteConfirm : CommentUiAction
+
+    data object ReportConfirm : CommentUiAction
 
     data object DialogDismiss : StateOnly
 }

@@ -58,4 +58,7 @@ internal class CommentApi(
 
     suspend fun unlikeComment(commentId: Long): BaseResponse<CommentLikeToggleResponseDto> =
         httpClient.delete("api/v1/comments/$commentId/likes").body()
+
+    suspend fun reportComment(perspectiveId: Long, commentId: Long): BaseResponse<String> =
+        httpClient.post("api/v1/perspectives/$perspectiveId/comments/$commentId/reports").body()
 }

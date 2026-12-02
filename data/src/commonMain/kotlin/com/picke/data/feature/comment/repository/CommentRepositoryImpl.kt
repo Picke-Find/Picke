@@ -12,8 +12,6 @@ import com.picke.domain.feature.comment.model.CommentPageBoard
 import com.picke.domain.feature.comment.model.CommentUpdateBoard
 import com.picke.domain.feature.comment.repository.CommentRepository
 
-private const val COMMENT_NOT_MIGRATED = "댓글 화면의 해당 기능을 옮길 때 구현"
-
 internal class CommentRepositoryImpl(
     private val commentApi: CommentApi
 ) : CommentRepository {
@@ -66,5 +64,8 @@ internal class CommentRepositoryImpl(
     }
 
     override suspend fun reportComment(perspectiveId: Long, commentId: Long): Result<Unit> =
-        TODO(COMMENT_NOT_MIGRATED)
+        apiCall {
+            commentApi.reportComment(perspectiveId, commentId)
+                .toUnitResult("댓글을 신고하지 못했습니다.")
+        }
 }

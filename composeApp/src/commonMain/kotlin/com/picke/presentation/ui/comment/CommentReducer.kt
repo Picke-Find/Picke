@@ -21,12 +21,20 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
             state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
         }
 
+        is CommentUiAction.ReportClick -> {
+            state.copy(dialog = CommentDialog.CommentReport(action.commentId))
+        }
+
         is CommentUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
         }
 
         CommentUiAction.DeleteConfirm -> {
             state.copy(isRequesting = state.isRequesting || state.isDeleteEnabled, dialog = null)
+        }
+
+        CommentUiAction.ReportConfirm -> {
+            state.copy(isRequesting = state.isRequesting || state.isReportEnabled, dialog = null)
         }
 
         CommentUiAction.DialogDismiss -> state.copy(dialog = null)
@@ -59,6 +67,8 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
             val deletedId = mutation.commentId
             state.copy(editingCommentId = state.editingCommentId?.takeIf { it != deletedId })
         }
+
+        CommentMutation.CommentReported -> state
     }
     return if (mutation is CommentMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

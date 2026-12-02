@@ -10,6 +10,8 @@ import androidx.paging.PagingData
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.ReportCommentResult
+import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
@@ -40,7 +42,8 @@ class CommentViewModel(
     private val createCommentUseCase: CreateCommentUseCase,
     private val updateCommentUseCase: UpdateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
-    private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase
+    private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase,
+    private val reportCommentUseCase: ReportCommentUseCase
 ) : ViewModel() {
 
     private val perspectiveId: Long =
@@ -89,6 +92,8 @@ class CommentViewModel(
             is CommentUiAction.SubmitClick -> submitComment(state, action.content)
 
             CommentUiAction.DeleteConfirm -> deleteComment(state)
+
+            CommentUiAction.ReportConfirm -> reportComment(state)
         }
     }
 
@@ -187,5 +192,29 @@ class CommentViewModel(
                     sendEvent(CommentUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun reportComment(state: CommentUiState) {
+        if (!state.isReportEnabled) return
+
+        val dialog = state.dialog as? CommentDialog.CommentReport ?: return
+
+        viewModelScope.launch {
+            reportCommentUseCase(perspectiveId, dialog.commentId)
+                .onSuccess { result ->
+                    _uiState.update { reduce(it, CommentMutation.CommentReported) }
+                    sendEvent(result.toastEvent())
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun ReportCommentResult.toastEvent(): CommentUiEvent = when (this) {
+        ReportCommentResult.Reported -> CommentUiEvent.ShowReportedToast
+
+        ReportCommentResult.AlreadyReported -> CommentUiEvent.ShowAlreadyReportedToast
     }
 }

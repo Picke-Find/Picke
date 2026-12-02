@@ -19,6 +19,9 @@ data class CommentUiState(
     internal val isDeleteEnabled: Boolean
         get() = dialog is CommentDialog.CommentDelete && !isRequesting
 
+    internal val isReportEnabled: Boolean
+        get() = dialog is CommentDialog.CommentReport && !isRequesting
+
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting
 }

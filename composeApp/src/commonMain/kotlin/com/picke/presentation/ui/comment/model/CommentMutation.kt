@@ -17,4 +17,6 @@ internal sealed interface CommentMutation {
     data object CommentSubmitted : RequestFinished
 
     data class CommentDeleted(val commentId: Long) : RequestFinished
+
+    data object CommentReported : RequestFinished
 }

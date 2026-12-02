@@ -20,6 +20,8 @@ import com.picke.resources.comment_like
 import com.picke.resources.comment_me
 import com.picke.resources.comment_menu_delete
 import com.picke.resources.comment_menu_edit
+import com.picke.resources.comment_menu_report
+import com.picke.resources.ic_bell
 import com.picke.resources.ic_edit
 import com.picke.resources.ic_heart_plus
 import com.picke.resources.ic_trash
@@ -31,7 +33,8 @@ fun CommentItemCard(
     modifier: Modifier = Modifier,
     onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
-    onDeleteClick: (() -> Unit)? = null
+    onDeleteClick: (() -> Unit)? = null,
+    onReportClick: (() -> Unit)? = null
 ) {
     val likeColor = if (item.isLiked) PickeTheme.colors.primary500 else PickeTheme.colors.textMuted
 
@@ -39,7 +42,8 @@ fun CommentItemCard(
     val menuItems = commentMenuItems(
         item = item,
         onEditClick = onEditClick,
-        onDeleteClick = onDeleteClick
+        onDeleteClick = onDeleteClick,
+        onReportClick = onReportClick
     )
 
     PickeCommentCard(
@@ -76,9 +80,21 @@ fun CommentItemCard(
 private fun commentMenuItems(
     item: CommentUiModel,
     onEditClick: (() -> Unit)?,
-    onDeleteClick: (() -> Unit)?
+    onDeleteClick: (() -> Unit)?,
+    onReportClick: (() -> Unit)?
 ): List<PickeMoreMenuItem> {
-    if (!item.isMine) return emptyList()
+    if (!item.isMine) {
+        val reportItem = if (onReportClick != null) {
+            PickeMoreMenuItem(
+                icon = Res.drawable.ic_bell,
+                text = Res.string.comment_menu_report,
+                onClick = onReportClick
+            )
+        } else {
+            null
+        }
+        return listOfNotNull(reportItem)
+    }
 
     val deleteItem = if (onDeleteClick != null) {
         PickeMoreMenuItem(
@@ -106,7 +122,10 @@ private fun commentMenuItems(
 private fun CommentItemCardPreview() {
     PickeTheme {
         Column {
-            CommentItemCard(item = DummyData.dummyComments.first())
+            CommentItemCard(
+                item = DummyData.dummyComments.first(),
+                onReportClick = {}
+            )
             CommentItemCard(
                 item = DummyData.dummyComments.last(),
                 onEditClick = {},
