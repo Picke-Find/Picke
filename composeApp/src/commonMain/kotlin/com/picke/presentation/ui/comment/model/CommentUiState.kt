@@ -12,6 +12,8 @@ data class CommentUiState(
 ) {
     val editingId: Long?
         get() = when (editTarget) {
+            CommentEditTarget.Perspective -> perspective?.perspectiveId
+
             is CommentEditTarget.Comment -> editTarget.commentId
 
             null -> null

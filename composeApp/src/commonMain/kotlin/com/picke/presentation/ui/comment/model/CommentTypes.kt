@@ -2,6 +2,8 @@ package com.picke.presentation.ui.comment.model
 
 sealed interface CommentEditTarget {
 
+    data object Perspective : CommentEditTarget
+
     data class Comment(val commentId: Long) : CommentEditTarget
 }
 

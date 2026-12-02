@@ -16,6 +16,7 @@ import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
+import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
@@ -41,6 +42,7 @@ class CommentViewModel(
     savedStateHandle: SavedStateHandle,
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
+    private val updatePerspectiveUseCase: UpdatePerspectiveUseCase,
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val updateCommentUseCase: UpdateCommentUseCase,
@@ -90,11 +92,13 @@ class CommentViewModel(
 
             is CommentUiAction.PerspectiveLikeClick -> togglePerspectiveLike(state, action)
 
+            is CommentUiAction.PerspectiveEditClick -> fillInput(action.content)
+
             is CommentUiAction.CommentLikeClick -> toggleCommentLike(state, action)
 
-            is CommentUiAction.CommentEditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
+            is CommentUiAction.CommentEditClick -> fillInput(action.content)
 
-            is CommentUiAction.SubmitClick -> submitComment(state, action.content)
+            is CommentUiAction.SubmitClick -> submitInput(state, action.content)
 
             CommentUiAction.DeleteConfirm -> deleteComment(state)
 
@@ -153,6 +157,10 @@ class CommentViewModel(
         }
     }
 
+    private fun fillInput(content: String) {
+        inputFieldState.setTextAndPlaceCursorAtEnd(content)
+    }
+
     private fun toggleCommentLike(state: CommentUiState, action: CommentUiAction.CommentLikeClick) {
         if (action.isMine) {
             sendEvent(CommentUiEvent.ShowOwnCommentLikeToast)
@@ -179,13 +187,15 @@ class CommentViewModel(
         }
     }
 
-    private fun submitComment(state: CommentUiState, content: String) {
+    private fun submitInput(state: CommentUiState, content: String) {
         if (!state.isSubmitEnabled(content)) return
 
         val editTarget = state.editTarget
 
         viewModelScope.launch {
             val result = when (editTarget) {
+                CommentEditTarget.Perspective -> updatePerspectiveUseCase(perspectiveId, content)
+
                 is CommentEditTarget.Comment -> {
                     updateCommentUseCase(perspectiveId, editTarget.commentId, content)
                 }
@@ -194,11 +204,19 @@ class CommentViewModel(
             }
             result
                 .onSuccess {
-                    _uiState.update { reduce(it, CommentMutation.CommentSubmitted) }
+                    _uiState.update { reduce(it, CommentMutation.InputSubmitted) }
                     inputFieldState.clearText()
-                    pagingLists.refresh(Unit)
                     sendEvent(CommentUiEvent.HideKeyboard)
-                    if (editTarget == null) fetchPerspective()
+                    when (editTarget) {
+                        CommentEditTarget.Perspective -> fetchPerspective()
+
+                        is CommentEditTarget.Comment -> pagingLists.refresh(Unit)
+
+                        null -> {
+                            pagingLists.refresh(Unit)
+                            fetchPerspective()
+                        }
+                    }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }

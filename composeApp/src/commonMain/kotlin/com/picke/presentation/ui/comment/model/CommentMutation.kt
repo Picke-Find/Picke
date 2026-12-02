@@ -19,7 +19,7 @@ internal sealed interface CommentMutation {
 
     data object CommentLikeToggled : RequestFinished
 
-    data object CommentSubmitted : RequestFinished
+    data object InputSubmitted : RequestFinished
 
     data class CommentDeleted(val commentId: Long) : RequestFinished
 

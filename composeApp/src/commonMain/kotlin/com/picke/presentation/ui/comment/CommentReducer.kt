@@ -16,15 +16,23 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
 
+        is CommentUiAction.PerspectiveEditClick -> state.copy(editTarget = CommentEditTarget.Perspective)
+
         is CommentUiAction.CommentLikeClick -> {
             if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
 
-        is CommentUiAction.CommentEditClick -> state.copy(editTarget = CommentEditTarget.Comment(action.commentId))
+        is CommentUiAction.CommentEditClick -> {
+            state.copy(editTarget = CommentEditTarget.Comment(action.commentId))
+        }
 
-        is CommentUiAction.CommentDeleteClick -> state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
+        is CommentUiAction.CommentDeleteClick -> {
+            state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
+        }
 
-        is CommentUiAction.CommentReportClick -> state.copy(dialog = CommentDialog.CommentReport(action.commentId))
+        is CommentUiAction.CommentReportClick -> {
+            state.copy(dialog = CommentDialog.CommentReport(action.commentId))
+        }
 
         is CommentUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
@@ -70,7 +78,7 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
 
         CommentMutation.CommentLikeToggled -> state
 
-        CommentMutation.CommentSubmitted -> state.copy(editTarget = null)
+        CommentMutation.InputSubmitted -> state.copy(editTarget = null)
 
         is CommentMutation.CommentDeleted -> {
             val deletedTarget = CommentEditTarget.Comment(mutation.commentId)

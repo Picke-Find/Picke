@@ -15,6 +15,8 @@ sealed interface CommentUiAction {
         val isMine: Boolean
     ) : CommentUiAction
 
+    data class PerspectiveEditClick(val content: String) : CommentUiAction
+
     data class CommentLikeClick(
         val commentId: Long,
         val isLiked: Boolean,

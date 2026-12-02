@@ -161,6 +161,9 @@ private fun CommentContent(
                             isMine = perspective.isMine
                         )
                         onAction(action)
+                    },
+                    onEditClick = {
+                        onAction(CommentUiAction.PerspectiveEditClick(perspective.content))
                     }
                 )
 
