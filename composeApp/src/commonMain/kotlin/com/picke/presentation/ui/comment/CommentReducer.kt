@@ -78,11 +78,36 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
 
         CommentMutation.CommentLikeToggled -> state
 
-        CommentMutation.InputSubmitted -> state.copy(editTarget = null)
+        is CommentMutation.PerspectiveUpdated -> {
+            state.copy(
+                perspective = state.perspective?.copy(content = mutation.content),
+                editTarget = null
+            )
+        }
+
+        CommentMutation.CommentUpdated -> state.copy(editTarget = null)
+
+        CommentMutation.CommentCreated -> {
+            val perspective = state.perspective?.let { current ->
+                val commentCount = current.commentCount + 1
+                current.copy(commentCount = commentCount)
+            }
+            state.copy(
+                perspective = perspective,
+                editTarget = null
+            )
+        }
 
         is CommentMutation.CommentDeleted -> {
             val deletedTarget = CommentEditTarget.Comment(mutation.commentId)
-            state.copy(editTarget = state.editTarget?.takeIf { it != deletedTarget })
+            val perspective = state.perspective?.let { current ->
+                val commentCount = (current.commentCount - 1).coerceAtLeast(0)
+                current.copy(commentCount = commentCount)
+            }
+            state.copy(
+                perspective = perspective,
+                editTarget = state.editTarget?.takeIf { it != deletedTarget }
+            )
         }
 
         CommentMutation.CommentReported -> state

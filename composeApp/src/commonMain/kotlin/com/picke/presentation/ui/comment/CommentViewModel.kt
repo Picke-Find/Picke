@@ -190,39 +190,60 @@ class CommentViewModel(
     private fun submitInput(state: CommentUiState, content: String) {
         if (!state.isSubmitEnabled(content)) return
 
-        val editTarget = state.editTarget
+        when (val editTarget = state.editTarget) {
+            CommentEditTarget.Perspective -> updatePerspective(content)
 
+            is CommentEditTarget.Comment -> updateComment(editTarget.commentId, content)
+
+            null -> createComment(content)
+        }
+    }
+
+    private fun updatePerspective(content: String) {
         viewModelScope.launch {
-            val result = when (editTarget) {
-                CommentEditTarget.Perspective -> updatePerspectiveUseCase(perspectiveId, content)
-
-                is CommentEditTarget.Comment -> {
-                    updateCommentUseCase(perspectiveId, editTarget.commentId, content)
+            updatePerspectiveUseCase(perspectiveId, content)
+                .onSuccess { finishInput(CommentMutation.PerspectiveUpdated(content)) }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
                 }
+        }
+    }
 
-                null -> createCommentUseCase(perspectiveId, content)
-            }
-            result
+    private fun updateComment(commentId: Long, content: String) {
+        viewModelScope.launch {
+            updateCommentUseCase(perspectiveId, commentId, content)
                 .onSuccess {
-                    _uiState.update { reduce(it, CommentMutation.InputSubmitted) }
-                    inputFieldState.clearText()
-                    sendEvent(CommentUiEvent.HideKeyboard)
-                    when (editTarget) {
-                        CommentEditTarget.Perspective -> fetchPerspective()
-
-                        is CommentEditTarget.Comment -> pagingLists.refresh(Unit)
-
-                        null -> {
-                            pagingLists.refresh(Unit)
-                            fetchPerspective()
-                        }
+                    pagingLists.updateItems { item ->
+                        if (item.commentId == commentId) item.copy(content = content) else item
                     }
+                    finishInput(CommentMutation.CommentUpdated)
                 }
                 .onFailure {
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }
                     sendEvent(CommentUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun createComment(content: String) {
+        viewModelScope.launch {
+            createCommentUseCase(perspectiveId, content)
+                .onSuccess {
+                    pagingLists.refresh(Unit)
+                    finishInput(CommentMutation.CommentCreated)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun finishInput(mutation: CommentMutation) {
+        _uiState.update { reduce(it, mutation) }
+        inputFieldState.clearText()
+        sendEvent(CommentUiEvent.HideKeyboard)
     }
 
     private fun deleteComment(state: CommentUiState) {
@@ -236,7 +257,6 @@ class CommentViewModel(
                 .onSuccess {
                     pagingLists.removeItems { it.commentId == commentId }
                     _uiState.update { reduce(it, CommentMutation.CommentDeleted(commentId)) }
-                    fetchPerspective()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }
