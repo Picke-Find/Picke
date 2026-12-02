@@ -25,6 +25,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.picke.presentation.ui.comment.component.CommentItemCard
 import com.picke.presentation.ui.comment.component.CommentListSkeleton
 import com.picke.presentation.ui.comment.component.CommentSkeleton
+import com.picke.presentation.ui.comment.model.CommentDialog
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiEvent
 import com.picke.presentation.ui.comment.model.CommentUiModel
@@ -35,14 +36,17 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
+import com.picke.resources.comment_reply_delete_message
 import com.picke.resources.comment_reply_title
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
@@ -70,9 +74,7 @@ fun CommentScreen(
 
                 CommentUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
-                CommentUiEvent.ShowActionFailedToast -> {
-                    toastState.show(getString(Res.string.toast_action_failed))
-                }
+                CommentUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
                 CommentUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
@@ -149,6 +151,9 @@ private fun CommentContent(
                     onEditClick = { item ->
                         onAction(CommentUiAction.EditClick(item.commentId, item.content))
                     },
+                    onDeleteClick = { commentId ->
+                        onAction(CommentUiAction.DeleteClick(commentId))
+                    },
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -160,6 +165,15 @@ private fun CommentContent(
             }
         }
     }
+
+    if (uiState.dialog is CommentDialog.CommentDelete) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.comment_reply_delete_message),
+            onConfirm = { onAction(CommentUiAction.DeleteConfirm) },
+            onDismiss = { onAction(CommentUiAction.DialogDismiss) },
+            confirmText = stringResource(Res.string.comment_delete_confirm)
+        )
+    }
 }
 
 @Composable
@@ -168,6 +182,7 @@ private fun CommentListSection(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onEditClick: (CommentUiModel) -> Unit,
+    onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -186,7 +201,8 @@ private fun CommentListSection(
             ) { item ->
                 CommentItemCard(
                     item = item,
-                    onEditClick = { onEditClick(item) }
+                    onEditClick = { onEditClick(item) },
+                    onDeleteClick = { onDeleteClick(item.commentId) }
                 )
             }
         }

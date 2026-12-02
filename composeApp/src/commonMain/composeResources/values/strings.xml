@@ -127,6 +127,7 @@
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
     <string name="comment_reply_title">댓글</string>
+    <string name="comment_reply_delete_message">댓글을 삭제하시겠습니까?</string>
 
     <!-- 시나리오 -->
     <string name="scenario_audio_skip_15_seconds">15초</string>

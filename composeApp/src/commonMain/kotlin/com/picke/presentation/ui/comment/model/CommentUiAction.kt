@@ -2,6 +2,8 @@ package com.picke.presentation.ui.comment.model
 
 sealed interface CommentUiAction {
 
+    sealed interface StateOnly : CommentUiAction
+
     sealed interface SideEffectOnly : CommentUiAction
 
     data object BackClick : SideEffectOnly
@@ -13,5 +15,11 @@ sealed interface CommentUiAction {
         val content: String
     ) : CommentUiAction
 
+    data class DeleteClick(val commentId: Long) : StateOnly
+
     data class SubmitClick(val content: String) : CommentUiAction
+
+    data object DeleteConfirm : CommentUiAction
+
+    data object DialogDismiss : StateOnly
 }

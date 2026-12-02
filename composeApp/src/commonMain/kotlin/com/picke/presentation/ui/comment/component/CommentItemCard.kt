@@ -18,21 +18,28 @@ import com.picke.presentation.util.relativeTimeText
 import com.picke.resources.Res
 import com.picke.resources.comment_like
 import com.picke.resources.comment_me
+import com.picke.resources.comment_menu_delete
 import com.picke.resources.comment_menu_edit
 import com.picke.resources.ic_edit
 import com.picke.resources.ic_heart_plus
+import com.picke.resources.ic_trash
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CommentItemCard(
     item: CommentUiModel,
     modifier: Modifier = Modifier,
-    onEditClick: (() -> Unit)? = null
+    onEditClick: (() -> Unit)? = null,
+    onDeleteClick: (() -> Unit)? = null
 ) {
     val likeColor = if (item.isLiked) PickeTheme.colors.primary500 else PickeTheme.colors.textMuted
 
     val stance = item.stance
-    val menuItems = commentMenuItems(item = item, onEditClick = onEditClick)
+    val menuItems = commentMenuItems(
+        item = item,
+        onEditClick = onEditClick,
+        onDeleteClick = onDeleteClick
+    )
 
     PickeCommentCard(
         profileImageUrl = item.profileImageUrl,
@@ -66,10 +73,20 @@ fun CommentItemCard(
 
 private fun commentMenuItems(
     item: CommentUiModel,
-    onEditClick: (() -> Unit)?
+    onEditClick: (() -> Unit)?,
+    onDeleteClick: (() -> Unit)?
 ): List<PickeMoreMenuItem> {
     if (!item.isMine) return emptyList()
 
+    val deleteItem = if (onDeleteClick != null) {
+        PickeMoreMenuItem(
+            icon = Res.drawable.ic_trash,
+            text = Res.string.comment_menu_delete,
+            onClick = onDeleteClick
+        )
+    } else {
+        null
+    }
     val editItem = if (onEditClick != null) {
         PickeMoreMenuItem(
             icon = Res.drawable.ic_edit,
@@ -79,7 +96,7 @@ private fun commentMenuItems(
     } else {
         null
     }
-    return listOfNotNull(editItem)
+    return listOfNotNull(deleteItem, editItem)
 }
 
 @Preview(showBackground = true)
@@ -88,7 +105,11 @@ private fun CommentItemCardPreview() {
     PickeTheme {
         Column {
             CommentItemCard(item = DummyData.dummyComments.first())
-            CommentItemCard(item = DummyData.dummyComments.last(), onEditClick = {})
+            CommentItemCard(
+                item = DummyData.dummyComments.last(),
+                onEditClick = {},
+                onDeleteClick = {}
+            )
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.comment
 
+import com.picke.presentation.ui.comment.model.CommentDialog
 import com.picke.presentation.ui.comment.model.CommentMutation
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiState
@@ -12,9 +13,19 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         is CommentUiAction.EditClick -> state.copy(editingCommentId = action.commentId)
 
+        is CommentUiAction.DeleteClick -> {
+            state.copy(dialog = CommentDialog.CommentDelete(action.commentId))
+        }
+
         is CommentUiAction.SubmitClick -> {
             if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
         }
+
+        CommentUiAction.DeleteConfirm -> {
+            state.copy(isRequesting = state.isRequesting || state.isDeleteEnabled, dialog = null)
+        }
+
+        CommentUiAction.DialogDismiss -> state.copy(dialog = null)
     }
 
 internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUiState {
@@ -37,6 +48,11 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
         }
 
         CommentMutation.CommentSubmitted -> state.copy(editingCommentId = null)
+
+        is CommentMutation.CommentDeleted -> {
+            val deletedId = mutation.commentId
+            state.copy(editingCommentId = state.editingCommentId?.takeIf { it != deletedId })
+        }
     }
     return if (mutation is CommentMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

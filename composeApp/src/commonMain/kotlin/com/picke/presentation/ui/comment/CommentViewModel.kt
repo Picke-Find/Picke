@@ -8,12 +8,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
+import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
+import com.picke.presentation.ui.comment.model.CommentDialog
 import com.picke.presentation.ui.comment.model.CommentMutation
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiEvent
@@ -35,7 +37,8 @@ class CommentViewModel(
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
     private val loadCommentsUseCase: LoadCommentsUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
-    private val updateCommentUseCase: UpdateCommentUseCase
+    private val updateCommentUseCase: UpdateCommentUseCase,
+    private val deleteCommentUseCase: DeleteCommentUseCase
 ) : ViewModel() {
 
     private val perspectiveId: Long =
@@ -71,6 +74,8 @@ class CommentViewModel(
 
     private fun handleSideEffect(state: CommentUiState, action: CommentUiAction) {
         when (action) {
+            is CommentUiAction.StateOnly -> Unit
+
             CommentUiAction.BackClick -> sendEvent(CommentUiEvent.NavigateBack)
 
             CommentUiAction.Refresh -> refresh(state)
@@ -78,6 +83,8 @@ class CommentViewModel(
             is CommentUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
 
             is CommentUiAction.SubmitClick -> submitComment(state, action.content)
+
+            CommentUiAction.DeleteConfirm -> deleteComment(state)
         }
     }
 
@@ -124,6 +131,26 @@ class CommentViewModel(
                     pagingLists.refresh(Unit)
                     sendEvent(CommentUiEvent.HideKeyboard)
                     if (editingCommentId == null) fetchPerspective()
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun deleteComment(state: CommentUiState) {
+        if (!state.isDeleteEnabled) return
+
+        val dialog = state.dialog as? CommentDialog.CommentDelete ?: return
+        val commentId = dialog.commentId
+
+        viewModelScope.launch {
+            deleteCommentUseCase(perspectiveId, commentId)
+                .onSuccess {
+                    pagingLists.removeItems { it.commentId == commentId }
+                    _uiState.update { reduce(it, CommentMutation.CommentDeleted(commentId)) }
+                    fetchPerspective()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }

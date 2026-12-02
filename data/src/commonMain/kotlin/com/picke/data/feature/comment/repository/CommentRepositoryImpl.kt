@@ -1,6 +1,7 @@
 package com.picke.data.feature.comment.repository
 
 import com.picke.data.common.model.toResult
+import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.comment.datasource.CommentApi
 import com.picke.data.feature.comment.model.CommentRequestDto
@@ -47,7 +48,10 @@ internal class CommentRepositoryImpl(
     }
 
     override suspend fun deleteComment(perspectiveId: Long, commentId: Long): Result<Unit> =
-        TODO(COMMENT_NOT_MIGRATED)
+        apiCall {
+            commentApi.deleteComment(perspectiveId, commentId)
+                .toUnitResult("댓글을 삭제하지 못했습니다.")
+        }
 
     override suspend fun likeComment(commentId: Long): Result<CommentLikeToggleBoard> =
         TODO(COMMENT_NOT_MIGRATED)

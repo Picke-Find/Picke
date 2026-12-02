@@ -7,10 +7,14 @@ data class CommentUiState(
     val isRefreshing: Boolean = false,
     val isRequesting: Boolean = false,
     val perspective: PerspectiveUiModel? = null,
-    val editingCommentId: Long? = null
+    val editingCommentId: Long? = null,
+    val dialog: CommentDialog? = null
 ) {
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
+
+    internal val isDeleteEnabled: Boolean
+        get() = dialog is CommentDialog.CommentDelete && !isRequesting
 
     internal fun isSubmitEnabled(content: String): Boolean =
         content.isNotBlank() && !isLoading && !isRequesting
