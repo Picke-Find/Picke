@@ -24,6 +24,7 @@ import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
+import com.picke.presentation.ui.perspective.model.PerspectiveStatus
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
@@ -150,6 +151,19 @@ class PerspectiveViewModel(
         }
     }
 
+    private fun fetchMyPerspective(isEdited: Boolean) {
+        viewModelScope.launch {
+            getMyPerspectivesUseCase(target)
+                .onSuccess { myPerspectives ->
+                    val myPerspective = myPerspectives.firstOrNull()?.toUiModel()
+                    val mutation = PerspectiveMutation.MyPerspectiveLoaded(myPerspective)
+                    _uiState.update { reduce(it, mutation) }
+                    if (myPerspective != null) syncPerspectives(myPerspective, isEdited)
+                }
+                .onFailure { sendEvent(PerspectiveUiEvent.ShowLoadFailedToast) }
+        }
+    }
+
     private fun refresh(state: PerspectiveUiState) {
         if (!state.isRefreshEnabled) return
 
@@ -198,9 +212,8 @@ class PerspectiveViewModel(
                 .onSuccess {
                     _uiState.update { reduce(it, PerspectiveMutation.PerspectiveSubmitted) }
                     inputFieldState.clearText()
-                    refreshPerspectives()
                     sendEvent(PerspectiveUiEvent.HideKeyboard)
-                    fetchBattle()
+                    fetchMyPerspective(isEdited = editingPerspectiveId != null)
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
@@ -250,6 +263,27 @@ class PerspectiveViewModel(
         ReportPerspectiveResult.Reported -> PerspectiveUiEvent.ShowReportedToast
 
         ReportPerspectiveResult.AlreadyReported -> PerspectiveUiEvent.ShowAlreadyReportedToast
+    }
+
+    private fun syncPerspectives(myPerspective: PerspectiveUiModel, isEdited: Boolean) {
+        val perspectiveId = myPerspective.perspectiveId
+        val isPublished = myPerspective.status == PerspectiveStatus.PUBLISHED
+
+        when {
+            isPublished && isEdited -> {
+                pagingLists.updateItems { item ->
+                    if (item.perspectiveId == perspectiveId) {
+                        item.copy(content = myPerspective.content)
+                    } else {
+                        item
+                    }
+                }
+            }
+
+            isPublished -> refreshPerspectives()
+
+            isEdited -> pagingLists.removeItems { it.perspectiveId == perspectiveId }
+        }
     }
 
     private fun refreshPerspectives() {

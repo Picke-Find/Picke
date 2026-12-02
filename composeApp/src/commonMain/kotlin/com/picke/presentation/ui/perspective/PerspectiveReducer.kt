@@ -67,6 +67,8 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
             )
         }
 
+        is PerspectiveMutation.MyPerspectiveLoaded -> state.copy(myPerspective = mutation.myPerspective)
+
         PerspectiveMutation.PerspectiveLikeToggled -> state
 
         PerspectiveMutation.PerspectiveSubmitted -> state.copy(editingPerspectiveId = null)
