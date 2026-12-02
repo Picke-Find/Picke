@@ -1,10 +1,8 @@
 package com.picke.domain.feature.perspective.model
 
-data class PerspectivePage(
-    val items: List<PerspectiveBoard>,
-    val nextCursor: String?,
-    val hasNext: Boolean
-)
+import com.picke.domain.common.model.CursorPageBoard
+
+typealias PerspectivePage = CursorPageBoard<PerspectiveBoard>
 
 data class PerspectiveBoard(
     val perspectiveId: Long,

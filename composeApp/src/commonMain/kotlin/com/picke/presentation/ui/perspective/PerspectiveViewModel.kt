@@ -20,6 +20,7 @@ import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
+import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
@@ -27,7 +28,6 @@ import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiState
-import com.picke.presentation.ui.perspective.model.toCursorPage
 import com.picke.presentation.ui.perspective.model.toUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -75,7 +75,7 @@ class PerspectiveViewModel(
                 size = size,
                 optionId = optionId,
                 sort = sort.apiValue
-            ).map { it.toCursorPage() }
+            ).map { page -> page.toCursorPage { it.toUiModel() } }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)

@@ -1,5 +1,7 @@
 package com.picke.domain.feature.comment.model
 
+import com.picke.domain.common.model.CursorPageBoard
+
 data class CommentUserBoard(
     val userTag: String?,
     val nickname: String,
@@ -18,11 +20,7 @@ data class CommentBoard(
     val createdAt: String
 )
 
-data class CommentPageBoard(
-    val items: List<CommentBoard>,
-    val nextCursor: String?,
-    val hasNext: Boolean
-)
+typealias CommentPageBoard = CursorPageBoard<CommentBoard>
 
 data class CommentCreateBoard(
     val commentId: Long,
