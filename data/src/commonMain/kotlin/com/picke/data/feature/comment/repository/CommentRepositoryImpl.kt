@@ -3,6 +3,7 @@ package com.picke.data.feature.comment.repository
 import com.picke.data.common.model.toResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.comment.datasource.CommentApi
+import com.picke.data.feature.comment.model.CommentRequestDto
 import com.picke.data.feature.comment.model.toDomainModel
 import com.picke.domain.feature.comment.model.CommentCreateBoard
 import com.picke.domain.feature.comment.model.CommentLikeToggleBoard
@@ -29,13 +30,21 @@ internal class CommentRepositoryImpl(
     override suspend fun createComment(
         perspectiveId: Long,
         content: String
-    ): Result<CommentCreateBoard> = TODO(COMMENT_NOT_MIGRATED)
+    ): Result<CommentCreateBoard> = apiCall {
+        commentApi.createComment(perspectiveId, CommentRequestDto(content))
+            .toResult("댓글을 작성하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun updateComment(
         perspectiveId: Long,
         commentId: Long,
         content: String
-    ): Result<CommentUpdateBoard> = TODO(COMMENT_NOT_MIGRATED)
+    ): Result<CommentUpdateBoard> = apiCall {
+        commentApi.updateComment(perspectiveId, commentId, CommentRequestDto(content))
+            .toResult("댓글을 수정하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun deleteComment(perspectiveId: Long, commentId: Long): Result<Unit> =
         TODO(COMMENT_NOT_MIGRATED)

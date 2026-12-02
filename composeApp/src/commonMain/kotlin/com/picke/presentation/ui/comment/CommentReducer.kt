@@ -9,10 +9,18 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
         is CommentUiAction.SideEffectOnly -> state
 
         CommentUiAction.Refresh -> if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
+
+        is CommentUiAction.EditClick -> state.copy(editingCommentId = action.commentId)
+
+        is CommentUiAction.SubmitClick -> {
+            if (state.isSubmitEnabled(action.content)) state.copy(isRequesting = true) else state
+        }
     }
 
-internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUiState =
-    when (mutation) {
+internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUiState {
+    val reduced = when (mutation) {
+        CommentMutation.RequestFailed -> state
+
         is CommentMutation.PerspectiveLoaded -> {
             state.copy(
                 isLoading = false,
@@ -27,4 +35,8 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
                 isRefreshing = false
             )
         }
+
+        CommentMutation.CommentSubmitted -> state.copy(editingCommentId = null)
     }
+    return if (mutation is CommentMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}

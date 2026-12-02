@@ -1,10 +1,15 @@
 package com.picke.presentation.ui.comment
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
+import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
@@ -28,7 +33,9 @@ import kotlinx.coroutines.launch
 class CommentViewModel(
     savedStateHandle: SavedStateHandle,
     private val loadMainPerspectiveUseCase: LoadMainPerspectiveUseCase,
-    private val loadCommentsUseCase: LoadCommentsUseCase
+    private val loadCommentsUseCase: LoadCommentsUseCase,
+    private val createCommentUseCase: CreateCommentUseCase,
+    private val updateCommentUseCase: UpdateCommentUseCase
 ) : ViewModel() {
 
     private val perspectiveId: Long =
@@ -39,6 +46,8 @@ class CommentViewModel(
 
     private val _uiEvent = Channel<CommentUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<CommentUiEvent> = _uiEvent.receiveAsFlow()
+
+    val inputFieldState = TextFieldState()
 
     private val pagingLists = CursorPagingCache(viewModelScope) { _: Unit, cursor, size ->
         loadCommentsUseCase(
@@ -65,6 +74,10 @@ class CommentViewModel(
             CommentUiAction.BackClick -> sendEvent(CommentUiEvent.NavigateBack)
 
             CommentUiAction.Refresh -> refresh(state)
+
+            is CommentUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
+
+            is CommentUiAction.SubmitClick -> submitComment(state, action.content)
         }
     }
 
@@ -91,5 +104,31 @@ class CommentViewModel(
 
         pagingLists.refresh(Unit)
         fetchPerspective()
+    }
+
+    private fun submitComment(state: CommentUiState, content: String) {
+        if (!state.isSubmitEnabled(content)) return
+
+        val editingCommentId = state.editingCommentId
+
+        viewModelScope.launch {
+            val result = if (editingCommentId != null) {
+                updateCommentUseCase(perspectiveId, editingCommentId, content)
+            } else {
+                createCommentUseCase(perspectiveId, content)
+            }
+            result
+                .onSuccess {
+                    _uiState.update { reduce(it, CommentMutation.CommentSubmitted) }
+                    inputFieldState.clearText()
+                    pagingLists.refresh(Unit)
+                    sendEvent(CommentUiEvent.HideKeyboard)
+                    if (editingCommentId == null) fetchPerspective()
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, CommentMutation.RequestFailed) }
+                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 }

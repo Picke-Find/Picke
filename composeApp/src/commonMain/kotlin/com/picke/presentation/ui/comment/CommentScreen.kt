@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +30,7 @@ import com.picke.presentation.ui.comment.model.CommentUiEvent
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.comment.model.CommentUiState
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeCommentInput
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
@@ -37,7 +41,10 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.comment_input_hint_edit
+import com.picke.resources.comment_input_hint_reply
 import com.picke.resources.comment_reply_title
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.getString
@@ -53,6 +60,7 @@ fun CommentScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val comments = viewModel.comments.collectAsLazyPagingItems()
 
+    val focusManager = LocalFocusManager.current
     val toastState = LocalPickeToastState.current
 
     LaunchedEffect(Unit) {
@@ -61,6 +69,12 @@ fun CommentScreen(
                 CommentUiEvent.NavigateBack -> onNavigateBack()
 
                 CommentUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                CommentUiEvent.ShowActionFailedToast -> {
+                    toastState.show(getString(Res.string.toast_action_failed))
+                }
+
+                CommentUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
         }
     }
@@ -68,6 +82,7 @@ fun CommentScreen(
     CommentContent(
         uiState = uiState,
         comments = comments,
+        inputFieldState = viewModel.inputFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
     )
@@ -77,12 +92,18 @@ fun CommentScreen(
 private fun CommentContent(
     uiState: CommentUiState,
     comments: LazyPagingItems<CommentUiModel>,
+    inputFieldState: TextFieldState,
     onAction: (CommentUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = PickeTheme.colors.backgroundBeige
 
     val perspective = uiState.perspective
+    val inputHint = if (uiState.editingCommentId != null) {
+        stringResource(Res.string.comment_input_hint_edit)
+    } else {
+        stringResource(Res.string.comment_input_hint_reply)
+    }
 
     Scaffold(
         modifier = modifier,
@@ -92,6 +113,16 @@ private fun CommentContent(
                 modifier = Modifier.statusBarsPadding(),
                 title = PickeTopAppBarTitle.Center(stringResource(Res.string.comment_reply_title)),
                 onBackClick = { onAction(CommentUiAction.BackClick) }
+            )
+        },
+        bottomBar = {
+            PickeCommentInput(
+                textFieldState = inputFieldState,
+                hintText = inputHint,
+                onSubmit = {
+                    onAction(CommentUiAction.SubmitClick(inputFieldState.text.toString()))
+                },
+                editingId = uiState.editingCommentId
             )
         },
         containerColor = backgroundColor,
@@ -115,6 +146,9 @@ private fun CommentContent(
                     comments = comments,
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = { onAction(CommentUiAction.Refresh) },
+                    onEditClick = { item ->
+                        onAction(CommentUiAction.EditClick(item.commentId, item.content))
+                    },
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -133,6 +167,7 @@ private fun CommentListSection(
     comments: LazyPagingItems<CommentUiModel>,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onEditClick: (CommentUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -149,7 +184,10 @@ private fun CommentListSection(
                 skeleton = { CommentListSkeleton() },
                 empty = {}
             ) { item ->
-                CommentItemCard(item = item)
+                CommentItemCard(
+                    item = item,
+                    onEditClick = { onEditClick(item) }
+                )
             }
         }
     }
@@ -168,6 +206,7 @@ private fun CommentContentPreview() {
                 perspective = DummyData.dummyPerspectives.first()
             ),
             comments = comments,
+            inputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }

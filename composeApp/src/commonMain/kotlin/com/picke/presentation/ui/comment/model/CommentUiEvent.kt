@@ -5,4 +5,8 @@ sealed interface CommentUiEvent {
     data object NavigateBack : CommentUiEvent
 
     data object ShowLoadFailedToast : CommentUiEvent
+
+    data object ShowActionFailedToast : CommentUiEvent
+
+    data object HideKeyboard : CommentUiEvent
 }

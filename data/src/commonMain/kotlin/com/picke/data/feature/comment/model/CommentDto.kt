@@ -3,9 +3,16 @@ package com.picke.data.feature.comment.model
 import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.comment.model.CommentBoard
+import com.picke.domain.feature.comment.model.CommentCreateBoard
 import com.picke.domain.feature.comment.model.CommentPageBoard
+import com.picke.domain.feature.comment.model.CommentUpdateBoard
 import com.picke.domain.feature.comment.model.CommentUserBoard
 import kotlinx.serialization.Serializable
+
+@Serializable
+data class CommentRequestDto(
+    val content: String
+)
 
 @Serializable
 data class CommentUserDto(
@@ -34,6 +41,25 @@ data class CommentListResponseDto(
     val hasNext: Boolean
 )
 
+@Serializable
+data class CommentCreateResponseDto(
+    val commentId: Long,
+    val user: CommentUserDto,
+    val stance: String?,
+    val content: String,
+    val likeCount: Int,
+    val isLiked: Boolean,
+    val isMine: Boolean,
+    val createdAt: String
+)
+
+@Serializable
+data class CommentUpdateResponseDto(
+    val commentId: Long,
+    val content: String,
+    val updatedAt: String
+)
+
 private fun CommentUserDto.toDomainModel(): CommentUserBoard =
     CommentUserBoard(
         userTag = userTag,
@@ -59,4 +85,23 @@ fun CommentListResponseDto.toDomainModel(): CommentPageBoard =
         items = items.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
         nextCursor = nextCursor,
         hasNext = hasNext
+    )
+
+fun CommentCreateResponseDto.toDomainModel(): CommentCreateBoard =
+    CommentCreateBoard(
+        commentId = commentId,
+        user = user.toDomainModel(),
+        stance = stance,
+        content = content,
+        likeCount = likeCount,
+        isLiked = isLiked,
+        isMine = isMine,
+        createdAt = createdAt
+    )
+
+fun CommentUpdateResponseDto.toDomainModel(): CommentUpdateBoard =
+    CommentUpdateBoard(
+        commentId = commentId,
+        content = content,
+        updatedAt = updatedAt
     )

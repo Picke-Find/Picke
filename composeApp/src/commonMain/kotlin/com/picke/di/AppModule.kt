@@ -26,7 +26,9 @@ import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
+import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
@@ -94,6 +96,8 @@ private val useCaseModule = module {
     factory { TogglePerspectiveLikeUseCase(get()) }
     factory { ReportPerspectiveUseCase(get()) }
     factory { LoadCommentsUseCase(get()) }
+    factory { CreateCommentUseCase(get()) }
+    factory { UpdateCommentUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -160,7 +164,9 @@ private val presentationModule = module {
         CommentViewModel(
             savedStateHandle = get(),
             loadMainPerspectiveUseCase = get(),
-            loadCommentsUseCase = get()
+            loadCommentsUseCase = get(),
+            createCommentUseCase = get(),
+            updateCommentUseCase = get()
         )
     }
 }

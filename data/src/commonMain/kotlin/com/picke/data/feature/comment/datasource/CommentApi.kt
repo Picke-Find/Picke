@@ -1,11 +1,19 @@
 package com.picke.data.feature.comment.datasource
 
 import com.picke.data.common.model.BaseResponse
+import com.picke.data.feature.comment.model.CommentCreateResponseDto
 import com.picke.data.feature.comment.model.CommentListResponseDto
+import com.picke.data.feature.comment.model.CommentRequestDto
+import com.picke.data.feature.comment.model.CommentUpdateResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 internal class CommentApi(
     private val httpClient: HttpClient
@@ -19,5 +27,24 @@ internal class CommentApi(
         httpClient.get("api/v1/perspectives/$perspectiveId/comments/labeled") {
             parameter("cursor", cursor)
             parameter("size", size)
+        }.body()
+
+    suspend fun createComment(
+        perspectiveId: Long,
+        request: CommentRequestDto
+    ): BaseResponse<CommentCreateResponseDto> =
+        httpClient.post("api/v1/perspectives/$perspectiveId/comments") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun updateComment(
+        perspectiveId: Long,
+        commentId: Long,
+        request: CommentRequestDto
+    ): BaseResponse<CommentUpdateResponseDto> =
+        httpClient.patch("api/v1/perspectives/$perspectiveId/comments/$commentId") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
 }

@@ -5,8 +5,13 @@ import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 data class CommentUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
-    val perspective: PerspectiveUiModel? = null
+    val isRequesting: Boolean = false,
+    val perspective: PerspectiveUiModel? = null,
+    val editingCommentId: Long? = null
 ) {
     internal val isRefreshEnabled: Boolean
         get() = !isLoading && !isRefreshing
+
+    internal fun isSubmitEnabled(content: String): Boolean =
+        content.isNotBlank() && !isLoading && !isRequesting
 }

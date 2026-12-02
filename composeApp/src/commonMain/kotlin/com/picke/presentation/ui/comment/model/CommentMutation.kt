@@ -4,7 +4,13 @@ import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 
 internal sealed interface CommentMutation {
 
+    sealed interface RequestFinished : CommentMutation
+
+    data object RequestFailed : RequestFinished
+
     data class PerspectiveLoaded(val perspective: PerspectiveUiModel) : CommentMutation
 
     data object PerspectiveLoadFailed : CommentMutation
+
+    data object CommentSubmitted : RequestFinished
 }
