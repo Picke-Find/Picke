@@ -2,8 +2,7 @@ package com.picke.presentation.ui.perspective.model
 
 import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
 import com.picke.domain.feature.perspective.model.PerspectiveBoard
-import com.picke.domain.feature.perspective.model.PerspectivePage
-import com.picke.presentation.paging.CursorPage
+import com.picke.domain.feature.perspective.model.PerspectiveDetailBoard
 
 data class PerspectiveUiModel(
     val perspectiveId: Long,
@@ -46,7 +45,15 @@ fun MyPerspectiveBoard.toUiModel(): PerspectiveUiModel = PerspectiveUiModel(
     status = PerspectiveStatus.from(status)
 )
 
-fun PerspectivePage.toCursorPage(): CursorPage<PerspectiveUiModel> = CursorPage(
-    items = items.map { it.toUiModel() },
-    nextCursor = nextCursor.takeIf { hasNext && items.isNotEmpty() }
+fun PerspectiveDetailBoard.toUiModel(): PerspectiveUiModel = PerspectiveUiModel(
+    perspectiveId = perspectiveId,
+    profileImageUrl = characterImageUrl,
+    nickname = nickname,
+    optionTitle = optionTitle,
+    content = content,
+    createdAt = createdAt,
+    likeCount = likeCount,
+    commentCount = commentCount,
+    isLiked = isLiked,
+    isMine = isMyPerspective
 )

@@ -44,6 +44,9 @@ import org.jetbrains.compose.resources.stringResource
 fun PerspectiveItemCard(
     item: PerspectiveUiModel,
     modifier: Modifier = Modifier,
+    contentColor: Color = PickeTheme.colors.textMuted,
+    isContentExpanded: Boolean = false,
+    onClick: (() -> Unit)? = null,
     onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null,
@@ -80,6 +83,9 @@ fun PerspectiveItemCard(
         content = item.content,
         modifier = modifier,
         backgroundColor = item.status.backgroundColor(),
+        contentColor = contentColor,
+        isContentExpanded = isContentExpanded,
+        onClick = onClick,
         badge = {
             if (isReviewing) {
                 PerspectiveStatusBadge(status = item.status)

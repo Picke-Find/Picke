@@ -4,6 +4,8 @@ sealed interface PerspectiveUiEvent {
 
     data object NavigateBack : PerspectiveUiEvent
 
+    data class NavigateToComment(val perspectiveId: Long) : PerspectiveUiEvent
+
     data object ShowLoadFailedToast : PerspectiveUiEvent
 
     data object ShowActionFailedToast : PerspectiveUiEvent

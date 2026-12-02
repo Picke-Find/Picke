@@ -90,6 +90,7 @@
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
+    <string name="comment_input_hint_reply">내용을 입력하세요</string>
     <string name="comment_input_hint_edit">수정할 내용을 입력해주세요...</string>
     <string name="comment_submit">등록</string>
 
@@ -98,6 +99,7 @@
     <string name="comment_read_more">자세히 보기</string>
     <string name="comment_like">좋아요</string>
     <string name="comment_like_own_perspective">본인이 쓴 관점에는 좋아요를 누를 수 없습니다.</string>
+    <string name="comment_like_own_reply">본인이 쓴 댓글에는 좋아요를 누를 수 없습니다.</string>
     <string name="comment_reply">댓글</string>
     <string name="comment_menu_delete">삭제</string>
     <string name="comment_menu_edit">수정</string>
@@ -125,6 +127,8 @@
     <string name="comment_delete_confirm">삭제하기</string>
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
+    <string name="comment_reply_title">댓글</string>
+    <string name="comment_reply_delete_message">댓글을 삭제하시겠습니까?</string>
 
     <!-- 시나리오 -->
     <string name="scenario_audio_skip_15_seconds">15초</string>

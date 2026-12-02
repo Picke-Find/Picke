@@ -10,6 +10,8 @@ import com.picke.data.feature.auth.datasource.AuthApi
 import com.picke.data.feature.auth.repository.AuthRepositoryImpl
 import com.picke.data.feature.battle.datasource.BattleApi
 import com.picke.data.feature.battle.repository.BattleRepositoryImpl
+import com.picke.data.feature.comment.datasource.CommentApi
+import com.picke.data.feature.comment.repository.CommentRepositoryImpl
 import com.picke.data.feature.home.datasource.HomeApi
 import com.picke.data.feature.home.repository.HomeRepositoryImpl
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
@@ -24,6 +26,7 @@ import com.picke.domain.common.local.LocalPreferencesRepository
 import com.picke.domain.feature.alarm.repository.AlarmRepository
 import com.picke.domain.feature.auth.repository.AuthRepository
 import com.picke.domain.feature.battle.repository.BattleRepository
+import com.picke.domain.feature.comment.repository.CommentRepository
 import com.picke.domain.feature.home.repository.HomeRepository
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 import com.picke.domain.feature.scenario.repository.ScenarioRepository
@@ -33,7 +36,10 @@ import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-fun dataModule(baseUrl: String): Module = module {
+fun dataModule(
+    baseUrl: String,
+    httpLogger: ((String) -> Unit)?
+): Module = module {
     single<Settings> { Settings() }
     single { PreferencesManager(get()) }
     single { TokenRefresher(baseUrl, get()) }
@@ -41,13 +47,15 @@ fun dataModule(baseUrl: String): Module = module {
         createPickeHttpClient(
             baseUrl = baseUrl,
             preferencesManager = get(),
-            tokenRefresher = get()
+            tokenRefresher = get(),
+            httpLogger = httpLogger
         )
     }
 
     single { AuthApi(get()) }
     single { HomeApi(get()) }
     single { PerspectiveApi(get()) }
+    single { CommentApi(get()) }
     single { AlarmApi(get()) }
     single { BattleApi(get()) }
     single { VoteApi(get()) }
@@ -65,6 +73,7 @@ fun dataModule(baseUrl: String): Module = module {
     }
     single<HomeRepository> { HomeRepositoryImpl(get()) }
     single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
+    single<CommentRepository> { CommentRepositoryImpl(get()) }
     single<AlarmRepository> { AlarmRepositoryImpl(get()) }
     single<BattleRepository> { BattleRepositoryImpl(get()) }
     single<VoteRepository> { VoteRepositoryImpl(get()) }

@@ -1,6 +1,7 @@
 package com.picke.presentation.util
 
 import com.picke.domain.feature.scenario.model.SpeakerType
+import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
@@ -53,6 +54,31 @@ object DummyData {
             createdAt = "2026-11-29T09:30:00",
             likeCount = 12,
             commentCount = 0,
+            isLiked = true,
+            isMine = true
+        )
+    )
+
+    val dummyComments = listOf(
+        CommentUiModel(
+            commentId = 1L,
+            profileImageUrl = null,
+            nickname = "사색하는 사슴",
+            stance = "변기는 변기다",
+            content = "네덜란드 사례를 일반화하기엔 무리가 있지 않나요? 한국의 사회문화적 맥락은 다릅니다.",
+            createdAt = "2026-11-30T12:02:00",
+            likeCount = 1340,
+            isLiked = false,
+            isMine = false
+        ),
+        CommentUiModel(
+            commentId = 2L,
+            profileImageUrl = null,
+            nickname = "사유하는 라쿤",
+            stance = null,
+            content = "맥락이 달라도 압력이 생기는 구조는 같다고 봐요.",
+            createdAt = "2026-11-30T12:05:00",
+            likeCount = 3,
             isLiked = true,
             isMine = true
         )

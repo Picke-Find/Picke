@@ -2,8 +2,8 @@ package com.picke.di
 
 import com.picke.config.AppConfig
 import com.picke.data.di.dataModule
-import com.picke.domain.common.local.CheckRefreshToken
 import com.picke.domain.common.local.CheckNotificationPermissionAskedUseCase
+import com.picke.domain.common.local.CheckRefreshToken
 import com.picke.domain.common.local.CheckTermsAgreedUseCase
 import com.picke.domain.common.local.ClearAllPreferencesUseCase
 import com.picke.domain.common.local.GetFcmTokenUseCase
@@ -26,12 +26,19 @@ import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
+import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
+import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
+import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
+import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
+import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
+import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
+import com.picke.domain.feature.perspective.usecase.LoadMainPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.LoadPerspectivesUseCase
 import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
@@ -44,16 +51,21 @@ import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
+import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
 import com.picke.presentation.ui.vote.BattleSharer
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
+import com.picke.presentation.util.logDebug
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+
+private const val HTTP_LOG_TAG = "PickeHttp"
 
 private val useCaseModule = module {
     factory {
@@ -83,12 +95,19 @@ private val useCaseModule = module {
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { LoadPerspectivesUseCase(get()) }
     factory { GetMyPerspectivesUseCase(get()) }
+    factory { LoadMainPerspectiveUseCase(get()) }
     factory { GetWeeklyBestPerspectivesUseCase(get()) }
     factory { CreatePerspectiveUseCase(get()) }
     factory { UpdatePerspectiveUseCase(get()) }
     factory { DeletePerspectiveUseCase(get()) }
     factory { TogglePerspectiveLikeUseCase(get()) }
     factory { ReportPerspectiveUseCase(get()) }
+    factory { LoadCommentsUseCase(get()) }
+    factory { CreateCommentUseCase(get()) }
+    factory { UpdateCommentUseCase(get()) }
+    factory { DeleteCommentUseCase(get()) }
+    factory { ToggleCommentLikeUseCase(get()) }
+    factory { ReportCommentUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -100,6 +119,7 @@ private val useCaseModule = module {
 }
 
 private val presentationModule = module {
+    single { PerspectiveChangeBus() }
     viewModel {
         LoginViewModel(
             loginUseCase = get(),
@@ -148,13 +168,36 @@ private val presentationModule = module {
             togglePerspectiveLikeUseCase = get(),
             reportPerspectiveUseCase = get(),
             getVoteStatsUseCase = get(),
-            getMyVoteHistoryUseCase = get()
+            getMyVoteHistoryUseCase = get(),
+            perspectiveChangeBus = get()
+        )
+    }
+    viewModel {
+        CommentViewModel(
+            savedStateHandle = get(),
+            loadMainPerspectiveUseCase = get(),
+            togglePerspectiveLikeUseCase = get(),
+            updatePerspectiveUseCase = get(),
+            deletePerspectiveUseCase = get(),
+            reportPerspectiveUseCase = get(),
+            loadCommentsUseCase = get(),
+            createCommentUseCase = get(),
+            updateCommentUseCase = get(),
+            deleteCommentUseCase = get(),
+            toggleCommentLikeUseCase = get(),
+            reportCommentUseCase = get(),
+            perspectiveChangeBus = get()
         )
     }
 }
 
-fun appModules(): List<Module> = listOf(
-    dataModule(AppConfig.API_BASE_URL),
-    useCaseModule,
-    presentationModule
-)
+fun appModules(): List<Module> {
+    val httpLogger: ((String) -> Unit)? =
+        if (AppConfig.IS_DEBUG) { message -> logDebug(HTTP_LOG_TAG, message) } else null
+
+    return listOf(
+        dataModule(baseUrl = AppConfig.API_BASE_URL, httpLogger = httpLogger),
+        useCaseModule,
+        presentationModule
+    )
+}

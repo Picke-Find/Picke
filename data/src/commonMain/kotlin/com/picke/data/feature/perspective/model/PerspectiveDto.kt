@@ -4,6 +4,7 @@ import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.perspective.model.MyPerspectiveBoard
 import com.picke.domain.feature.perspective.model.PerspectiveBoard
+import com.picke.domain.feature.perspective.model.PerspectiveDetailBoard
 import com.picke.domain.feature.perspective.model.PerspectiveLikeToggleBoard
 import com.picke.domain.feature.perspective.model.PerspectivePage
 import com.picke.domain.feature.perspective.model.PerspectiveStatusBoard
@@ -63,6 +64,19 @@ data class MyPerspectiveResponseDto(
     val commentCount: Int,
     val isLiked: Boolean,
     val status: String,
+    val createdAt: String
+)
+
+@Serializable
+data class PerspectiveDetailResponseDto(
+    val perspectiveId: Long,
+    val user: PerspectiveUserDto,
+    val option: PerspectiveOptionDto,
+    val content: String,
+    val likeCount: Int,
+    val commentCount: Int,
+    val isLiked: Boolean,
+    val isMyPerspective: Boolean,
     val createdAt: String
 )
 
@@ -146,6 +160,25 @@ fun MyPerspectiveResponseDto.toDomainModel(): MyPerspectiveBoard =
         commentCount = commentCount,
         isLiked = isLiked,
         status = status,
+        createdAt = createdAt
+    )
+
+fun PerspectiveDetailResponseDto.toDomainModel(): PerspectiveDetailBoard =
+    PerspectiveDetailBoard(
+        perspectiveId = perspectiveId,
+        userTag = user.userTag,
+        nickname = user.nickname.requireField("PerspectiveUserDto.nickname"),
+        characterType = user.characterType,
+        characterImageUrl = user.characterImageUrl,
+        optionId = option.optionId,
+        optionLabel = option.label,
+        optionTitle = option.title,
+        optionStance = option.stance,
+        content = content,
+        likeCount = likeCount,
+        commentCount = commentCount,
+        isLiked = isLiked,
+        isMyPerspective = isMyPerspective,
         createdAt = createdAt
     )
 

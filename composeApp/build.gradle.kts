@@ -35,6 +35,9 @@ abstract class GenerateAppConfigTask : DefaultTask() {
     @get:Input
     abstract val values: MapProperty<String, String>
 
+    @get:Input
+    abstract val debug: Property<Boolean>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -49,7 +52,10 @@ abstract class GenerateAppConfigTask : DefaultTask() {
         }
         val file = outputDir.get().file("com/picke/config/AppConfig.kt").asFile
         file.parentFile.mkdirs()
-        file.writeText("package com.picke.config\n\nobject AppConfig {\n$constants\n}")
+        val debugConstant = "    const val IS_DEBUG: Boolean = ${debug.get()}"
+        file.writeText(
+            "package com.picke.config\n\nobject AppConfig {\n$constants\n$debugConstant\n}"
+        )
     }
 }
 
@@ -66,6 +72,7 @@ val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig
                 ("API_BASE_URL" to properties.getProperty(apiBaseUrlKey, ""))
         }
     )
+    debug.set(!isReleaseBuild)
     outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
 }
 

@@ -40,6 +40,7 @@ fun PickeCommentCard(
     content: String,
     modifier: Modifier = Modifier,
     backgroundColor: Color = PickeTheme.colors.colorSurfaceWhite,
+    contentColor: Color = PickeTheme.colors.textMuted,
     isContentExpanded: Boolean = false,
     onClick: (() -> Unit)? = null,
     onReadMoreClick: (() -> Unit)? = null,
@@ -98,7 +99,7 @@ fun PickeCommentCard(
                 Text(
                     text = content,
                     modifier = Modifier.padding(horizontal = SpacingTokens.s2),
-                    color = PickeTheme.colors.textMuted,
+                    color = contentColor,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = if (isContentExpanded) Int.MAX_VALUE else CONTENT_MAX_LINES,
                     style = PickeTheme.typography.bodyXsRegular

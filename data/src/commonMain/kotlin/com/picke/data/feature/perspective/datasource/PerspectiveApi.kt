@@ -3,6 +3,7 @@ package com.picke.data.feature.perspective.datasource
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.perspective.model.MyPerspectiveResponseDto
 import com.picke.data.feature.perspective.model.PerspectiveCreateResponseDto
+import com.picke.data.feature.perspective.model.PerspectiveDetailResponseDto
 import com.picke.data.feature.perspective.model.PerspectiveLikeToggleResponseDto
 import com.picke.data.feature.perspective.model.PerspectivePageDto
 import com.picke.data.feature.perspective.model.PerspectiveRequestDto
@@ -38,6 +39,9 @@ internal class PerspectiveApi(
 
     suspend fun getMyPerspectives(battleId: Long): BaseResponse<List<MyPerspectiveResponseDto>> =
         httpClient.get("api/v1/battles/$battleId/perspectives/me").body()
+
+    suspend fun getPerspective(perspectiveId: Long): BaseResponse<PerspectiveDetailResponseDto> =
+        httpClient.get("api/v1/perspectives/$perspectiveId").body()
 
     suspend fun getWeeklyBestPerspectives(): BaseResponse<WeeklyBestPerspectiveResponseDto> =
         httpClient.get("api/v1/perspectives/weekly-best").body()

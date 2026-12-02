@@ -62,7 +62,11 @@ internal class PerspectiveRepositoryImpl(
         }
 
     override suspend fun getPerspective(perspectiveId: Long): Result<PerspectiveDetailBoard> =
-        TODO(PERSPECTIVE_NOT_MIGRATED)
+        apiCall {
+            perspectiveApi.getPerspective(perspectiveId)
+                .toResult("관점을 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getPerspectiveLikeCount(perspectiveId: Long): Result<PerspectiveLikeCountBoard> =
         TODO(PERSPECTIVE_NOT_MIGRATED)
@@ -106,21 +110,19 @@ internal class PerspectiveRepositoryImpl(
     override suspend fun retryModeration(perspectiveId: Long): Result<Unit> =
         TODO(PERSPECTIVE_NOT_MIGRATED)
 
-    override suspend fun likePerspective(
-        perspectiveId: Long
-    ): Result<PerspectiveLikeToggleBoard> = apiCall {
-        perspectiveApi.likePerspective(perspectiveId)
-            .toResult("좋아요를 등록하지 못했습니다.")
-            .map { it.toDomainModel() }
-    }
+    override suspend fun likePerspective(perspectiveId: Long): Result<PerspectiveLikeToggleBoard> =
+        apiCall {
+            perspectiveApi.likePerspective(perspectiveId)
+                .toResult("좋아요를 등록하지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
-    override suspend fun unlikePerspective(
-        perspectiveId: Long
-    ): Result<PerspectiveLikeToggleBoard> = apiCall {
-        perspectiveApi.unlikePerspective(perspectiveId)
-            .toResult("좋아요를 취소하지 못했습니다.")
-            .map { it.toDomainModel() }
-    }
+    override suspend fun unlikePerspective(perspectiveId: Long): Result<PerspectiveLikeToggleBoard> =
+        apiCall {
+            perspectiveApi.unlikePerspective(perspectiveId)
+                .toResult("좋아요를 취소하지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun reportPerspective(perspectiveId: Long): Result<Unit> = apiCall {
         perspectiveApi.reportPerspective(perspectiveId)

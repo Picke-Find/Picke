@@ -13,6 +13,8 @@ internal sealed interface PerspectiveMutation {
 
     data object BattleLoadFailed : PerspectiveMutation
 
+    data class MyPerspectiveLoaded(val myPerspective: PerspectiveUiModel?) : PerspectiveMutation
+
     data object PerspectiveLikeToggled : RequestFinished
 
     data object PerspectiveSubmitted : RequestFinished

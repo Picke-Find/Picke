@@ -20,14 +20,16 @@ import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
+import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveChange
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
+import com.picke.presentation.ui.perspective.model.PerspectiveStatus
 import com.picke.presentation.ui.perspective.model.PerspectiveUiAction
 import com.picke.presentation.ui.perspective.model.PerspectiveUiEvent
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiState
-import com.picke.presentation.ui.perspective.model.toCursorPage
 import com.picke.presentation.ui.perspective.model.toUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -53,7 +55,8 @@ class PerspectiveViewModel(
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
-    private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
+    private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase,
+    private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
     private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
@@ -75,7 +78,7 @@ class PerspectiveViewModel(
                 size = size,
                 optionId = optionId,
                 sort = sort.apiValue
-            ).map { it.toCursorPage() }
+            ).map { page -> page.toCursorPage { it.toUiModel() } }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,6 +88,7 @@ class PerspectiveViewModel(
         .flatMapLatest { optionAndSort -> pagingLists.get(optionAndSort) }
 
     init {
+        observePerspectiveChanges()
         fetchBattle()
     }
 
@@ -102,6 +106,10 @@ class PerspectiveViewModel(
 
             PerspectiveUiAction.Refresh -> refresh(state)
 
+            is PerspectiveUiAction.PerspectiveClick -> {
+                sendEvent(PerspectiveUiEvent.NavigateToComment(action.perspectiveId))
+            }
+
             is PerspectiveUiAction.LikeClick -> toggleLike(state, action)
 
             is PerspectiveUiAction.EditClick -> inputFieldState.setTextAndPlaceCursorAtEnd(action.content)
@@ -116,6 +124,18 @@ class PerspectiveViewModel(
 
     private fun sendEvent(event: PerspectiveUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observePerspectiveChanges() {
+        viewModelScope.launch {
+            perspectiveChangeBus.changes.collect { change ->
+                when (change) {
+                    is PerspectiveChange.Updated -> updatePerspective(change.perspective)
+
+                    is PerspectiveChange.Deleted -> removePerspective(change.perspectiveId)
+                }
+            }
+        }
     }
 
     private fun fetchBattle() {
@@ -143,6 +163,19 @@ class PerspectiveViewModel(
                 myPerspective = myPerspectives.firstOrNull()?.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchMyPerspective(isEdited: Boolean) {
+        viewModelScope.launch {
+            getMyPerspectivesUseCase(target)
+                .onSuccess { myPerspectives ->
+                    val myPerspective = myPerspectives.firstOrNull()?.toUiModel()
+                    val mutation = PerspectiveMutation.MyPerspectiveLoaded(myPerspective)
+                    _uiState.update { reduce(it, mutation) }
+                    if (myPerspective != null) syncPerspectives(myPerspective, isEdited)
+                }
+                .onFailure { sendEvent(PerspectiveUiEvent.ShowLoadFailedToast) }
         }
     }
 
@@ -194,9 +227,8 @@ class PerspectiveViewModel(
                 .onSuccess {
                     _uiState.update { reduce(it, PerspectiveMutation.PerspectiveSubmitted) }
                     inputFieldState.clearText()
-                    refreshPerspectives()
                     sendEvent(PerspectiveUiEvent.HideKeyboard)
-                    fetchBattle()
+                    fetchMyPerspective(isEdited = editingPerspectiveId != null)
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
@@ -212,11 +244,7 @@ class PerspectiveViewModel(
 
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)
-                .onSuccess {
-                    pagingLists.removeItems { it.perspectiveId == perspectiveId }
-                    val mutation = PerspectiveMutation.PerspectiveDeleted(perspectiveId)
-                    _uiState.update { reduce(it, mutation) }
-                }
+                .onSuccess { removePerspective(perspectiveId) }
                 .onFailure {
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
                     sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
@@ -246,6 +274,47 @@ class PerspectiveViewModel(
         ReportPerspectiveResult.Reported -> PerspectiveUiEvent.ShowReportedToast
 
         ReportPerspectiveResult.AlreadyReported -> PerspectiveUiEvent.ShowAlreadyReportedToast
+    }
+
+    private fun updatePerspective(updated: PerspectiveUiModel) {
+        pagingLists.updateItems { item ->
+            if (item.perspectiveId == updated.perspectiveId) {
+                item.copy(
+                    content = updated.content,
+                    likeCount = updated.likeCount,
+                    commentCount = updated.commentCount,
+                    isLiked = updated.isLiked
+                )
+            } else {
+                item
+            }
+        }
+    }
+
+    private fun removePerspective(perspectiveId: Long) {
+        pagingLists.removeItems { it.perspectiveId == perspectiveId }
+        _uiState.update { reduce(it, PerspectiveMutation.PerspectiveDeleted(perspectiveId)) }
+    }
+
+    private fun syncPerspectives(myPerspective: PerspectiveUiModel, isEdited: Boolean) {
+        val perspectiveId = myPerspective.perspectiveId
+        val isPublished = myPerspective.status == PerspectiveStatus.PUBLISHED
+
+        when {
+            isPublished && isEdited -> {
+                pagingLists.updateItems { item ->
+                    if (item.perspectiveId == perspectiveId) {
+                        item.copy(content = myPerspective.content)
+                    } else {
+                        item
+                    }
+                }
+            }
+
+            isPublished -> refreshPerspectives()
+
+            isEdited -> pagingLists.removeItems { it.perspectiveId == perspectiveId }
+        }
     }
 
     private fun refreshPerspectives() {

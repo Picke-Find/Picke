@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
+import com.picke.presentation.ui.comment.CommentScreen
 import com.picke.presentation.ui.perspective.PerspectiveScreen
 import com.picke.presentation.ui.scenario.ScenarioScreen
 import com.picke.presentation.ui.vote.VoteScreen
@@ -106,7 +107,17 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 } else {
                     navController.popBackStack()
                 }
+            },
+            onNavigateToComment = { perspectiveId ->
+                navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
             }
         )
+    }
+
+    composable(
+        route = AppRoute.Comment.route,
+        arguments = listOf(navArgument(AppRoute.ARG_PERSPECTIVE_ID) { type = NavType.LongType })
+    ) {
+        CommentScreen(onNavigateBack = dropUnlessResumed { navController.popBackStack() })
     }
 }
