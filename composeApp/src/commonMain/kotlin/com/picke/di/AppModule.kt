@@ -2,8 +2,8 @@ package com.picke.di
 
 import com.picke.config.AppConfig
 import com.picke.data.di.dataModule
-import com.picke.domain.common.local.CheckRefreshToken
 import com.picke.domain.common.local.CheckNotificationPermissionAskedUseCase
+import com.picke.domain.common.local.CheckRefreshToken
 import com.picke.domain.common.local.CheckTermsAgreedUseCase
 import com.picke.domain.common.local.ClearAllPreferencesUseCase
 import com.picke.domain.common.local.GetFcmTokenUseCase
@@ -60,9 +60,12 @@ import com.picke.presentation.ui.scenario.ScenarioViewModel
 import com.picke.presentation.ui.vote.BattleSharer
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
+import com.picke.presentation.util.logDebug
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+
+private const val HTTP_LOG_TAG = "PickeHttp"
 
 private val useCaseModule = module {
     factory {
@@ -188,8 +191,13 @@ private val presentationModule = module {
     }
 }
 
-fun appModules(): List<Module> = listOf(
-    dataModule(AppConfig.API_BASE_URL),
-    useCaseModule,
-    presentationModule
-)
+fun appModules(): List<Module> {
+    val httpLogger: ((String) -> Unit)? =
+        if (AppConfig.IS_DEBUG) { message -> logDebug(HTTP_LOG_TAG, message) } else null
+
+    return listOf(
+        dataModule(baseUrl = AppConfig.API_BASE_URL, httpLogger = httpLogger),
+        useCaseModule,
+        presentationModule
+    )
+}

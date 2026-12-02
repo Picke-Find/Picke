@@ -36,7 +36,10 @@ import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-fun dataModule(baseUrl: String): Module = module {
+fun dataModule(
+    baseUrl: String,
+    httpLogger: ((String) -> Unit)?
+): Module = module {
     single<Settings> { Settings() }
     single { PreferencesManager(get()) }
     single { TokenRefresher(baseUrl, get()) }
@@ -44,7 +47,8 @@ fun dataModule(baseUrl: String): Module = module {
         createPickeHttpClient(
             baseUrl = baseUrl,
             preferencesManager = get(),
-            tokenRefresher = get()
+            tokenRefresher = get(),
+            httpLogger = httpLogger
         )
     }
 
