@@ -88,7 +88,7 @@ class CommentViewModel(
 
             CommentUiAction.Refresh -> refresh(state)
 
-            CommentUiAction.PerspectiveLikeClick -> togglePerspectiveLike(state)
+            is CommentUiAction.PerspectiveLikeClick -> togglePerspectiveLike(state, action)
 
             is CommentUiAction.CommentLikeClick -> toggleCommentLike(state, action)
 
@@ -127,16 +127,18 @@ class CommentViewModel(
         fetchPerspective()
     }
 
-    private fun togglePerspectiveLike(state: CommentUiState) {
-        val perspective = state.perspective ?: return
-        if (perspective.isMine) {
+    private fun togglePerspectiveLike(
+        state: CommentUiState,
+        action: CommentUiAction.PerspectiveLikeClick
+    ) {
+        if (action.isMine) {
             sendEvent(CommentUiEvent.ShowOwnPerspectiveLikeToast)
             return
         }
         if (!state.isLikeEnabled) return
 
         viewModelScope.launch {
-            togglePerspectiveLikeUseCase(perspectiveId, perspective.isLiked)
+            togglePerspectiveLikeUseCase(perspectiveId, action.isLiked)
                 .onSuccess { like ->
                     val mutation = CommentMutation.PerspectiveLikeToggled(
                         likeCount = like.likeCount,

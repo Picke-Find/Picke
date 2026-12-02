@@ -12,12 +12,8 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
 
         CommentUiAction.Refresh -> if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
 
-        CommentUiAction.PerspectiveLikeClick -> {
-            if (state.perspective?.isMine == false && state.isLikeEnabled) {
-                state.copy(isRequesting = true)
-            } else {
-                state
-            }
+        is CommentUiAction.PerspectiveLikeClick -> {
+            if (!action.isMine && state.isLikeEnabled) state.copy(isRequesting = true) else state
         }
 
         is CommentUiAction.CommentLikeClick -> {

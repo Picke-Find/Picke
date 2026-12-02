@@ -155,7 +155,13 @@ private fun CommentContent(
                     item = perspective,
                     contentColor = PickeTheme.colors.textBody,
                     isContentExpanded = true,
-                    onLikeClick = { onAction(CommentUiAction.PerspectiveLikeClick) }
+                    onLikeClick = {
+                        val action = CommentUiAction.PerspectiveLikeClick(
+                            isLiked = perspective.isLiked,
+                            isMine = perspective.isMine
+                        )
+                        onAction(action)
+                    }
                 )
 
                 CommentListSection(
