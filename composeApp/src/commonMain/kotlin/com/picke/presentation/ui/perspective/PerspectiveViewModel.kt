@@ -22,6 +22,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveChange
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveStatus
@@ -54,7 +55,8 @@ class PerspectiveViewModel(
     private val togglePerspectiveLikeUseCase: TogglePerspectiveLikeUseCase,
     private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
-    private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase
+    private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase,
+    private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
     private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
@@ -86,6 +88,7 @@ class PerspectiveViewModel(
         .flatMapLatest { optionAndSort -> pagingLists.get(optionAndSort) }
 
     init {
+        observePerspectiveChanges()
         fetchBattle()
     }
 
@@ -121,6 +124,16 @@ class PerspectiveViewModel(
 
     private fun sendEvent(event: PerspectiveUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observePerspectiveChanges() {
+        viewModelScope.launch {
+            perspectiveChangeBus.changes.collect { change ->
+                when (change) {
+                    is PerspectiveChange.Updated -> updatePerspective(change.perspective)
+                }
+            }
+        }
     }
 
     private fun fetchBattle() {
@@ -263,6 +276,21 @@ class PerspectiveViewModel(
         ReportPerspectiveResult.Reported -> PerspectiveUiEvent.ShowReportedToast
 
         ReportPerspectiveResult.AlreadyReported -> PerspectiveUiEvent.ShowAlreadyReportedToast
+    }
+
+    private fun updatePerspective(updated: PerspectiveUiModel) {
+        pagingLists.updateItems { item ->
+            if (item.perspectiveId == updated.perspectiveId) {
+                item.copy(
+                    content = updated.content,
+                    likeCount = updated.likeCount,
+                    commentCount = updated.commentCount,
+                    isLiked = updated.isLiked
+                )
+            } else {
+                item
+            }
+        }
     }
 
     private fun syncPerspectives(myPerspective: PerspectiveUiModel, isEdited: Boolean) {

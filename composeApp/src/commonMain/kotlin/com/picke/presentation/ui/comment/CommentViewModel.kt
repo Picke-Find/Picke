@@ -30,12 +30,16 @@ import com.picke.presentation.ui.comment.model.CommentUiEvent
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.comment.model.CommentUiState
 import com.picke.presentation.ui.comment.model.toUiModel
+import com.picke.presentation.ui.perspective.PerspectiveChangeBus
+import com.picke.presentation.ui.perspective.model.PerspectiveChange
 import com.picke.presentation.ui.perspective.model.toUiModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -51,7 +55,8 @@ class CommentViewModel(
     private val updateCommentUseCase: UpdateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase,
-    private val reportCommentUseCase: ReportCommentUseCase
+    private val reportCommentUseCase: ReportCommentUseCase,
+    private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
     private val perspectiveId: Long =
@@ -76,6 +81,7 @@ class CommentViewModel(
     val comments: Flow<PagingData<CommentUiModel>> = pagingLists.get(Unit)
 
     init {
+        observePerspective()
         fetchPerspective()
     }
 
@@ -111,6 +117,17 @@ class CommentViewModel(
 
     private fun sendEvent(event: CommentUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observePerspective() {
+        viewModelScope.launch {
+            _uiState
+                .mapNotNull { it.perspective }
+                .distinctUntilChanged()
+                .collect { perspective ->
+                    perspectiveChangeBus.send(PerspectiveChange.Updated(perspective))
+                }
+        }
     }
 
     private fun fetchPerspective() {

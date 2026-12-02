@@ -54,6 +54,7 @@ import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
 import com.picke.presentation.ui.vote.BattleSharer
@@ -115,6 +116,7 @@ private val useCaseModule = module {
 }
 
 private val presentationModule = module {
+    single { PerspectiveChangeBus() }
     viewModel {
         LoginViewModel(
             loginUseCase = get(),
@@ -163,7 +165,8 @@ private val presentationModule = module {
             togglePerspectiveLikeUseCase = get(),
             reportPerspectiveUseCase = get(),
             getVoteStatsUseCase = get(),
-            getMyVoteHistoryUseCase = get()
+            getMyVoteHistoryUseCase = get(),
+            perspectiveChangeBus = get()
         )
     }
     viewModel {
@@ -178,7 +181,8 @@ private val presentationModule = module {
             updateCommentUseCase = get(),
             deleteCommentUseCase = get(),
             toggleCommentLikeUseCase = get(),
-            reportCommentUseCase = get()
+            reportCommentUseCase = get(),
+            perspectiveChangeBus = get()
         )
     }
 }
