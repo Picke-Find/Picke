@@ -1,0 +1,8 @@
+package com.picke.presentation.ui.comment.model
+
+sealed interface CommentUiEvent {
+
+    data object NavigateBack : CommentUiEvent
+
+    data object ShowLoadFailedToast : CommentUiEvent
+}

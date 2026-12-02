@@ -14,6 +14,8 @@ sealed interface PerspectiveUiAction {
 
     data object Refresh : PerspectiveUiAction
 
+    data class PerspectiveClick(val perspectiveId: Long) : SideEffectOnly
+
     data class LikeClick(
         val perspectiveId: Long,
         val isLiked: Boolean,

@@ -1,0 +1,174 @@
+package com.picke.presentation.ui.comment
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.picke.presentation.ui.comment.component.CommentItemCard
+import com.picke.presentation.ui.comment.component.CommentListSkeleton
+import com.picke.presentation.ui.comment.component.CommentSkeleton
+import com.picke.presentation.ui.comment.model.CommentUiAction
+import com.picke.presentation.ui.comment.model.CommentUiEvent
+import com.picke.presentation.ui.comment.model.CommentUiModel
+import com.picke.presentation.ui.comment.model.CommentUiState
+import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickePullToRefreshBox
+import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.pagingItems
+import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
+import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
+import com.picke.resources.Res
+import com.picke.resources.comment_reply_title
+import com.picke.resources.toast_load_failed
+import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun CommentScreen(
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CommentViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val comments = viewModel.comments.collectAsLazyPagingItems()
+
+    val toastState = LocalPickeToastState.current
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                CommentUiEvent.NavigateBack -> onNavigateBack()
+
+                CommentUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+            }
+        }
+    }
+
+    CommentContent(
+        uiState = uiState,
+        comments = comments,
+        onAction = viewModel::onAction,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun CommentContent(
+    uiState: CommentUiState,
+    comments: LazyPagingItems<CommentUiModel>,
+    onAction: (CommentUiAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor = PickeTheme.colors.backgroundBeige
+
+    val perspective = uiState.perspective
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            PickeTopAppBar(
+                backgroundColor = backgroundColor,
+                modifier = Modifier.statusBarsPadding(),
+                title = PickeTopAppBarTitle.Center(stringResource(Res.string.comment_reply_title)),
+                onBackClick = { onAction(CommentUiAction.BackClick) }
+            )
+        },
+        containerColor = backgroundColor,
+        contentWindowInsets = WindowInsets(0.dp)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            if (uiState.isLoading) {
+                CommentSkeleton(modifier = Modifier.weight(1f))
+            } else if (perspective != null) {
+                PerspectiveItemCard(
+                    item = perspective,
+                    contentColor = PickeTheme.colors.textBody,
+                    isContentExpanded = true
+                )
+
+                CommentListSection(
+                    comments = comments,
+                    isRefreshing = uiState.isRefreshing,
+                    onRefresh = { onAction(CommentUiAction.Refresh) },
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                PickeLoadFailedSection(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(SpacingTokens.s16)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommentListSection(
+    comments: LazyPagingItems<CommentUiModel>,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PickePullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = SpacingTokens.s20)
+        ) {
+            pagingItems(
+                items = comments,
+                skeleton = { CommentListSkeleton() },
+                empty = {}
+            ) { item ->
+                CommentItemCard(item = item)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CommentContentPreview() {
+    PickeTheme {
+        val comments = flowOf(PagingData.from(DummyData.dummyComments))
+            .collectAsLazyPagingItems()
+
+        CommentContent(
+            uiState = CommentUiState(
+                isLoading = false,
+                perspective = DummyData.dummyPerspectives.first()
+            ),
+            comments = comments,
+            onAction = {}
+        )
+    }
+}

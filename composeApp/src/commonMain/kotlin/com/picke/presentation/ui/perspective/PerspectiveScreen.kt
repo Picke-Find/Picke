@@ -86,6 +86,7 @@ private object PerspectiveScreenDimens {
 @Composable
 fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToComment: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PerspectiveViewModel = koinViewModel()
 ) {
@@ -99,6 +100,8 @@ fun PerspectiveScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 PerspectiveUiEvent.NavigateBack -> onNavigateBack()
+
+                is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
 
                 PerspectiveUiEvent.ShowLoadFailedToast -> {
                     toastState.show(getString(Res.string.toast_load_failed))
@@ -217,6 +220,9 @@ private fun PerspectiveContent(
                     isRefreshing = uiState.isRefreshing,
                     listState = listState,
                     onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                    onPerspectiveClick = { perspectiveId ->
+                        onAction(PerspectiveUiAction.PerspectiveClick(perspectiveId))
+                    },
                     onLikeClick = { item ->
                         val action = PerspectiveUiAction.LikeClick(
                             perspectiveId = item.perspectiveId,
@@ -352,6 +358,7 @@ private fun PerspectiveListSection(
     isRefreshing: Boolean,
     listState: LazyListState,
     onRefresh: () -> Unit,
+    onPerspectiveClick: (Long) -> Unit,
     onLikeClick: (PerspectiveUiModel) -> Unit,
     onEditClick: (PerspectiveUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
@@ -391,6 +398,7 @@ private fun PerspectiveListSection(
             ) { item ->
                 PerspectiveItemCard(
                     item = item,
+                    onClick = { onPerspectiveClick(item.perspectiveId) },
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
                     onDeleteClick = { onDeleteClick(item.perspectiveId) },

@@ -1,0 +1,51 @@
+package com.picke.data.feature.comment.repository
+
+import com.picke.data.common.model.toResult
+import com.picke.data.common.network.apiCall
+import com.picke.data.feature.comment.datasource.CommentApi
+import com.picke.data.feature.comment.model.toDomainModel
+import com.picke.domain.feature.comment.model.CommentCreateBoard
+import com.picke.domain.feature.comment.model.CommentLikeToggleBoard
+import com.picke.domain.feature.comment.model.CommentPageBoard
+import com.picke.domain.feature.comment.model.CommentUpdateBoard
+import com.picke.domain.feature.comment.repository.CommentRepository
+
+private const val COMMENT_NOT_MIGRATED = "댓글 화면의 해당 기능을 옮길 때 구현"
+
+internal class CommentRepositoryImpl(
+    private val commentApi: CommentApi
+) : CommentRepository {
+
+    override suspend fun getComments(
+        perspectiveId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CommentPageBoard> = apiCall {
+        commentApi.getComments(perspectiveId, cursor, size)
+            .toResult("댓글 목록을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
+
+    override suspend fun createComment(
+        perspectiveId: Long,
+        content: String
+    ): Result<CommentCreateBoard> = TODO(COMMENT_NOT_MIGRATED)
+
+    override suspend fun updateComment(
+        perspectiveId: Long,
+        commentId: Long,
+        content: String
+    ): Result<CommentUpdateBoard> = TODO(COMMENT_NOT_MIGRATED)
+
+    override suspend fun deleteComment(perspectiveId: Long, commentId: Long): Result<Unit> =
+        TODO(COMMENT_NOT_MIGRATED)
+
+    override suspend fun likeComment(commentId: Long): Result<CommentLikeToggleBoard> =
+        TODO(COMMENT_NOT_MIGRATED)
+
+    override suspend fun unlikeComment(commentId: Long): Result<CommentLikeToggleBoard> =
+        TODO(COMMENT_NOT_MIGRATED)
+
+    override suspend fun reportComment(perspectiveId: Long, commentId: Long): Result<Unit> =
+        TODO(COMMENT_NOT_MIGRATED)
+}

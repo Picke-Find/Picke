@@ -62,7 +62,11 @@ internal class PerspectiveRepositoryImpl(
         }
 
     override suspend fun getPerspective(perspectiveId: Long): Result<PerspectiveDetailBoard> =
-        TODO(PERSPECTIVE_NOT_MIGRATED)
+        apiCall {
+            perspectiveApi.getPerspective(perspectiveId)
+                .toResult("관점을 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getPerspectiveLikeCount(perspectiveId: Long): Result<PerspectiveLikeCountBoard> =
         TODO(PERSPECTIVE_NOT_MIGRATED)

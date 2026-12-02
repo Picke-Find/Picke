@@ -125,6 +125,7 @@
     <string name="comment_delete_confirm">삭제하기</string>
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
+    <string name="comment_reply_title">댓글</string>
 
     <!-- 시나리오 -->
     <string name="scenario_audio_skip_15_seconds">15초</string>
