@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,8 @@ import coil3.compose.AsyncImage
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 enum class ProfileImageKind(val imageRatio: Float) {
     CHARACTER(2f / 3f),
@@ -32,8 +35,11 @@ fun ProfileImage(
     size: Dp,
     modifier: Modifier = Modifier,
     kind: ProfileImageKind = ProfileImageKind.CHARACTER,
-    backgroundColor: Color = PickeTheme.colors.borderBeigeDefault
+    backgroundColor: Color = PickeTheme.colors.borderBeigeDefault,
+    defaultImageRes: DrawableResource? = null
 ) {
+    val imageSize = size * kind.imageRatio
+
     Box(
         modifier = modifier
             .size(size)
@@ -41,12 +47,21 @@ fun ProfileImage(
             .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
-        AsyncImage(
-            model = imageUrl,
-            contentDescription = null,
-            modifier = Modifier.size(size * kind.imageRatio),
-            contentScale = ContentScale.Fit
-        )
+        if (imageUrl == null && defaultImageRes != null) {
+            Image(
+                painter = painterResource(defaultImageRes),
+                contentDescription = null,
+                modifier = Modifier.size(imageSize),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                modifier = Modifier.size(imageSize),
+                contentScale = ContentScale.Fit
+            )
+        }
     }
 }
 
