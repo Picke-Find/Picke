@@ -52,7 +52,7 @@ sealed class BottomNavItem(
         route = "tab_my",
         title = Res.string.bottom_nav_my,
         icon = Res.drawable.ic_nav_my,
-        isAvailable = false
+        isAvailable = true
     )
 
     companion object {

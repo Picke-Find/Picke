@@ -198,56 +198,64 @@ private fun PerspectiveContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (uiState.isLoading) {
-                PerspectiveSkeleton(modifier = Modifier.weight(1f))
-            } else if (battle != null) {
-                PerspectiveStatsSection(battle = battle)
+            when {
+                uiState.isLoading -> PerspectiveSkeleton(modifier = Modifier.weight(1f))
 
-                PerspectiveFilterSection(
-                    voteOptions = battle.voteOptions,
-                    selectedOption = selectedOption,
-                    selectedSort = uiState.sort,
-                    onOptionSelect = { optionId ->
-                        onAction(PerspectiveUiAction.OptionTabSelect(optionId))
-                    },
-                    onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
-                )
+                battle != null -> {
+                    PerspectiveStatsSection(battle = battle)
 
-                PerspectiveListSection(
-                    perspectives = perspectives,
-                    myReviewingPerspective = uiState.myReviewingPerspective,
-                    emptyMessage = emptyMessage,
-                    isRefreshing = uiState.isRefreshing,
-                    listState = listState,
-                    onRefresh = { onAction(PerspectiveUiAction.Refresh) },
-                    onPerspectiveClick = { perspectiveId ->
-                        onAction(PerspectiveUiAction.PerspectiveClick(perspectiveId))
-                    },
-                    onLikeClick = { item ->
-                        val action = PerspectiveUiAction.LikeClick(
-                            perspectiveId = item.perspectiveId,
-                            isLiked = item.isLiked,
-                            isMine = item.isMine
-                        )
-                        onAction(action)
-                    },
-                    onEditClick = { item ->
-                        onAction(PerspectiveUiAction.EditClick(item.perspectiveId, item.content))
-                    },
-                    onDeleteClick = { perspectiveId ->
-                        onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
-                    },
-                    onReportClick = { perspectiveId ->
-                        onAction(PerspectiveUiAction.ReportClick(perspectiveId))
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                PickeLoadFailedSection(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(SpacingTokens.s16)
-                )
+                    PerspectiveFilterSection(
+                        voteOptions = battle.voteOptions,
+                        selectedOption = selectedOption,
+                        selectedSort = uiState.sort,
+                        onOptionSelect = { optionId ->
+                            onAction(PerspectiveUiAction.OptionTabSelect(optionId))
+                        },
+                        onSortSelect = { sort -> onAction(PerspectiveUiAction.SortSelect(sort)) }
+                    )
+
+                    PerspectiveListSection(
+                        perspectives = perspectives,
+                        myReviewingPerspective = uiState.myReviewingPerspective,
+                        emptyMessage = emptyMessage,
+                        isRefreshing = uiState.isRefreshing,
+                        listState = listState,
+                        onRefresh = { onAction(PerspectiveUiAction.Refresh) },
+                        onPerspectiveClick = { perspectiveId ->
+                            onAction(PerspectiveUiAction.PerspectiveClick(perspectiveId))
+                        },
+                        onLikeClick = { item ->
+                            val action = PerspectiveUiAction.LikeClick(
+                                perspectiveId = item.perspectiveId,
+                                isLiked = item.isLiked,
+                                isMine = item.isMine
+                            )
+                            onAction(action)
+                        },
+                        onEditClick = { item ->
+                            val action = PerspectiveUiAction.EditClick(
+                                perspectiveId = item.perspectiveId,
+                                content = item.content
+                            )
+                            onAction(action)
+                        },
+                        onDeleteClick = { perspectiveId ->
+                            onAction(PerspectiveUiAction.DeleteClick(perspectiveId))
+                        },
+                        onReportClick = { perspectiveId ->
+                            onAction(PerspectiveUiAction.ReportClick(perspectiveId))
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                else -> {
+                    PickeLoadFailedSection(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(SpacingTokens.s16)
+                    )
+                }
             }
         }
     }

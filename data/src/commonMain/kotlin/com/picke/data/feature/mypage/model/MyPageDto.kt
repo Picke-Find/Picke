@@ -1,0 +1,76 @@
+package com.picke.data.feature.mypage.model
+
+import com.picke.data.common.error.requireField
+import com.picke.domain.feature.mypage.model.MyPageInfoBoard
+import com.picke.domain.feature.mypage.model.MyPhilosopher
+import com.picke.domain.feature.mypage.model.MyProfile
+import com.picke.domain.feature.mypage.model.MyTier
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class MyProfileDto(
+    val userTag: String,
+    val nickname: String?,
+    val characterType: String,
+    val characterLabel: String,
+    val characterImageUrl: String,
+    val mannerTemperature: Double?
+)
+
+@Serializable
+data class MyPhilosopherDto(
+    val philosopherType: String,
+    val philosopherLabel: String,
+    val typeName: String,
+    val description: String,
+    val keywordTags: List<String>?,
+    val imageUrl: String
+)
+
+@Serializable
+data class MyTierDto(
+    val tierCode: String,
+    val tierLabel: String,
+    val currentPoint: Int
+)
+
+@Serializable
+data class MyPageInfoDto(
+    val profile: MyProfileDto,
+    val philosopher: MyPhilosopherDto?,
+    val tier: MyTierDto
+)
+
+fun MyPageInfoDto.toDomainModel(): MyPageInfoBoard =
+    MyPageInfoBoard(
+        profile = profile.toDomainModel(),
+        philosopher = philosopher?.toDomainModel(),
+        tier = tier.toDomainModel()
+    )
+
+private fun MyProfileDto.toDomainModel(): MyProfile =
+    MyProfile(
+        userTag = userTag,
+        nickname = nickname.requireField("MyProfileDto.nickname"),
+        characterType = characterType,
+        characterLabel = characterLabel,
+        characterImageUrl = characterImageUrl,
+        mannerTemperature = mannerTemperature.requireField("MyProfileDto.mannerTemperature")
+    )
+
+private fun MyPhilosopherDto.toDomainModel(): MyPhilosopher =
+    MyPhilosopher(
+        philosopherType = philosopherType,
+        philosopherLabel = philosopherLabel,
+        typeName = typeName,
+        description = description,
+        keywordTags = keywordTags ?: emptyList(),
+        imageUrl = imageUrl
+    )
+
+private fun MyTierDto.toDomainModel(): MyTier =
+    MyTier(
+        tierCode = tierCode,
+        tierLabel = tierLabel,
+        currentPoint = currentPoint
+    )

@@ -1,0 +1,61 @@
+package com.picke.data.feature.mypage.repository
+
+import com.picke.data.common.model.toResult
+import com.picke.data.common.network.apiCall
+import com.picke.data.feature.mypage.datasource.MyPageApi
+import com.picke.data.feature.mypage.model.toDomainModel
+import com.picke.domain.feature.mypage.model.CreditHistoryPage
+import com.picke.domain.feature.mypage.model.MyBattleRecordPage
+import com.picke.domain.feature.mypage.model.MyContentActivityPage
+import com.picke.domain.feature.mypage.model.MyPageInfoBoard
+import com.picke.domain.feature.mypage.model.MyRecapBoard
+import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
+import com.picke.domain.feature.mypage.model.ProfileUpdateBoard
+import com.picke.domain.feature.mypage.repository.MyPageRepository
+
+private const val MY_BATTLE_RECORD_NOT_MIGRATED = "내 배틀 기록 화면을 옮길 때 구현"
+private const val MY_CONTENT_ACTIVITY_NOT_MIGRATED = "내 콘텐츠 활동 화면을 옮길 때 구현"
+private const val NOTIFICATION_SETTINGS_NOT_MIGRATED = "알림 설정 화면을 옮길 때 구현"
+private const val PROFILE_EDIT_NOT_MIGRATED = "프로필 수정 화면을 옮길 때 구현"
+private const val PHILOSOPHER_TYPE_NOT_MIGRATED = "나의 철학자 유형 화면을 옮길 때 구현"
+private const val CREDIT_HISTORY_NOT_MIGRATED = "포인트 내역 화면을 옮길 때 구현"
+
+internal class MyPageRepositoryImpl(
+    private val myPageApi: MyPageApi
+) : MyPageRepository {
+
+    override suspend fun getMyBattleRecords(
+        offset: Int?,
+        size: Int,
+        voteSide: String?
+    ): Result<MyBattleRecordPage> = TODO(MY_BATTLE_RECORD_NOT_MIGRATED)
+
+    override suspend fun getMyContentActivities(
+        offset: Int?,
+        size: Int,
+        activityType: String?
+    ): Result<MyContentActivityPage> = TODO(MY_CONTENT_ACTIVITY_NOT_MIGRATED)
+
+    override suspend fun getMyPageInfo(): Result<MyPageInfoBoard> = apiCall {
+        myPageApi.getMyPageInfo()
+            .toResult("마이페이지 정보를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
+
+    override suspend fun getNotificationSettings(): Result<NotificationSettingsBoard> =
+        TODO(NOTIFICATION_SETTINGS_NOT_MIGRATED)
+
+    override suspend fun updateNotificationSettings(
+        settings: NotificationSettingsBoard
+    ): Result<NotificationSettingsBoard> = TODO(NOTIFICATION_SETTINGS_NOT_MIGRATED)
+
+    override suspend fun updateProfile(
+        nickname: String,
+        characterType: String
+    ): Result<ProfileUpdateBoard> = TODO(PROFILE_EDIT_NOT_MIGRATED)
+
+    override suspend fun getMyRecap(): Result<MyRecapBoard> = TODO(PHILOSOPHER_TYPE_NOT_MIGRATED)
+
+    override suspend fun getCreditHistory(offset: Int?, size: Int): Result<CreditHistoryPage> =
+        TODO(CREDIT_HISTORY_NOT_MIGRATED)
+}

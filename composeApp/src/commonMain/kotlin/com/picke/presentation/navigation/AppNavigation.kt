@@ -13,6 +13,7 @@ import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
+import com.picke.presentation.ui.my.myGraph
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
@@ -63,6 +64,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToBattle = onNavigateToBattle,
             onTabClick = onTabClick
         )
+
+        myGraph(onTabClick = onTabClick)
 
         battleGraph(navController = navController)
     }

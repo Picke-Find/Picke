@@ -37,10 +37,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeAlarmButton
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
-import com.picke.presentation.ui.component.PickeLogoTopAppBar
 import com.picke.presentation.ui.component.PickePullToRefreshBox
+import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.home.component.BestBattleRankItem
 import com.picke.presentation.ui.home.component.EditorPickCard
 import com.picke.presentation.ui.home.component.HomeBestCommentItem
@@ -142,10 +144,15 @@ private fun HomeContent(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-        PickeLogoTopAppBar(
+        PickeTopAppBar(
             backgroundColor = backgroundColor,
-            hasNewNotice = uiState.hasNewNotice,
-            onAlarmClick = {}
+            title = PickeTopAppBarTitle.Logo,
+            actions = {
+                PickeAlarmButton(
+                    hasNewNotice = uiState.hasNewNotice,
+                    onClick = {}
+                )
+            }
         )
 
         PickePullToRefreshBox(
@@ -155,30 +162,36 @@ private fun HomeContent(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            if (uiState.isLoading && editorPicks == null) {
-                HomeSkeleton(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState)
-                )
-            } else if (editorPicks != null) {
-                if (uiState.isContentEmpty) {
-                    HomeEmptySection(modifier = Modifier.fillMaxSize())
-                } else {
-                    HomeBodySection(
-                        editorPicks = editorPicks,
-                        trendingBattles = uiState.trendingBattles,
-                        bestBattles = uiState.bestBattles,
-                        bestComments = uiState.bestComments,
-                        newBattles = uiState.newBattles,
-                        onBattleClick = { battleId -> onAction(HomeUiAction.BattleClick(battleId)) },
+            when {
+                uiState.isLoading && editorPicks == null -> {
+                    HomeSkeleton(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(scrollState)
                     )
                 }
-            } else {
-                HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
+
+                editorPicks != null -> {
+                    if (uiState.isContentEmpty) {
+                        HomeEmptySection(modifier = Modifier.fillMaxSize())
+                    } else {
+                        HomeBodySection(
+                            editorPicks = editorPicks,
+                            trendingBattles = uiState.trendingBattles,
+                            bestBattles = uiState.bestBattles,
+                            bestComments = uiState.bestComments,
+                            newBattles = uiState.newBattles,
+                            onBattleClick = { battleId ->
+                                onAction(HomeUiAction.BattleClick(battleId))
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(scrollState)
+                        )
+                    }
+                }
+
+                else -> HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
             }
         }
     }

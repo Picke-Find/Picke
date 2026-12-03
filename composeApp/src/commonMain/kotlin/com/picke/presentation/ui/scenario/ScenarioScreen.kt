@@ -144,26 +144,30 @@ private fun ScenarioContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (uiState.isLoading) {
-                PickeChatSkeleton()
-            } else if (title != null) {
-                ScenarioScriptSection(
-                    uiState = uiState,
-                    onScriptClick = { startTimeMs ->
-                        onAction(ScenarioUiAction.ScriptClick(startTimeMs))
-                    },
-                    onOptionConfirm = { option ->
-                        onAction(ScenarioUiAction.OptionConfirm(option))
-                    },
-                    onFinalVoteClick = { onAction(ScenarioUiAction.FinalVoteClick) },
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                PickeLoadFailedSection(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(SpacingTokens.s16)
-                )
+            when {
+                uiState.isLoading -> PickeChatSkeleton()
+
+                title != null -> {
+                    ScenarioScriptSection(
+                        uiState = uiState,
+                        onScriptClick = { startTimeMs ->
+                            onAction(ScenarioUiAction.ScriptClick(startTimeMs))
+                        },
+                        onOptionConfirm = { option ->
+                            onAction(ScenarioUiAction.OptionConfirm(option))
+                        },
+                        onFinalVoteClick = { onAction(ScenarioUiAction.FinalVoteClick) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                else -> {
+                    PickeLoadFailedSection(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(SpacingTokens.s16)
+                    )
+                }
             }
 
             if (uiState.isAudioErrorVisible) {

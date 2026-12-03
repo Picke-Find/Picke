@@ -155,4 +155,17 @@
     <string name="scenario_final_vote_dialog_dismiss">최종투표하기</string>
     <string name="scenario_final_vote_dialog_confirm">다시 들어볼래요</string>
 
+    <!-- 마이 -->
+    <string name="my_setting">설정</string>
+    <string name="my_user_tag">@%1$s</string>
+    <string name="my_point">내 포인트</string>
+    <string name="my_point_symbol">P</string>
+    <string name="my_charge_free">무료 충전</string>
+    <string name="my_menu_philosopher">나의 철학자 유형</string>
+    <string name="my_philosopher_locked">??형</string>
+    <string name="my_menu_discussion">내 배틀 기록</string>
+    <string name="my_menu_content">내 콘텐츠 활동</string>
+    <string name="my_menu_notice">공지방 · 이벤트</string>
+    <string name="my_menu_ticket">클래스 이용권</string>
+
 </resources>
