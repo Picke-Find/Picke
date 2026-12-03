@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingAlarmViewModel(
+    private val notificationPermissionChecker: NotificationPermissionChecker,
     private val getNotificationSettingsUseCase: GetNotificationSettingsUseCase,
     private val updateNotificationSettingsUseCase: UpdateNotificationSettingsUseCase
 ) : ViewModel() {
@@ -47,6 +48,10 @@ class SettingAlarmViewModel(
 
             is SettingAlarmUiAction.SettingToggle -> {
                 updateNotificationSettings(state, action.setting, action.isEnabled)
+            }
+
+            is SettingAlarmUiAction.NotificationPermissionResultReceive -> {
+                enablePendingSetting(state, action.isGranted)
             }
         }
     }
@@ -85,6 +90,14 @@ class SettingAlarmViewModel(
         val updatedSettings = previousSettings.withEnabled(setting, isEnabled)
 
         viewModelScope.launch {
+            if (isEnabled && !notificationPermissionChecker.isGranted()) {
+                val mutation =
+                    SettingAlarmMutation.NotificationPermissionRequired(setting, previousSettings)
+                _uiState.update { reduce(it, mutation) }
+                sendEvent(SettingAlarmUiEvent.RequestNotificationPermission)
+                return@launch
+            }
+
             updateNotificationSettingsUseCase(updatedSettings.toBoard())
                 .onSuccess { settings ->
                     _uiState.update {
@@ -104,5 +117,12 @@ class SettingAlarmViewModel(
                     sendEvent(SettingAlarmUiEvent.ShowActionFailedToast)
                 }
         }
+    }
+
+    private fun enablePendingSetting(state: SettingAlarmUiState, isGranted: Boolean) {
+        if (!isGranted) return
+        val pendingSetting = state.pendingPermissionSetting ?: return
+
+        updateNotificationSettings(state, pendingSetting, true)
     }
 }

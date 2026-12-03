@@ -53,21 +53,33 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun SettingAlarmScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingAlarmViewModel = koinViewModel()
+    notificationPermissionChecker: NotificationPermissionChecker = rememberNotificationPermissionChecker(),
+    viewModel: SettingAlarmViewModel = koinViewModel(parameters = {
+        parametersOf(notificationPermissionChecker)
+    })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val toastState = LocalPickeToastState.current
 
+    val notificationPermissionLauncher = rememberNotificationPermissionLauncher(
+        onResult = { isGranted ->
+            viewModel.onAction(SettingAlarmUiAction.NotificationPermissionResultReceive(isGranted))
+        }
+    )
+
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
                 SettingAlarmUiEvent.NavigateBack -> onNavigateBack()
+
+                SettingAlarmUiEvent.RequestNotificationPermission -> notificationPermissionLauncher.launch()
 
                 SettingAlarmUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 

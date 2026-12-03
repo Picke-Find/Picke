@@ -19,6 +19,20 @@ internal fun reduce(state: SettingAlarmUiState, action: SettingAlarmUiAction): S
                 state
             }
         }
+
+        is SettingAlarmUiAction.NotificationPermissionResultReceive -> {
+            val settings = state.settings
+            val pendingSetting = state.pendingPermissionSetting
+            if (action.isGranted && settings != null && pendingSetting != null && state.isToggleEnabled) {
+                state.copy(
+                    isRequesting = true,
+                    settings = settings.withEnabled(pendingSetting, true),
+                    pendingPermissionSetting = null
+                )
+            } else {
+                state.copy(pendingPermissionSetting = null)
+            }
+        }
     }
 
 internal fun reduce(
@@ -35,6 +49,13 @@ internal fun reduce(
         is SettingAlarmMutation.NotificationSettingsUpdated -> state.copy(settings = mutation.settings)
 
         is SettingAlarmMutation.NotificationSettingsUpdateFailed -> state.copy(settings = mutation.previousSettings)
+
+        is SettingAlarmMutation.NotificationPermissionRequired -> {
+            state.copy(
+                settings = mutation.previousSettings,
+                pendingPermissionSetting = mutation.setting
+            )
+        }
     }
     return if (mutation is SettingAlarmMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

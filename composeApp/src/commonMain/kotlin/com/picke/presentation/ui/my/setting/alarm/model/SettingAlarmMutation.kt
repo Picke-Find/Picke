@@ -14,4 +14,9 @@ internal sealed interface SettingAlarmMutation {
 
     data class NotificationSettingsUpdateFailed(val previousSettings: NotificationSettingsUiModel) :
         RequestFinished
+
+    data class NotificationPermissionRequired(
+        val setting: NotificationSetting,
+        val previousSettings: NotificationSettingsUiModel
+    ) : RequestFinished
 }

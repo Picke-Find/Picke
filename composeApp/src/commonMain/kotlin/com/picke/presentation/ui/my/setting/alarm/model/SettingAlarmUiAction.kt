@@ -10,4 +10,6 @@ sealed interface SettingAlarmUiAction {
         val setting: NotificationSetting,
         val isEnabled: Boolean
     ) : SettingAlarmUiAction
+
+    data class NotificationPermissionResultReceive(val isGranted: Boolean) : SettingAlarmUiAction
 }

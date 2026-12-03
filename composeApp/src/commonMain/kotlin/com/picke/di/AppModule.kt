@@ -63,6 +63,7 @@ import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
+import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmViewModel
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
@@ -170,8 +171,9 @@ private val presentationModule = module {
             getFcmTokenUseCase = get()
         )
     }
-    viewModel {
+    viewModel { (notificationPermissionChecker: NotificationPermissionChecker) ->
         SettingAlarmViewModel(
+            notificationPermissionChecker = notificationPermissionChecker,
             getNotificationSettingsUseCase = get(),
             updateNotificationSettingsUseCase = get()
         )
