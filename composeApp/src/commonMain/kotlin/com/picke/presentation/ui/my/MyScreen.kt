@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeAlarmButton
 import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.my.component.CreditCard
@@ -26,6 +29,7 @@ import com.picke.presentation.ui.my.component.PhilosopherTypeCard
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
+import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiEvent
 import com.picke.presentation.ui.my.model.MyUiState
 import com.picke.presentation.ui.theme.PickeTheme
@@ -69,6 +73,7 @@ fun MyScreen(
 
     MyContent(
         uiState = uiState,
+        onAction = viewModel::onAction,
         modifier = modifier
     )
 }
@@ -76,9 +81,13 @@ fun MyScreen(
 @Composable
 private fun MyContent(
     uiState: MyUiState,
+    onAction: (MyUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = PickeTheme.colors.backgroundBeige
+
+    val scrollState = rememberScrollState()
+
     val myPage = uiState.myPage
 
     Column(
@@ -101,22 +110,36 @@ private fun MyContent(
             }
         )
 
-        when {
-            uiState.isLoading -> MySkeleton()
+        PickePullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = { onAction(MyUiAction.Refresh) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+            ) {
+                when {
+                    uiState.isLoading -> MySkeleton()
 
-            myPage == null -> {
-                PickeLoadFailedSection(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(SpacingTokens.s16)
-                )
-            }
+                    myPage == null -> {
+                        PickeLoadFailedSection(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(SpacingTokens.s16)
+                        )
+                    }
 
-            else -> {
-                MyProfileSection(myPage = myPage)
+                    else -> {
+                        MyProfileSection(myPage = myPage)
 
-                Spacer(modifier = Modifier.height(SpacingTokens.s16))
-                MyMenuSection()
+                        Spacer(modifier = Modifier.height(SpacingTokens.s16))
+                        MyMenuSection()
+                    }
+                }
             }
         }
     }
@@ -181,7 +204,8 @@ private fun MyContentPreview() {
                     ),
                     currentPoint = 240
                 )
-            )
+            ),
+            onAction = {}
         )
     }
 }
@@ -190,7 +214,10 @@ private fun MyContentPreview() {
 @Composable
 private fun MyContentLoadingPreview() {
     PickeTheme {
-        MyContent(uiState = MyUiState())
+        MyContent(
+            uiState = MyUiState(),
+            onAction = {}
+        )
     }
 }
 
@@ -198,6 +225,9 @@ private fun MyContentLoadingPreview() {
 @Composable
 private fun MyContentLoadFailedPreview() {
     PickeTheme {
-        MyContent(uiState = MyUiState(isLoading = false))
+        MyContent(
+            uiState = MyUiState(isLoading = false),
+            onAction = {}
+        )
     }
 }

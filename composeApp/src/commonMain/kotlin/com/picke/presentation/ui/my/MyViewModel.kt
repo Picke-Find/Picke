@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.presentation.ui.my.model.MyMutation
+import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiEvent
 import com.picke.presentation.ui.my.model.MyUiState
 import com.picke.presentation.ui.my.model.toUiModel
@@ -33,6 +34,18 @@ class MyViewModel(
         fetchAlarmStatus()
     }
 
+    fun onAction(action: MyUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: MyUiState, action: MyUiAction) {
+        when (action) {
+            MyUiAction.Refresh -> refresh(state)
+        }
+    }
+
     private fun sendEvent(event: MyUiEvent) {
         _uiEvent.trySend(event)
     }
@@ -57,5 +70,12 @@ class MyViewModel(
                     _uiState.update { reduce(it, MyMutation.AlarmStatusLoaded(hasUnread)) }
                 }
         }
+    }
+
+    private fun refresh(state: MyUiState) {
+        if (state.isRefreshing) return
+
+        fetchMyPage()
+        fetchAlarmStatus()
     }
 }
