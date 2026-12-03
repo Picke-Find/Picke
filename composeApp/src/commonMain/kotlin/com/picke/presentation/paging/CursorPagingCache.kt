@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.plus
 
-private const val PAGE_SIZE = 10
-private const val PREFETCH_DISTANCE = 1
+private const val PAGE_SIZE = 20
+private const val PREFETCH_DISTANCE = 3
 
 class CursorPagingCache<K, T : Any>(
     private val scope: CoroutineScope,

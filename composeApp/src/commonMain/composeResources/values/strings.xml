@@ -68,6 +68,16 @@
     <string name="home_new_battle_versus">VS</string>
     <string name="home_empty">아직 준비된 배틀이 없어요!</string>
 
+    <!-- 탐색 -->
+    <string name="explore_category_all">전체</string>
+    <string name="explore_category_philosophy">철학</string>
+    <string name="explore_category_literature">문학</string>
+    <string name="explore_category_art">예술</string>
+    <string name="explore_category_science">과학</string>
+    <string name="explore_category_society">사회</string>
+    <string name="explore_category_history">역사</string>
+    <string name="explore_empty">새로운 콘텐츠가 없습니다</string>
+
     <!-- 투표 -->
     <string name="prevote">사전 투표하기</string>
     <string name="postvote">최종 투표하기</string>

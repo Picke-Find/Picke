@@ -137,6 +137,7 @@ class PickeColors {
     val warningDefault: Color = BrandColorTokens.warningDefault
 
     // Mode
+    val colorBackgroundWhite: Color = ModeColorTokens.colorBackgroundWhite
     val colorSurfaceWhite: Color = ModeColorTokens.colorSurfaceWhite
     val colorSurfaceBeigeDark: Color = ModeColorTokens.colorSurfaceBeigeDark
     val colorSurfaceBeigeDarker: Color = ModeColorTokens.colorSurfaceBeigeDarker

@@ -2,6 +2,7 @@ package com.picke.presentation.util
 
 import com.picke.domain.feature.scenario.model.SpeakerType
 import com.picke.presentation.ui.comment.model.CommentUiModel
+import com.picke.presentation.ui.explore.model.ExploreUiModel
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
@@ -231,6 +232,27 @@ object DummyData {
             tags = listOf("경제"),
             audioMinutesText = "6",
             viewCountText = "432"
+        )
+    )
+
+    val dummyExploreBattles = listOf(
+        ExploreUiModel(
+            battleId = 9L,
+            thumbnailUrl = "",
+            title = "안락사, 허용해야 할까?",
+            summary = "삶의 끝을 스스로 정할 권리와 생명의 존엄 사이에서 두 철학자가 맞붙습니다.",
+            tags = listOf("철학"),
+            audioMinutesText = "5",
+            viewCountText = "1,234"
+        ),
+        ExploreUiModel(
+            battleId = 10L,
+            thumbnailUrl = "",
+            title = "AI가 만든 그림도 예술일까?",
+            summary = "창작의 주체는 누구인지 이야기해 봐요.",
+            tags = listOf("예술"),
+            audioMinutesText = "7",
+            viewCountText = "987"
         )
     )
 

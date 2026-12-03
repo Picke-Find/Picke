@@ -9,9 +9,14 @@ class SearchBattlesUseCase(
     suspend operator fun invoke(
         category: String?,
         sort: String,
-        offset: Int?,
+        cursor: String?,
         size: Int
     ): Result<ExplorePageBoard> {
-        return exploreRepository.searchBattles(category, sort, offset, size)
+        return exploreRepository.searchBattles(
+            category = category,
+            sort = sort,
+            cursor = cursor,
+            size = size
+        )
     }
 }
