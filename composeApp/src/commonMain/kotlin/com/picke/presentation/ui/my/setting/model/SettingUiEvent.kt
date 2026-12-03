@@ -6,6 +6,8 @@ sealed interface SettingUiEvent {
 
     data object NavigateBack : SettingUiEvent
 
+    data object NavigateToWithdraw : SettingUiEvent
+
     data object NavigateToLogin : SettingUiEvent
 
     data class OpenPolicy(val document: PolicyDocument) : SettingUiEvent

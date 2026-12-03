@@ -42,6 +42,8 @@ class SettingViewModel(
 
             is SettingUiAction.PolicyClick -> sendEvent(SettingUiEvent.OpenPolicy(action.document))
 
+            SettingUiAction.WithdrawClick -> sendEvent(SettingUiEvent.NavigateToWithdraw)
+
             SettingUiAction.LogoutConfirm -> logout(state)
         }
     }

@@ -8,6 +8,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
+import com.picke.presentation.ui.my.setting.withdraw.WithdrawScreen
 
 fun NavGraphBuilder.myGraph(
     navController: NavController,
@@ -32,6 +33,7 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             SettingScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToWithdraw = { navController.navigate(AppRoute.Withdraw.route) },
                 onNavigateToLogin = {
                     navController.navigate(AppRoute.Login.route) {
                         popUpTo(0) { inclusive = true }
@@ -40,5 +42,16 @@ fun NavGraphBuilder.myGraph(
                 modifier = contentModifier
             )
         }
+    }
+
+    composable(AppRoute.Withdraw.route) {
+        WithdrawScreen(
+            onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+            onNavigateToLogin = {
+                navController.navigate(AppRoute.Login.route) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        )
     }
 }

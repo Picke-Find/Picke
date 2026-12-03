@@ -12,6 +12,8 @@ sealed interface SettingUiAction {
 
     data class PolicyClick(val document: PolicyDocument) : SideEffectOnly
 
+    data object WithdrawClick : SideEffectOnly
+
     data object LogoutClick : StateOnly
 
     data object LogoutConfirm : SettingUiAction

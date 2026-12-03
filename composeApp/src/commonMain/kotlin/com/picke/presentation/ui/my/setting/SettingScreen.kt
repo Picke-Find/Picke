@@ -33,6 +33,7 @@ import com.picke.resources.setting_logout_dialog_message
 import com.picke.resources.setting_menu_logout
 import com.picke.resources.setting_menu_privacy
 import com.picke.resources.setting_menu_terms
+import com.picke.resources.setting_menu_withdraw
 import com.picke.resources.toast_action_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -41,6 +42,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SettingScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToWithdraw: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingViewModel = koinViewModel()
@@ -54,6 +56,8 @@ fun SettingScreen(
             viewModel.uiEvent.collect { event ->
                 when (event) {
                     SettingUiEvent.NavigateBack -> onNavigateBack()
+
+                    SettingUiEvent.NavigateToWithdraw -> onNavigateToWithdraw()
 
                     SettingUiEvent.NavigateToLogin -> onNavigateToLogin()
 
@@ -126,6 +130,10 @@ private fun SettingMenuSection(
         MyPageMenuItem(
             title = stringResource(Res.string.setting_menu_terms),
             onClick = { onAction(SettingUiAction.PolicyClick(PolicyDocument.TERMS_OF_SERVICE)) }
+        )
+        MyPageMenuItem(
+            title = stringResource(Res.string.setting_menu_withdraw),
+            onClick = { onAction(SettingUiAction.WithdrawClick) }
         )
         MyPageMenuItem(
             title = stringResource(Res.string.setting_menu_logout),
