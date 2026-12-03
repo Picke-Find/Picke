@@ -6,5 +6,9 @@ sealed interface SettingUiEvent {
 
     data object NavigateBack : SettingUiEvent
 
+    data object NavigateToLogin : SettingUiEvent
+
     data class OpenPolicy(val document: PolicyDocument) : SettingUiEvent
+
+    data object ShowActionFailedToast : SettingUiEvent
 }

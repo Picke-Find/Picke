@@ -32,6 +32,11 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             SettingScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToLogin = {
+                    navController.navigate(AppRoute.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 modifier = contentModifier
             )
         }

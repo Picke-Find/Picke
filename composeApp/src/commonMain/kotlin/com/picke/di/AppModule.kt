@@ -22,8 +22,8 @@ import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
-import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
+import com.picke.domain.feature.auth.usecase.LogoutUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
@@ -33,6 +33,7 @@ import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
 import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
+import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
@@ -95,8 +96,10 @@ private val useCaseModule = module {
             clearAll = ClearAllPreferencesUseCase(get())
         )
     }
+    factory { GetFcmTokenUseCase(get()) }
     factory { LoginUseCase(get()) }
     factory { RefreshAccessTokenUseCase(get()) }
+    factory { LogoutUseCase(get(), get()) }
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { LoadPerspectivesUseCase(get()) }
     factory { GetMyPerspectivesUseCase(get()) }
@@ -153,7 +156,12 @@ private val presentationModule = module {
             getUnreadAlarmStatusUseCase = get()
         )
     }
-    viewModel { SettingViewModel() }
+    viewModel {
+        SettingViewModel(
+            logoutUseCase = get(),
+            getFcmTokenUseCase = get()
+        )
+    }
     viewModel {
         BattleRoutingViewModel(
             savedStateHandle = get(),

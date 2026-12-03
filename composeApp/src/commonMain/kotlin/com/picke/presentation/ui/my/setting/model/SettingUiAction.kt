@@ -4,7 +4,17 @@ import com.picke.presentation.ui.my.setting.policy.model.PolicyDocument
 
 sealed interface SettingUiAction {
 
-    data object BackClick : SettingUiAction
+    sealed interface StateOnly : SettingUiAction
 
-    data class PolicyClick(val document: PolicyDocument) : SettingUiAction
+    sealed interface SideEffectOnly : SettingUiAction
+
+    data object BackClick : SideEffectOnly
+
+    data class PolicyClick(val document: PolicyDocument) : SideEffectOnly
+
+    data object LogoutClick : StateOnly
+
+    data object LogoutConfirm : SettingUiAction
+
+    data object LogoutDismiss : StateOnly
 }
