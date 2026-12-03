@@ -25,7 +25,7 @@ private object MyProfileInfoDimens {
 fun MyProfileInfo(
     nickname: String,
     userTag: String,
-    imageUrl: String?,
+    imageUrl: String,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -61,7 +61,7 @@ private fun MyProfileInfoPreview() {
         MyProfileInfo(
             nickname = "닉네임",
             userTag = "picke123",
-            imageUrl = null
+            imageUrl = ""
         )
     }
 }

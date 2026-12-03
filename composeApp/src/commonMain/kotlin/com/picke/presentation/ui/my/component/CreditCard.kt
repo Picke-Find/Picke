@@ -39,10 +39,12 @@ fun CreditCard(
     onChargeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(RadiusTokens.default)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(RadiusTokens.default))
+            .clip(shape)
             .background(PickeTheme.colors.primary800)
             .clickable(onClick = onClick)
             .padding(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s20),
@@ -83,7 +85,7 @@ fun CreditCard(
         PickeBadge(
             text = stringResource(Res.string.my_charge_free),
             modifier = Modifier
-                .clip(RoundedCornerShape(RadiusTokens.default))
+                .clip(shape)
                 .clickable(onClick = onChargeClick),
             color = PickeBadgeColor.SECONDARY_SOLID,
             horizontalPadding = SpacingTokens.s8
