@@ -168,4 +168,8 @@
     <string name="my_menu_notice">공지방 · 이벤트</string>
     <string name="my_menu_ticket">클래스 이용권</string>
 
+    <!-- 설정 -->
+    <string name="setting_menu_privacy">개인정보 처리방침</string>
+    <string name="setting_menu_terms">서비스 약관</string>
+
 </resources>

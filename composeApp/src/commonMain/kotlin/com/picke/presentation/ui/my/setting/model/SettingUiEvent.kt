@@ -1,0 +1,10 @@
+package com.picke.presentation.ui.my.setting.model
+
+import com.picke.presentation.ui.my.setting.policy.model.PolicyDocument
+
+sealed interface SettingUiEvent {
+
+    data object NavigateBack : SettingUiEvent
+
+    data class OpenPolicy(val document: PolicyDocument) : SettingUiEvent
+}

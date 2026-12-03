@@ -2,5 +2,9 @@ package com.picke.presentation.ui.my.model
 
 sealed interface MyUiAction {
 
+    sealed interface SideEffectOnly : MyUiAction
+
+    data object SettingClick : SideEffectOnly
+
     data object Refresh : MyUiAction
 }

@@ -42,6 +42,8 @@ class MyViewModel(
 
     private fun handleSideEffect(state: MyUiState, action: MyUiAction) {
         when (action) {
+            MyUiAction.SettingClick -> sendEvent(MyUiEvent.NavigateToSetting)
+
             MyUiAction.Refresh -> refresh(state)
         }
     }

@@ -58,6 +58,7 @@ import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
+import com.picke.presentation.ui.my.setting.SettingViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
@@ -152,6 +153,7 @@ private val presentationModule = module {
             getUnreadAlarmStatusUseCase = get()
         )
     }
+    viewModel { SettingViewModel() }
     viewModel {
         BattleRoutingViewModel(
             savedStateHandle = get(),

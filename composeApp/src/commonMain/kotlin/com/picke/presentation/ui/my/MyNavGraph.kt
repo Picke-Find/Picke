@@ -1,17 +1,39 @@
 package com.picke.presentation.ui.my
 
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.my.setting.SettingScreen
 
-fun NavGraphBuilder.myGraph(onTabClick: (BottomNavItem) -> Unit) {
+fun NavGraphBuilder.myGraph(
+    navController: NavController,
+    onTabClick: (BottomNavItem) -> Unit
+) {
     composable(BottomNavItem.My.route) { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
         ) { contentModifier ->
-            MyScreen(modifier = contentModifier)
+            MyScreen(
+                onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.Setting.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            SettingScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                modifier = contentModifier
+            )
         }
     }
 }

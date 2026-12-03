@@ -28,9 +28,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     }
 
     val onTabClick: (BottomNavItem) -> Unit = { item ->
-        val currentTab = navController.currentBackStackEntry?.bottomBarTab()
+        val currentEntry = navController.currentBackStackEntry
+        val currentTab = currentEntry?.bottomBarTab()
         when {
             item != currentTab -> navController.navigateToTab(item)
+
+            currentEntry.destination.route != item.route -> {
+                navController.popBackStack(item.route, inclusive = false)
+            }
 
             item == BottomNavItem.Home -> homeTabReselectEvents.tryEmit(Unit)
         }
@@ -65,7 +70,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onTabClick = onTabClick
         )
 
-        myGraph(onTabClick = onTabClick)
+        myGraph(
+            navController = navController,
+            onTabClick = onTabClick
+        )
 
         battleGraph(navController = navController)
     }

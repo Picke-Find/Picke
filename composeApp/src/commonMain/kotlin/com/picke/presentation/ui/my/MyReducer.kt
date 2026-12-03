@@ -5,6 +5,8 @@ import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiState
 
 internal fun reduce(state: MyUiState, action: MyUiAction): MyUiState = when (action) {
+    is MyUiAction.SideEffectOnly -> state
+
     MyUiAction.Refresh -> if (state.isRefreshing) state else state.copy(isRefreshing = true)
 }
 
