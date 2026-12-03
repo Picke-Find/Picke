@@ -18,12 +18,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.picke.presentation.ui.component.PickeAlarmButton
 import com.picke.presentation.ui.component.PickeEmptyState
-import com.picke.presentation.ui.component.PickeLogoTopAppBar
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTabBarSize
+import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.explore.component.ExploreCard
 import com.picke.presentation.ui.explore.component.ExploreSkeleton
@@ -92,10 +94,15 @@ private fun ExploreContent(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-        PickeLogoTopAppBar(
+        PickeTopAppBar(
             backgroundColor = backgroundColor,
-            hasNewNotice = uiState.hasNewNotice,
-            onAlarmClick = {}
+            title = PickeTopAppBarTitle.Logo,
+            actions = {
+                PickeAlarmButton(
+                    hasNewNotice = uiState.hasNewNotice,
+                    onClick = {}
+                )
+            }
         )
 
         ExploreFilterSection(

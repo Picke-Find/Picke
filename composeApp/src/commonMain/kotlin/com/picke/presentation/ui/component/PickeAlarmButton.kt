@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.component
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -18,32 +18,12 @@ import com.picke.resources.ic_alarm
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private object PickeLogoTopAppBarDimens {
-    val alarmBadgeOffset = 4.dp
+private object PickeAlarmButtonDimens {
+    val badgeOffset = 4.dp
 }
 
 @Composable
-fun PickeLogoTopAppBar(
-    backgroundColor: Color,
-    hasNewNotice: Boolean,
-    onAlarmClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    PickeTopAppBar(
-        backgroundColor = backgroundColor,
-        modifier = modifier,
-        title = PickeTopAppBarTitle.Logo,
-        actions = {
-            LogoTopAppBarAlarmButton(
-                hasNewNotice = hasNewNotice,
-                onClick = onAlarmClick
-            )
-        }
-    )
-}
-
-@Composable
-private fun LogoTopAppBarAlarmButton(
+fun PickeAlarmButton(
     hasNewNotice: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -57,8 +37,8 @@ private fun LogoTopAppBarAlarmButton(
                 if (hasNewNotice) {
                     Badge(
                         modifier = Modifier.offset(
-                            x = PickeLogoTopAppBarDimens.alarmBadgeOffset,
-                            y = -PickeLogoTopAppBarDimens.alarmBadgeOffset
+                            x = PickeAlarmButtonDimens.badgeOffset,
+                            y = -PickeAlarmButtonDimens.badgeOffset
                         ),
                         containerColor = PickeTheme.colors.primary500
                     )
@@ -76,18 +56,16 @@ private fun LogoTopAppBarAlarmButton(
 
 @Preview(showBackground = true)
 @Composable
-private fun PickeLogoTopAppBarPreview() {
+private fun PickeAlarmButtonPreview() {
     PickeTheme {
-        Column {
-            PickeLogoTopAppBar(
-                backgroundColor = PickeTheme.colors.backgroundBeige,
+        Row {
+            PickeAlarmButton(
                 hasNewNotice = true,
-                onAlarmClick = {}
+                onClick = {}
             )
-            PickeLogoTopAppBar(
-                backgroundColor = PickeTheme.colors.backgroundBeige,
+            PickeAlarmButton(
                 hasNewNotice = false,
-                onAlarmClick = {}
+                onClick = {}
             )
         }
     }
