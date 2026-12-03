@@ -58,9 +58,8 @@ class WithdrawViewModel(
         viewModelScope.launch {
             getMyPageInfoUseCase()
                 .onSuccess { myPage ->
-                    _uiState.update {
-                        reduce(it, WithdrawMutation.NicknameLoaded(myPage.profile.nickname))
-                    }
+                    val mutation = WithdrawMutation.NicknameLoaded(myPage.profile.nickname)
+                    _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, WithdrawMutation.NicknameLoadFailed) }

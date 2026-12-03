@@ -64,17 +64,13 @@ class SettingAlarmViewModel(
         viewModelScope.launch {
             getNotificationSettingsUseCase()
                 .onSuccess { settings ->
-                    _uiState.update {
-                        reduce(
-                            it,
-                            SettingAlarmMutation.NotificationSettingsLoaded(settings.toUiModel())
-                        )
-                    }
+                    val mutation =
+                        SettingAlarmMutation.NotificationSettingsLoaded(settings.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
-                    _uiState.update {
-                        reduce(it, SettingAlarmMutation.NotificationSettingsLoadFailed)
-                    }
+                    val mutation = SettingAlarmMutation.NotificationSettingsLoadFailed
+                    _uiState.update { reduce(it, mutation) }
                     sendEvent(SettingAlarmUiEvent.ShowLoadFailedToast)
                 }
         }
@@ -100,20 +96,14 @@ class SettingAlarmViewModel(
 
             updateNotificationSettingsUseCase(updatedSettings.toBoard())
                 .onSuccess { settings ->
-                    _uiState.update {
-                        reduce(
-                            it,
-                            SettingAlarmMutation.NotificationSettingsUpdated(settings.toUiModel())
-                        )
-                    }
+                    val mutation =
+                        SettingAlarmMutation.NotificationSettingsUpdated(settings.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
-                    _uiState.update {
-                        reduce(
-                            it,
-                            SettingAlarmMutation.NotificationSettingsUpdateFailed(previousSettings)
-                        )
-                    }
+                    val mutation =
+                        SettingAlarmMutation.NotificationSettingsUpdateFailed(previousSettings)
+                    _uiState.update { reduce(it, mutation) }
                     sendEvent(SettingAlarmUiEvent.ShowActionFailedToast)
                 }
         }
