@@ -1,5 +1,9 @@
 package com.picke.domain.feature.explore.model
 
+import com.picke.domain.common.model.CursorPageBoard
+
+typealias ExplorePageBoard = CursorPageBoard<ExploreItemBoard>
+
 data class ExploreTagBoard(
     val tagId: Long,
     val name: String,
@@ -14,10 +18,4 @@ data class ExploreItemBoard(
     val tags: List<ExploreTagBoard>,
     val audioDuration: Int,
     val viewCount: Int
-)
-
-data class ExplorePageBoard(
-    val items: List<ExploreItemBoard>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
 )

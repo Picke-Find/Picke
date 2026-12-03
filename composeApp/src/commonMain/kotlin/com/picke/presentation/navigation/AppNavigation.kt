@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.picke.presentation.ui.battleentry.battleGraph
+import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,8 +22,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val homeTabReselectEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
 
+    val onNavigateToBattle: (Long) -> Unit = { battleId ->
+        navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
+    }
+
     val onTabClick: (BottomNavItem) -> Unit = { item ->
-        if (item == BottomNavItem.Home) homeTabReselectEvents.tryEmit(Unit)
+        val currentTab = navController.currentBackStackEntry?.bottomBarTab()
+        when {
+            item != currentTab -> navController.navigateToTab(item)
+
+            item == BottomNavItem.Home -> homeTabReselectEvents.tryEmit(Unit)
+        }
     }
 
     NavHost(
@@ -44,11 +54,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         homeGraph(
-            onNavigateToBattle = { battleId ->
-                navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
-            },
+            onNavigateToBattle = onNavigateToBattle,
             onTabClick = onTabClick,
             tabReselectEvents = homeTabReselectEvents
+        )
+
+        exploreGraph(
+            onNavigateToBattle = onNavigateToBattle,
+            onTabClick = onTabClick
         )
 
         battleGraph(navController = navController)

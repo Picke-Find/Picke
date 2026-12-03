@@ -22,6 +22,7 @@ import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
+import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
@@ -52,6 +53,7 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
+import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
@@ -109,6 +111,7 @@ private val useCaseModule = module {
     factory { ToggleCommentLikeUseCase(get()) }
     factory { ReportCommentUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
+    factory { SearchBattlesUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -131,6 +134,12 @@ private val presentationModule = module {
         HomeViewModel(
             homeUseCases = get(),
             getWeeklyBestPerspectivesUseCase = get(),
+            getUnreadAlarmStatusUseCase = get()
+        )
+    }
+    viewModel {
+        ExploreViewModel(
+            searchBattlesUseCase = get(),
             getUnreadAlarmStatusUseCase = get()
         )
     }
