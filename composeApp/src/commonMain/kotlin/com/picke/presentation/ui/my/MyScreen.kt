@@ -27,13 +27,12 @@ import com.picke.presentation.ui.my.component.MyProfileInfo
 import com.picke.presentation.ui.my.component.MySkeleton
 import com.picke.presentation.ui.my.component.PhilosopherTypeCard
 import com.picke.presentation.ui.my.model.MyPageUiModel
-import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
-import com.picke.presentation.ui.my.model.MyProfileUiModel
 import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiEvent
 import com.picke.presentation.ui.my.model.MyUiState
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.ic_setting
 import com.picke.resources.my_menu_content
@@ -192,18 +191,7 @@ private fun MyContentPreview() {
             uiState = MyUiState(
                 isLoading = false,
                 hasNewNotice = true,
-                myPage = MyPageUiModel(
-                    profile = MyProfileUiModel(
-                        userTag = "picke123",
-                        nickname = "닉네임",
-                        characterImageUrl = ""
-                    ),
-                    philosopher = MyPhilosopherUiModel(
-                        philosopherLabel = "칸트형",
-                        imageUrl = ""
-                    ),
-                    currentPoint = 240
-                )
+                myPage = DummyData.dummyMyPage
             ),
             onAction = {}
         )

@@ -8,6 +8,9 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.my.model.MyPageUiModel
+import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
+import com.picke.presentation.ui.my.model.MyProfileUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -276,5 +279,20 @@ object DummyData {
                 imageUrl = null
             )
         )
+    )
+
+    val dummyMyPhilosopher = MyPhilosopherUiModel(
+        philosopherLabel = "칸트형",
+        imageUrl = ""
+    )
+
+    val dummyMyPage = MyPageUiModel(
+        profile = MyProfileUiModel(
+            userTag = "picke123",
+            nickname = "닉네임",
+            characterImageUrl = ""
+        ),
+        philosopher = dummyMyPhilosopher,
+        currentPoint = 240
     )
 }

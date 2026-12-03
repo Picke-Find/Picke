@@ -24,6 +24,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.ic_arrow_right_a
 import com.picke.resources.img_lock
@@ -101,10 +102,7 @@ private fun PhilosopherTypeCardPreview() {
                 onClick = {}
             )
             PhilosopherTypeCard(
-                philosopher = MyPhilosopherUiModel(
-                    philosopherLabel = "칸트형",
-                    imageUrl = ""
-                ),
+                philosopher = DummyData.dummyMyPhilosopher,
                 onClick = {}
             )
         }
