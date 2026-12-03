@@ -5,4 +5,6 @@ sealed interface SettingAlarmUiEvent {
     data object NavigateBack : SettingAlarmUiEvent
 
     data object ShowLoadFailedToast : SettingAlarmUiEvent
+
+    data object ShowActionFailedToast : SettingAlarmUiEvent
 }

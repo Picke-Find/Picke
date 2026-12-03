@@ -39,6 +39,7 @@ import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
+import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
@@ -125,6 +126,7 @@ private val useCaseModule = module {
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
+    factory { UpdateNotificationSettingsUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -170,7 +172,8 @@ private val presentationModule = module {
     }
     viewModel {
         SettingAlarmViewModel(
-            getNotificationSettingsUseCase = get()
+            getNotificationSettingsUseCase = get(),
+            updateNotificationSettingsUseCase = get()
         )
     }
     viewModel {

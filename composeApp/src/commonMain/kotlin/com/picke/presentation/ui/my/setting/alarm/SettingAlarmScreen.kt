@@ -47,6 +47,7 @@ import com.picke.resources.setting_alarm_reply_desc
 import com.picke.resources.setting_alarm_reply_title
 import com.picke.resources.setting_alarm_vote_result_desc
 import com.picke.resources.setting_alarm_vote_result_title
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -69,6 +70,8 @@ fun SettingAlarmScreen(
                 SettingAlarmUiEvent.NavigateBack -> onNavigateBack()
 
                 SettingAlarmUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                SettingAlarmUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -111,7 +114,14 @@ private fun SettingAlarmContent(
             when {
                 uiState.isLoading -> SettingAlarmSkeleton()
 
-                settings != null -> SettingAlarmListSection(settings = settings)
+                settings != null -> {
+                    SettingAlarmListSection(
+                        settings = settings,
+                        onSettingToggle = { setting, isEnabled ->
+                            onAction(SettingAlarmUiAction.SettingToggle(setting, isEnabled))
+                        }
+                    )
+                }
 
                 else -> {
                     PickeLoadFailedSection(
@@ -128,6 +138,7 @@ private fun SettingAlarmContent(
 @Composable
 private fun SettingAlarmListSection(
     settings: NotificationSettingsUiModel,
+    onSettingToggle: (NotificationSetting, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -150,7 +161,7 @@ private fun SettingAlarmListSection(
                             title = stringResource(setting.titleRes()),
                             description = stringResource(setting.descriptionRes()),
                             isChecked = settings.isEnabled(setting),
-                            onCheckedChange = {}
+                            onCheckedChange = { isEnabled -> onSettingToggle(setting, isEnabled) }
                         )
                     }
                 }

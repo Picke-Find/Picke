@@ -2,5 +2,12 @@ package com.picke.presentation.ui.my.setting.alarm.model
 
 sealed interface SettingAlarmUiAction {
 
-    data object BackClick : SettingAlarmUiAction
+    sealed interface SideEffectOnly : SettingAlarmUiAction
+
+    data object BackClick : SideEffectOnly
+
+    data class SettingToggle(
+        val setting: NotificationSetting,
+        val isEnabled: Boolean
+    ) : SettingAlarmUiAction
 }

@@ -52,6 +52,16 @@ data class NotificationSettingsDto(
     val marketingEventEnabled: Boolean
 )
 
+@Serializable
+data class UpdateNotificationSettingsRequestDto(
+    val newBattleEnabled: Boolean,
+    val battleResultEnabled: Boolean,
+    val commentReplyEnabled: Boolean,
+    val newCommentEnabled: Boolean,
+    val contentLikeEnabled: Boolean,
+    val marketingEventEnabled: Boolean
+)
+
 fun MyPageInfoDto.toDomainModel(): MyPageInfoBoard =
     MyPageInfoBoard(
         profile = profile.toDomainModel(),

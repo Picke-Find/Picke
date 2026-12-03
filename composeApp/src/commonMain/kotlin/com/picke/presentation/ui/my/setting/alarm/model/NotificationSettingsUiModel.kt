@@ -23,10 +23,35 @@ data class NotificationSettingsUiModel(
 
         NotificationSetting.MARKETING_EVENT -> marketingEventEnabled
     }
+
+    fun withEnabled(setting: NotificationSetting, isEnabled: Boolean): NotificationSettingsUiModel =
+        when (setting) {
+            NotificationSetting.NEW_BATTLE -> copy(newBattleEnabled = isEnabled)
+
+            NotificationSetting.BATTLE_RESULT -> copy(battleResultEnabled = isEnabled)
+
+            NotificationSetting.COMMENT_REPLY -> copy(commentReplyEnabled = isEnabled)
+
+            NotificationSetting.NEW_COMMENT -> copy(newCommentEnabled = isEnabled)
+
+            NotificationSetting.CONTENT_LIKE -> copy(contentLikeEnabled = isEnabled)
+
+            NotificationSetting.MARKETING_EVENT -> copy(marketingEventEnabled = isEnabled)
+        }
 }
 
 fun NotificationSettingsBoard.toUiModel(): NotificationSettingsUiModel =
     NotificationSettingsUiModel(
+        newBattleEnabled = newBattleEnabled,
+        battleResultEnabled = battleResultEnabled,
+        commentReplyEnabled = commentReplyEnabled,
+        newCommentEnabled = newCommentEnabled,
+        contentLikeEnabled = contentLikeEnabled,
+        marketingEventEnabled = marketingEventEnabled
+    )
+
+fun NotificationSettingsUiModel.toBoard(): NotificationSettingsBoard =
+    NotificationSettingsBoard(
         newBattleEnabled = newBattleEnabled,
         battleResultEnabled = battleResultEnabled,
         commentReplyEnabled = commentReplyEnabled,
