@@ -43,7 +43,11 @@ fun WithdrawReasonItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                onClick = onClick
+            )
             .padding(horizontal = SpacingTokens.s20),
         horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
         verticalAlignment = Alignment.CenterVertically
