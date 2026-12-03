@@ -26,8 +26,14 @@ import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 
 private object PickeTabBarDimens {
-    val tabMinHeight = 44.dp
+    val mediumTabMinHeight = 44.dp
+    val smallTabMinHeight = 32.dp
     val selectedBorderWidth = 3.dp
+}
+
+enum class PickeTabBarSize {
+    MEDIUM,
+    SMALL
 }
 
 @Composable
@@ -36,7 +42,8 @@ fun PickeTabBar(
     selectedTab: String,
     onTabSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isScrollable: Boolean = false
+    isScrollable: Boolean = false,
+    size: PickeTabBarSize = PickeTabBarSize.MEDIUM
 ) {
     val borderColor = PickeTheme.colors.colorBorderGray
 
@@ -55,6 +62,7 @@ fun PickeTabBar(
                 isSelected = tab == selectedTab,
                 onClick = { onTabSelected(tab) },
                 modifier = if (isScrollable) Modifier else Modifier.weight(1f),
+                size = size,
                 horizontalPadding = if (isScrollable) SpacingTokens.s16 else SpacingTokens.s8
             )
         }
@@ -67,6 +75,7 @@ private fun PickeTab(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    size: PickeTabBarSize = PickeTabBarSize.MEDIUM,
     horizontalPadding: Dp = SpacingTokens.s8
 ) {
     val borderColor =
@@ -74,12 +83,17 @@ private fun PickeTab(
     val textColor =
         if (isSelected) PickeTheme.colors.colorTextPrimary else PickeTheme.colors.colorTextMuted
 
+    val minHeight = when (size) {
+        PickeTabBarSize.MEDIUM -> PickeTabBarDimens.mediumTabMinHeight
+
+        PickeTabBarSize.SMALL -> PickeTabBarDimens.smallTabMinHeight
+    }
     val borderWidth =
         if (isSelected) PickeTabBarDimens.selectedBorderWidth else ComponentNumberTokens.borderWidthRegular
 
     Box(
         modifier = modifier
-            .heightIn(min = PickeTabBarDimens.tabMinHeight)
+            .heightIn(min = minHeight)
             .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .bottomBorder(color = borderColor, width = borderWidth)
             .padding(horizontal = horizontalPadding),
@@ -125,6 +139,19 @@ private fun PickeTabBarScrollablePreview() {
             selectedTab = "사회",
             onTabSelected = {},
             isScrollable = true
+        )
+    }
+}
+
+@Preview(name = "작은 탭", showBackground = true)
+@Composable
+private fun PickeTabBarSmallPreview() {
+    PickeTheme {
+        PickeTabBar(
+            tabs = listOf("전체", "철학", "문학", "예술", "과학", "사회", "역사"),
+            selectedTab = "전체",
+            onTabSelected = {},
+            size = PickeTabBarSize.SMALL
         )
     }
 }
