@@ -159,12 +159,14 @@ class PickeColors {
     val colorTextInverse: Color = ModeColorTokens.colorTextInverse
     val colorTextPrimary: Color = ModeColorTokens.colorTextPrimary
     val colorIconInverse: Color = ModeColorTokens.colorIconInverse
+    val colorElementWhite: Color = ModeColorTokens.colorElementWhite
     val colorElementPrimary: Color = ModeColorTokens.colorElementPrimary
     val colorElementPrimaryLight: Color = ModeColorTokens.colorElementPrimaryLight
     val colorElementPrimaryLighter: Color = ModeColorTokens.colorElementPrimaryLighter
     val colorElementBeige: Color = ModeColorTokens.colorElementBeige
     val colorElementBeigeLight: Color = ModeColorTokens.colorElementBeigeLight
     val colorElementBeigeLighter: Color = ModeColorTokens.colorElementBeigeLighter
+    val colorElementGray: Color = ModeColorTokens.colorElementGray
     val colorElementGrayDark: Color = ModeColorTokens.colorElementGrayDark
     val colorElementGrayDarker: Color = ModeColorTokens.colorElementGrayDarker
     val colorButtonPrimaryFill: Color = ModeColorTokens.colorButtonPrimaryFill

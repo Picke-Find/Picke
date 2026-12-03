@@ -42,8 +42,11 @@ internal class MyPageRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getNotificationSettings(): Result<NotificationSettingsBoard> =
-        TODO(NOTIFICATION_SETTINGS_NOT_MIGRATED)
+    override suspend fun getNotificationSettings(): Result<NotificationSettingsBoard> = apiCall {
+        myPageApi.getNotificationSettings()
+            .toResult("알림 설정을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun updateNotificationSettings(
         settings: NotificationSettingsBoard

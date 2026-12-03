@@ -8,6 +8,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
+import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawScreen
 
 fun NavGraphBuilder.myGraph(
@@ -33,12 +34,25 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             SettingScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToSettingAlarm = { navController.navigate(AppRoute.SettingAlarm.route) },
                 onNavigateToWithdraw = { navController.navigate(AppRoute.Withdraw.route) },
                 onNavigateToLogin = {
                     navController.navigate(AppRoute.Login.route) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.SettingAlarm.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            SettingAlarmScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 modifier = contentModifier
             )
         }

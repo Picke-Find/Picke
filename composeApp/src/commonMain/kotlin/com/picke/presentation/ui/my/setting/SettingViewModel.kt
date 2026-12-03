@@ -40,6 +40,8 @@ class SettingViewModel(
 
             SettingUiAction.BackClick -> sendEvent(SettingUiEvent.NavigateBack)
 
+            SettingUiAction.AlarmSettingClick -> sendEvent(SettingUiEvent.NavigateToSettingAlarm)
+
             is SettingUiAction.PolicyClick -> sendEvent(SettingUiEvent.OpenPolicy(action.document))
 
             SettingUiAction.WithdrawClick -> sendEvent(SettingUiEvent.NavigateToWithdraw)

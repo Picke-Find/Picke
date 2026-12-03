@@ -157,6 +157,7 @@
 
     <!-- 마이 -->
     <string name="my_setting">설정</string>
+    <string name="my_setting_alarm">알림 설정</string>
     <string name="my_user_tag">@%1$s</string>
     <string name="my_point">내 포인트</string>
     <string name="my_point_symbol">P</string>
@@ -190,5 +191,20 @@
     <string name="setting_withdraw_confirm_message">탈퇴 시 지금까지의 이용기록이 영구 삭제 됩니다.\n그럼에도 탈퇴하시겠습니까?</string>
     <string name="setting_withdraw_confirm">네, 탈퇴합니다</string>
     <string name="setting_withdraw_dismiss">뒤로가기</string>
+    <string name="setting_alarm_category_function">기능별 알림 설정</string>
+    <string name="setting_alarm_new_battle_title">새 배틀 알림</string>
+    <string name="setting_alarm_new_battle_desc">관심 분야의 새로운 배틀이 열리면 알려드려요</string>
+    <string name="setting_alarm_vote_result_title">투표 결과 알림</string>
+    <string name="setting_alarm_vote_result_desc">참여한 배틀의 최종 결과를 알려드려요</string>
+    <string name="setting_alarm_category_social">소셜 알림 설정</string>
+    <string name="setting_alarm_reply_title">내 댓글에 답글 알림</string>
+    <string name="setting_alarm_reply_desc">내 의견에 답글이 달리면 알려드려요</string>
+    <string name="setting_alarm_new_comment_title">새 댓글 알림</string>
+    <string name="setting_alarm_new_comment_desc">참여한 배틀에 새 댓글이 달리면 알려드려요</string>
+    <string name="setting_alarm_like_title">좋아요 알림</string>
+    <string name="setting_alarm_like_desc">내 댓글에 좋아요를 받으면 알려드려요</string>
+    <string name="setting_alarm_category_marketing">마케팅 알림 설정</string>
+    <string name="setting_alarm_marketing_title">이벤트 및 소식 알림</string>
+    <string name="setting_alarm_marketing_desc">내 의견에 답글이 달리면 알려드려요</string>
 
 </resources>

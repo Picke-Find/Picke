@@ -6,6 +6,8 @@ sealed interface SettingUiEvent {
 
     data object NavigateBack : SettingUiEvent
 
+    data object NavigateToSettingAlarm : SettingUiEvent
+
     data object NavigateToWithdraw : SettingUiEvent
 
     data object NavigateToLogin : SettingUiEvent

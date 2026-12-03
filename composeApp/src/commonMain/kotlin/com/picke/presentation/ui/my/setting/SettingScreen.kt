@@ -27,6 +27,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.resources.Res
 import com.picke.resources.my_setting
+import com.picke.resources.my_setting_alarm
 import com.picke.resources.setting_logout_dialog_confirm
 import com.picke.resources.setting_logout_dialog_dismiss
 import com.picke.resources.setting_logout_dialog_message
@@ -42,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SettingScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToSettingAlarm: () -> Unit,
     onNavigateToWithdraw: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,6 +58,8 @@ fun SettingScreen(
             viewModel.uiEvent.collect { event ->
                 when (event) {
                     SettingUiEvent.NavigateBack -> onNavigateBack()
+
+                    SettingUiEvent.NavigateToSettingAlarm -> onNavigateToSettingAlarm()
 
                     SettingUiEvent.NavigateToWithdraw -> onNavigateToWithdraw()
 
@@ -123,6 +127,12 @@ private fun SettingMenuSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.padding(top = SpacingTokens.s12)) {
+        if (isSettingAlarmMenuVisible()) {
+            MyPageMenuItem(
+                title = stringResource(Res.string.my_setting_alarm),
+                onClick = { onAction(SettingUiAction.AlarmSettingClick) }
+            )
+        }
         MyPageMenuItem(
             title = stringResource(Res.string.setting_menu_privacy),
             onClick = { onAction(SettingUiAction.PolicyClick(PolicyDocument.PRIVACY_POLICY)) }

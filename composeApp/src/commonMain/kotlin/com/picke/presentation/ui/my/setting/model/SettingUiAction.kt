@@ -10,6 +10,8 @@ sealed interface SettingUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data object AlarmSettingClick : SideEffectOnly
+
     data class PolicyClick(val document: PolicyDocument) : SideEffectOnly
 
     data object WithdrawClick : SideEffectOnly
