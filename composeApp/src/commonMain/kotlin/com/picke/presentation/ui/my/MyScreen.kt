@@ -124,19 +124,19 @@ private fun MyContent(
                 when {
                     uiState.isLoading -> MySkeleton()
 
-                    myPage == null -> {
+                    myPage != null -> {
+                        MyProfileSection(myPage = myPage)
+
+                        Spacer(modifier = Modifier.height(SpacingTokens.s16))
+                        MyMenuSection()
+                    }
+
+                    else -> {
                         PickeLoadFailedSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(SpacingTokens.s16)
                         )
-                    }
-
-                    else -> {
-                        MyProfileSection(myPage = myPage)
-
-                        Spacer(modifier = Modifier.height(SpacingTokens.s16))
-                        MyMenuSection()
                     }
                 }
             }

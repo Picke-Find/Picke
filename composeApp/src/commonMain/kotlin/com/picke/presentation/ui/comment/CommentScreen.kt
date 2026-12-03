@@ -154,56 +154,60 @@ private fun CommentContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (uiState.isLoading) {
-                CommentSkeleton(modifier = Modifier.weight(1f))
-            } else if (perspective != null) {
-                PerspectiveItemCard(
-                    item = perspective,
-                    contentColor = PickeTheme.colors.textBody,
-                    isContentExpanded = true,
-                    onLikeClick = {
-                        val action = CommentUiAction.PerspectiveLikeClick(
-                            isLiked = perspective.isLiked,
-                            isMine = perspective.isMine
-                        )
-                        onAction(action)
-                    },
-                    onEditClick = {
-                        onAction(CommentUiAction.PerspectiveEditClick(perspective.content))
-                    },
-                    onDeleteClick = { onAction(CommentUiAction.PerspectiveDeleteClick) },
-                    onReportClick = { onAction(CommentUiAction.PerspectiveReportClick) }
-                )
+            when {
+                uiState.isLoading -> CommentSkeleton(modifier = Modifier.weight(1f))
 
-                CommentListSection(
-                    comments = comments,
-                    isRefreshing = uiState.isRefreshing,
-                    onRefresh = { onAction(CommentUiAction.Refresh) },
-                    onLikeClick = { item ->
-                        val action = CommentUiAction.CommentLikeClick(
-                            commentId = item.commentId,
-                            isLiked = item.isLiked,
-                            isMine = item.isMine
-                        )
-                        onAction(action)
-                    },
-                    onEditClick = { item ->
-                        onAction(CommentUiAction.CommentEditClick(item.commentId, item.content))
-                    },
-                    onDeleteClick = { commentId ->
-                        onAction(CommentUiAction.CommentDeleteClick(commentId))
-                    },
-                    onReportClick = { commentId ->
-                        onAction(CommentUiAction.CommentReportClick(commentId))
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                PickeLoadFailedSection(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(SpacingTokens.s16)
-                )
+                perspective != null -> {
+                    PerspectiveItemCard(
+                        item = perspective,
+                        contentColor = PickeTheme.colors.textBody,
+                        isContentExpanded = true,
+                        onLikeClick = {
+                            val action = CommentUiAction.PerspectiveLikeClick(
+                                isLiked = perspective.isLiked,
+                                isMine = perspective.isMine
+                            )
+                            onAction(action)
+                        },
+                        onEditClick = {
+                            onAction(CommentUiAction.PerspectiveEditClick(perspective.content))
+                        },
+                        onDeleteClick = { onAction(CommentUiAction.PerspectiveDeleteClick) },
+                        onReportClick = { onAction(CommentUiAction.PerspectiveReportClick) }
+                    )
+
+                    CommentListSection(
+                        comments = comments,
+                        isRefreshing = uiState.isRefreshing,
+                        onRefresh = { onAction(CommentUiAction.Refresh) },
+                        onLikeClick = { item ->
+                            val action = CommentUiAction.CommentLikeClick(
+                                commentId = item.commentId,
+                                isLiked = item.isLiked,
+                                isMine = item.isMine
+                            )
+                            onAction(action)
+                        },
+                        onEditClick = { item ->
+                            onAction(CommentUiAction.CommentEditClick(item.commentId, item.content))
+                        },
+                        onDeleteClick = { commentId ->
+                            onAction(CommentUiAction.CommentDeleteClick(commentId))
+                        },
+                        onReportClick = { commentId ->
+                            onAction(CommentUiAction.CommentReportClick(commentId))
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                else -> {
+                    PickeLoadFailedSection(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(SpacingTokens.s16)
+                    )
+                }
             }
         }
     }

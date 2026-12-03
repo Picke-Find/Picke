@@ -162,30 +162,36 @@ private fun HomeContent(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            if (uiState.isLoading && editorPicks == null) {
-                HomeSkeleton(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState)
-                )
-            } else if (editorPicks != null) {
-                if (uiState.isContentEmpty) {
-                    HomeEmptySection(modifier = Modifier.fillMaxSize())
-                } else {
-                    HomeBodySection(
-                        editorPicks = editorPicks,
-                        trendingBattles = uiState.trendingBattles,
-                        bestBattles = uiState.bestBattles,
-                        bestComments = uiState.bestComments,
-                        newBattles = uiState.newBattles,
-                        onBattleClick = { battleId -> onAction(HomeUiAction.BattleClick(battleId)) },
+            when {
+                uiState.isLoading && editorPicks == null -> {
+                    HomeSkeleton(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(scrollState)
                     )
                 }
-            } else {
-                HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
+
+                editorPicks != null -> {
+                    if (uiState.isContentEmpty) {
+                        HomeEmptySection(modifier = Modifier.fillMaxSize())
+                    } else {
+                        HomeBodySection(
+                            editorPicks = editorPicks,
+                            trendingBattles = uiState.trendingBattles,
+                            bestBattles = uiState.bestBattles,
+                            bestComments = uiState.bestComments,
+                            newBattles = uiState.newBattles,
+                            onBattleClick = { battleId ->
+                                onAction(HomeUiAction.BattleClick(battleId))
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(scrollState)
+                        )
+                    }
+                }
+
+                else -> HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
             }
         }
     }
