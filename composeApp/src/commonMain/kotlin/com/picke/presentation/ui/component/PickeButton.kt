@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.component
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,10 @@ fun PickeButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor,
             disabledContainerColor = disabledBackgroundColor
+        ),
+        contentPadding = PaddingValues(
+            horizontal = ComponentNumberTokens.paddingButtonPrimaryLargeHorizontal,
+            vertical = ComponentNumberTokens.paddingButtonPrimaryLargeVertical
         )
     ) {
         Text(
