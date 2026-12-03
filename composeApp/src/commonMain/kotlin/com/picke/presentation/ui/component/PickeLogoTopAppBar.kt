@@ -1,6 +1,6 @@
-package com.picke.presentation.ui.home.component
+package com.picke.presentation.ui.component
 
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -18,12 +18,32 @@ import com.picke.resources.ic_alarm
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private object HomeAlarmButtonDimens {
-    val badgeOffset = 4.dp
+private object PickeLogoTopAppBarDimens {
+    val alarmBadgeOffset = 4.dp
 }
 
 @Composable
-fun HomeAlarmButton(
+fun PickeLogoTopAppBar(
+    backgroundColor: Color,
+    hasNewNotice: Boolean,
+    onAlarmClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PickeTopAppBar(
+        backgroundColor = backgroundColor,
+        modifier = modifier,
+        title = PickeTopAppBarTitle.Logo,
+        actions = {
+            LogoTopAppBarAlarmButton(
+                hasNewNotice = hasNewNotice,
+                onClick = onAlarmClick
+            )
+        }
+    )
+}
+
+@Composable
+private fun LogoTopAppBarAlarmButton(
     hasNewNotice: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -37,8 +57,8 @@ fun HomeAlarmButton(
                 if (hasNewNotice) {
                     Badge(
                         modifier = Modifier.offset(
-                            x = HomeAlarmButtonDimens.badgeOffset,
-                            y = -HomeAlarmButtonDimens.badgeOffset
+                            x = PickeLogoTopAppBarDimens.alarmBadgeOffset,
+                            y = -PickeLogoTopAppBarDimens.alarmBadgeOffset
                         ),
                         containerColor = PickeTheme.colors.primary500
                     )
@@ -56,16 +76,18 @@ fun HomeAlarmButton(
 
 @Preview(showBackground = true)
 @Composable
-private fun HomeAlarmButtonPreview() {
+private fun PickeLogoTopAppBarPreview() {
     PickeTheme {
-        Row {
-            HomeAlarmButton(
+        Column {
+            PickeLogoTopAppBar(
+                backgroundColor = PickeTheme.colors.backgroundBeige,
                 hasNewNotice = true,
-                onClick = {}
+                onAlarmClick = {}
             )
-            HomeAlarmButton(
+            PickeLogoTopAppBar(
+                backgroundColor = PickeTheme.colors.backgroundBeige,
                 hasNewNotice = false,
-                onClick = {}
+                onAlarmClick = {}
             )
         }
     }

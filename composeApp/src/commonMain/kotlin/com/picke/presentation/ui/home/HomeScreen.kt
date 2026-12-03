@@ -39,12 +39,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
+import com.picke.presentation.ui.component.PickeLogoTopAppBar
 import com.picke.presentation.ui.component.PickePullToRefreshBox
-import com.picke.presentation.ui.component.PickeTopAppBar
-import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.home.component.BestBattleRankItem
 import com.picke.presentation.ui.home.component.EditorPickCard
-import com.picke.presentation.ui.home.component.HomeAlarmButton
 import com.picke.presentation.ui.home.component.HomeBestCommentItem
 import com.picke.presentation.ui.home.component.HomeSectionEmpty
 import com.picke.presentation.ui.home.component.HomeSectionHeader
@@ -144,15 +142,10 @@ private fun HomeContent(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-        PickeTopAppBar(
+        PickeLogoTopAppBar(
             backgroundColor = backgroundColor,
-            title = PickeTopAppBarTitle.Logo,
-            actions = {
-                HomeAlarmButton(
-                    hasNewNotice = uiState.hasNewNotice,
-                    onClick = {}
-                )
-            }
+            hasNewNotice = uiState.hasNewNotice,
+            onAlarmClick = {}
         )
 
         PickePullToRefreshBox(
