@@ -10,7 +10,7 @@ class LoadPerspectivesUseCase(
     suspend operator fun invoke(
         target: BattleTarget,
         cursor: String?,
-        size: Int = 10,
+        size: Int,
         optionId: Long?,
         sort: String
     ): Result<PerspectivePage> {

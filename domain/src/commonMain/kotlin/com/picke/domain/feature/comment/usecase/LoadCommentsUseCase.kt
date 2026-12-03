@@ -9,7 +9,7 @@ class LoadCommentsUseCase(
     suspend operator fun invoke(
         perspectiveId: Long,
         cursor: String?,
-        size: Int = 10
+        size: Int
     ): Result<CommentPageBoard> {
         return commentRepository.getComments(perspectiveId, cursor, size)
     }
