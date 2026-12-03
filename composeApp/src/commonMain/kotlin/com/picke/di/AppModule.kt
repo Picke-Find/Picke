@@ -35,6 +35,7 @@ import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
+import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
@@ -56,6 +57,7 @@ import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
+import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
@@ -112,6 +114,7 @@ private val useCaseModule = module {
     factory { ReportCommentUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { SearchBattlesUseCase(get()) }
+    factory { GetMyPageInfoUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -140,6 +143,12 @@ private val presentationModule = module {
     viewModel {
         ExploreViewModel(
             searchBattlesUseCase = get(),
+            getUnreadAlarmStatusUseCase = get()
+        )
+    }
+    viewModel {
+        MyViewModel(
+            getMyPageInfoUseCase = get(),
             getUnreadAlarmStatusUseCase = get()
         )
     }

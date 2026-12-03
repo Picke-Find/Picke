@@ -19,6 +19,7 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 enum class PickeBadgeColor {
     PRIMARY,
     SECONDARY,
+    SECONDARY_SOLID,
     TERTIARY
 }
 
@@ -47,6 +48,7 @@ fun PickeBadge(
 private fun PickeBadgeColor.backgroundColor(): Color = when (this) {
     PickeBadgeColor.PRIMARY -> PickeTheme.colors.primary50
     PickeBadgeColor.SECONDARY -> PickeTheme.colors.badgeFilledBackground
+    PickeBadgeColor.SECONDARY_SOLID -> PickeTheme.colors.secondary300
     PickeBadgeColor.TERTIARY -> PickeTheme.colors.backgroundSubtler
 }
 
@@ -54,6 +56,7 @@ private fun PickeBadgeColor.backgroundColor(): Color = when (this) {
 private fun PickeBadgeColor.textColor(): Color = when (this) {
     PickeBadgeColor.PRIMARY -> PickeTheme.colors.textPrimary
     PickeBadgeColor.SECONDARY -> PickeTheme.colors.badgeFilledText
+    PickeBadgeColor.SECONDARY_SOLID -> PickeTheme.colors.colorTextBasic
     PickeBadgeColor.TERTIARY -> PickeTheme.colors.textMuted
 }
 
@@ -66,6 +69,7 @@ private fun PickeBadgePreview() {
             horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8)
         ) {
             PickeBadge(text = "진행 중")
+            PickeBadge(text = "무료 충전", color = PickeBadgeColor.SECONDARY_SOLID)
             PickeBadge(text = "종료", color = PickeBadgeColor.TERTIARY)
             PickeBadge(text = "중등", color = PickeBadgeColor.PRIMARY)
             PickeBadge(

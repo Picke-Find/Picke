@@ -16,6 +16,8 @@ import com.picke.data.feature.explore.datasource.ExploreApi
 import com.picke.data.feature.explore.repository.ExploreRepositoryImpl
 import com.picke.data.feature.home.datasource.HomeApi
 import com.picke.data.feature.home.repository.HomeRepositoryImpl
+import com.picke.data.feature.mypage.datasource.MyPageApi
+import com.picke.data.feature.mypage.repository.MyPageRepositoryImpl
 import com.picke.data.feature.perspective.datasource.PerspectiveApi
 import com.picke.data.feature.perspective.repository.PerspectiveRepositoryImpl
 import com.picke.data.feature.scenario.datasource.ScenarioApi
@@ -31,6 +33,7 @@ import com.picke.domain.feature.battle.repository.BattleRepository
 import com.picke.domain.feature.comment.repository.CommentRepository
 import com.picke.domain.feature.explore.repository.ExploreRepository
 import com.picke.domain.feature.home.repository.HomeRepository
+import com.picke.domain.feature.mypage.repository.MyPageRepository
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 import com.picke.domain.feature.scenario.repository.ScenarioRepository
 import com.picke.domain.feature.share.repository.ShareRepository
@@ -65,6 +68,7 @@ fun dataModule(
     single { ShareApi(get()) }
     single { ScenarioApi(get()) }
     single { ExploreApi(get()) }
+    single { MyPageApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -84,4 +88,5 @@ fun dataModule(
     single<ShareRepository> { ShareRepositoryImpl(get()) }
     single<ScenarioRepository> { ScenarioRepositoryImpl(get()) }
     single<ExploreRepository> { ExploreRepositoryImpl(get()) }
+    single<MyPageRepository> { MyPageRepositoryImpl(get()) }
 }
