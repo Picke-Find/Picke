@@ -22,9 +22,10 @@ import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
-import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
+import com.picke.domain.feature.auth.usecase.LogoutUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
+import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
@@ -33,9 +34,12 @@ import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
 import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
+import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
+import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
+import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
@@ -58,6 +62,10 @@ import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
+import com.picke.presentation.ui.my.setting.SettingViewModel
+import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
+import com.picke.presentation.ui.my.setting.alarm.SettingAlarmViewModel
+import com.picke.presentation.ui.my.setting.withdraw.WithdrawViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
@@ -94,8 +102,11 @@ private val useCaseModule = module {
             clearAll = ClearAllPreferencesUseCase(get())
         )
     }
+    factory { GetFcmTokenUseCase(get()) }
     factory { LoginUseCase(get()) }
     factory { RefreshAccessTokenUseCase(get()) }
+    factory { LogoutUseCase(get(), get()) }
+    factory { WithdrawUseCase(get()) }
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { LoadPerspectivesUseCase(get()) }
     factory { GetMyPerspectivesUseCase(get()) }
@@ -115,6 +126,8 @@ private val useCaseModule = module {
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
+    factory { GetNotificationSettingsUseCase(get()) }
+    factory { UpdateNotificationSettingsUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -150,6 +163,25 @@ private val presentationModule = module {
         MyViewModel(
             getMyPageInfoUseCase = get(),
             getUnreadAlarmStatusUseCase = get()
+        )
+    }
+    viewModel {
+        SettingViewModel(
+            logoutUseCase = get(),
+            getFcmTokenUseCase = get()
+        )
+    }
+    viewModel { (notificationPermissionChecker: NotificationPermissionChecker) ->
+        SettingAlarmViewModel(
+            notificationPermissionChecker = notificationPermissionChecker,
+            getNotificationSettingsUseCase = get(),
+            updateNotificationSettingsUseCase = get()
+        )
+    }
+    viewModel {
+        WithdrawViewModel(
+            getMyPageInfoUseCase = get(),
+            withdrawUseCase = get()
         )
     }
     viewModel {

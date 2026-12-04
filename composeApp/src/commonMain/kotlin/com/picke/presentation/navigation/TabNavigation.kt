@@ -6,7 +6,9 @@ import androidx.navigation.NavController
 private val bottomBarTabByRoute = mapOf(
     BottomNavItem.Home.route to BottomNavItem.Home,
     BottomNavItem.Explore.route to BottomNavItem.Explore,
-    BottomNavItem.My.route to BottomNavItem.My
+    BottomNavItem.My.route to BottomNavItem.My,
+    AppRoute.Setting.route to BottomNavItem.My,
+    AppRoute.SettingAlarm.route to BottomNavItem.My
 )
 
 fun NavController.navigateToTab(item: BottomNavItem) {

@@ -12,6 +12,7 @@ import com.picke.data.feature.battle.datasource.BattleApi
 import com.picke.data.feature.battle.repository.BattleRepositoryImpl
 import com.picke.data.feature.comment.datasource.CommentApi
 import com.picke.data.feature.comment.repository.CommentRepositoryImpl
+import com.picke.data.feature.device.repository.DeviceRepositoryImpl
 import com.picke.data.feature.explore.datasource.ExploreApi
 import com.picke.data.feature.explore.repository.ExploreRepositoryImpl
 import com.picke.data.feature.home.datasource.HomeApi
@@ -31,6 +32,7 @@ import com.picke.domain.feature.alarm.repository.AlarmRepository
 import com.picke.domain.feature.auth.repository.AuthRepository
 import com.picke.domain.feature.battle.repository.BattleRepository
 import com.picke.domain.feature.comment.repository.CommentRepository
+import com.picke.domain.feature.device.repository.DeviceRepository
 import com.picke.domain.feature.explore.repository.ExploreRepository
 import com.picke.domain.feature.home.repository.HomeRepository
 import com.picke.domain.feature.mypage.repository.MyPageRepository
@@ -79,6 +81,7 @@ fun dataModule(
             httpClient = get()
         )
     }
+    single<DeviceRepository> { DeviceRepositoryImpl() }
     single<HomeRepository> { HomeRepositoryImpl(get()) }
     single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
     single<CommentRepository> { CommentRepositoryImpl(get()) }

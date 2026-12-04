@@ -5,6 +5,7 @@ import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyPhilosopher
 import com.picke.domain.feature.mypage.model.MyProfile
 import com.picke.domain.feature.mypage.model.MyTier
+import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -41,6 +42,26 @@ data class MyPageInfoDto(
     val tier: MyTierDto
 )
 
+@Serializable
+data class NotificationSettingsDto(
+    val newBattleEnabled: Boolean,
+    val battleResultEnabled: Boolean,
+    val commentReplyEnabled: Boolean,
+    val newCommentEnabled: Boolean,
+    val contentLikeEnabled: Boolean,
+    val marketingEventEnabled: Boolean
+)
+
+@Serializable
+data class UpdateNotificationSettingsRequestDto(
+    val newBattleEnabled: Boolean,
+    val battleResultEnabled: Boolean,
+    val commentReplyEnabled: Boolean,
+    val newCommentEnabled: Boolean,
+    val contentLikeEnabled: Boolean,
+    val marketingEventEnabled: Boolean
+)
+
 fun MyPageInfoDto.toDomainModel(): MyPageInfoBoard =
     MyPageInfoBoard(
         profile = profile.toDomainModel(),
@@ -73,4 +94,14 @@ private fun MyTierDto.toDomainModel(): MyTier =
         tierCode = tierCode,
         tierLabel = tierLabel,
         currentPoint = currentPoint
+    )
+
+fun NotificationSettingsDto.toDomainModel(): NotificationSettingsBoard =
+    NotificationSettingsBoard(
+        newBattleEnabled = newBattleEnabled,
+        battleResultEnabled = battleResultEnabled,
+        commentReplyEnabled = commentReplyEnabled,
+        newCommentEnabled = newCommentEnabled,
+        contentLikeEnabled = contentLikeEnabled,
+        marketingEventEnabled = marketingEventEnabled
     )

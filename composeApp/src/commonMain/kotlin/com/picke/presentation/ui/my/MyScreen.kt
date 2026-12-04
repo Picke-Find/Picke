@@ -55,6 +55,7 @@ private val menuTitles: List<StringResource> = listOf(
 
 @Composable
 fun MyScreen(
+    onNavigateToSetting: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyViewModel = koinViewModel()
 ) {
@@ -65,6 +66,8 @@ fun MyScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                MyUiEvent.NavigateToSetting -> onNavigateToSetting()
+
                 MyUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
         }
@@ -104,7 +107,7 @@ private fun MyContent(
                 PickeTopAppBarAction(
                     icon = Res.drawable.ic_setting,
                     contentDescription = stringResource(Res.string.my_setting),
-                    onClick = {}
+                    onClick = { onAction(MyUiAction.SettingClick) }
                 )
             }
         )
