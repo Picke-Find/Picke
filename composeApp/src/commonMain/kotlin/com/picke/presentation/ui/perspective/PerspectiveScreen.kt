@@ -321,12 +321,13 @@ private fun PerspectiveFilterSection(
     val allTabTitle = stringResource(Res.string.comment_tab_all)
 
     val tabs = listOf(allTabTitle) + voteOptions.map { it.title }
+    val tabOptionIds = listOf(null) + voteOptions.map { it.optionId }
 
     Column(modifier = modifier) {
         PickeTabBar(
             tabs = tabs,
-            selectedTab = selectedOption?.title ?: allTabTitle,
-            onTabSelected = { tab -> onOptionSelect(voteOptions.find { it.title == tab }?.optionId) },
+            selectedTabIndex = tabOptionIds.indexOf(selectedOption?.optionId),
+            onTabSelected = { index -> onOptionSelect(tabOptionIds[index]) },
             isScrollable = tabs.size > MAX_FIXED_TAB_COUNT
         )
 

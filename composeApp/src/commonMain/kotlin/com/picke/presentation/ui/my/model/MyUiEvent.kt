@@ -4,5 +4,11 @@ sealed interface MyUiEvent {
 
     data object NavigateToSetting : MyUiEvent
 
+    data object NavigateToPoint : MyUiEvent
+
+    data object NavigateToDiscussionHistory : MyUiEvent
+
+    data object NavigateToContentHistory : MyUiEvent
+
     data object ShowLoadFailedToast : MyUiEvent
 }

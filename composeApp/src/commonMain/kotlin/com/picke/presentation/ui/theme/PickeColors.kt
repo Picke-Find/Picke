@@ -90,6 +90,7 @@ class PickeColors {
     val cardBaseBorderDefault: Color = ComponentColorTokens.cardBaseBorderDefault
     val cardBaseTextTitle: Color = ComponentColorTokens.cardBaseTextTitle
     val cardBaseTextDecription: Color = ComponentColorTokens.cardBaseTextDecription
+    val cardBaseTextBody: Color = ComponentColorTokens.cardBaseTextBody
     val cardOpinionBackgroundDefault: Color = ComponentColorTokens.cardOpinionBackgroundDefault
     val checkboxBackgroundDefault: Color = ComponentColorTokens.checkboxBackgroundDefault
     val checkboxBackgroundSelected: Color = ComponentColorTokens.checkboxBackgroundSelected
@@ -159,6 +160,7 @@ class PickeColors {
     val colorTextInverse: Color = ModeColorTokens.colorTextInverse
     val colorTextPrimary: Color = ModeColorTokens.colorTextPrimary
     val colorIconInverse: Color = ModeColorTokens.colorIconInverse
+    val colorIconPrimary: Color = ModeColorTokens.colorIconPrimary
     val colorElementWhite: Color = ModeColorTokens.colorElementWhite
     val colorElementPrimary: Color = ModeColorTokens.colorElementPrimary
     val colorElementPrimaryLight: Color = ModeColorTokens.colorElementPrimaryLight

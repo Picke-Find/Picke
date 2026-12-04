@@ -8,9 +8,13 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiModel
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
+import com.picke.presentation.ui.my.point.model.PointCreditType
+import com.picke.presentation.ui.my.point.model.PointHistoryUiModel
 import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
@@ -304,5 +308,64 @@ object DummyData {
         newCommentEnabled = true,
         contentLikeEnabled = false,
         marketingEventEnabled = false
+    )
+
+    val dummyPointHistories = listOf(
+        PointHistoryUiModel(
+            creditType = PointCreditType.BATTLE_ENTRY,
+            amount = 5,
+            isEarned = false,
+            dateText = "2026.04.10"
+        ),
+        PointHistoryUiModel(
+            creditType = PointCreditType.BEST_COMMENT,
+            amount = 15,
+            isEarned = true,
+            dateText = "2026.04.09"
+        ),
+        PointHistoryUiModel(
+            creditType = PointCreditType.TODAY_CREDIT,
+            amount = 5,
+            isEarned = true,
+            dateText = "2026.04.08"
+        )
+    )
+
+    val dummyDiscussionHistories = listOf(
+        DiscussionHistoryUiModel(
+            battleId = 1L,
+            category = "철학",
+            title = "안락사 도입, 찬성 vs 반대",
+            summary = "삶의 끝을 스스로 정할 권리가 있는지, 생명을 지켜야 할 사회의 책임이 먼저인지 이야기합니다.",
+            dateText = "2026.03.11"
+        ),
+        DiscussionHistoryUiModel(
+            battleId = 2L,
+            category = null,
+            title = "인공지능이 쓴 글도 창작물일까",
+            summary = null,
+            dateText = "2026.03.09"
+        )
+    )
+
+    val dummyContentHistories = listOf(
+        ContentHistoryUiModel(
+            perspectiveId = 1L,
+            profileImageUrl = null,
+            nickname = "생각하는 올빼미",
+            optionTitle = "찬성",
+            content = "스스로 삶의 끝을 정할 권리도 존중받아야 한다고 생각해요. 다만 충분한 상담과 절차가 먼저 갖춰져야 합니다.",
+            likeCount = 12,
+            createdAt = "2026-11-30T12:00:00"
+        ),
+        ContentHistoryUiModel(
+            perspectiveId = 2L,
+            profileImageUrl = null,
+            nickname = "조용한 고양이",
+            optionTitle = null,
+            content = "창작의 기준이 사람의 의도에 있다면 도구가 무엇이든 상관없지 않을까요?",
+            likeCount = 0,
+            createdAt = "2026-11-29T09:30:00"
+        )
     )
 }

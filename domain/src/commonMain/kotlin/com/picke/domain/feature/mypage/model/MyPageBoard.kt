@@ -1,37 +1,35 @@
 package com.picke.domain.feature.mypage.model
 
+import com.picke.domain.common.model.CursorPageBoard
+
 // 1. 내 배틀 기록
-data class MyBattleRecordItem(
-    val battleId: String,
-    val recordId: String,
-    val voteSide: String, // "PRO" or "CON"
-    val category: String,
+data class DiscussionHistoryItem(
+    val battleId: Long,
+    val recordId: Long,
+    val voteSide: String?, // "PRO" or "CON"
+    val category: String?,
     val title: String,
-    val summary: String,
+    val summary: String?,
     val createdAt: String
 )
 
-data class MyBattleRecordPage(
-    val items: List<MyBattleRecordItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias DiscussionHistoryPage = CursorPageBoard<DiscussionHistoryItem>
 
-// 2. 내 활동 (댓글, 좋아요)
-data class MyContentActivityAuthor(
+// 2. 내 콘텐츠 활동 (댓글, 좋아요)
+data class ContentHistoryAuthor(
     val userTag: String,
     val nickname: String,
-    val characterType: String,
-    val characterImageUrl: String
+    val characterType: String?,
+    val characterImageUrl: String?
 )
 
-data class MyContentActivityItem(
-    val activityId: String,
+data class ContentHistoryItem(
+    val activityId: Long,
     val activityType: String, // "COMMENT", "PERSPECTIVE" or "LIKE" (activity_type=COMMENT 조회 시 댓글과 관점이 함께 내려온다)
-    val perspectiveId: String,
-    val battleId: String,
-    val battleTitle: String,
-    val author: MyContentActivityAuthor,
+    val perspectiveId: Long,
+    val battleId: Long,
+    val battleTitle: String?,
+    val author: ContentHistoryAuthor,
     val voteSide: String?,
     val optionTitle: String?,
     val content: String,
@@ -39,11 +37,7 @@ data class MyContentActivityItem(
     val createdAt: String
 )
 
-data class MyContentActivityPage(
-    val items: List<MyContentActivityItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias ContentHistoryPage = CursorPageBoard<ContentHistoryItem>
 
 // 3. 마이페이지 메인 정보
 data class MyProfile(
@@ -125,8 +119,8 @@ data class MyRecapBoard(
     val preferenceReport: PreferenceReport
 )
 
-// 8. 내 크레딧 내역
-data class CreditHistoryItem(
+// 8. 내 포인트 내역
+data class PointHistoryItem(
     val id: Long,
     val creditType: String,
     val amount: Int,
@@ -134,8 +128,4 @@ data class CreditHistoryItem(
     val createdAt: String
 )
 
-data class CreditHistoryPage(
-    val items: List<CreditHistoryItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias PointHistoryPage = CursorPageBoard<PointHistoryItem>

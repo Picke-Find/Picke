@@ -132,16 +132,13 @@ private fun ExploreFilterSection(
     onSortSelect: (ExploreSort) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val categoryTitles = ExploreCategory.entries.associateWith { stringResource(it.titleRes()) }
+    val categoryTitles = ExploreCategory.entries.map { stringResource(it.titleRes()) }
 
     Column(modifier = modifier) {
         PickeTabBar(
-            tabs = categoryTitles.values.toList(),
-            selectedTab = categoryTitles.getValue(selectedCategory),
-            onTabSelected = { tab ->
-                val category = categoryTitles.entries.find { it.value == tab }?.key
-                if (category != null) onCategorySelect(category)
-            },
+            tabs = categoryTitles,
+            selectedTabIndex = selectedCategory.ordinal,
+            onTabSelected = { index -> onCategorySelect(ExploreCategory.entries[index]) },
             modifier = Modifier.padding(horizontal = SpacingTokens.s16),
             size = PickeTabBarSize.SMALL
         )

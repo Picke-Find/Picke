@@ -169,6 +169,35 @@
     <string name="my_menu_notice">공지방 · 이벤트</string>
     <string name="my_menu_ticket">클래스 이용권</string>
 
+    <!-- 포인트 내역 -->
+    <string name="point_title">포인트 내역</string>
+    <string name="point_empty">아직 포인트 내역이 없습니다</string>
+    <string name="point_amount_earned">+ %1$dP</string>
+    <string name="point_amount_used">- %1$dP</string>
+    <string name="point_earned">적립</string>
+    <string name="point_used">사용</string>
+    <string name="point_type_today_credit">출석 체크</string>
+    <string name="point_type_attendance_streak">연속 출석 보상</string>
+    <string name="point_type_default_credit">가입 축하 포인트</string>
+    <string name="point_type_battle_entry">배틀 참여</string>
+    <string name="point_type_majority_win">다수결 보상</string>
+    <string name="point_type_best_comment">베스트 댓글 보상</string>
+    <string name="point_type_free_charge">무료 충전</string>
+    <string name="point_type_topic_suggest">배틀 제안</string>
+    <string name="point_type_topic_adopted">제안 배틀 채택</string>
+    <string name="point_type_unknown">포인트 내역</string>
+    <string name="point_proposal">배틀 제안</string>
+    <string name="point_proposal_dialog_title">나만의 배틀을 제안해주세요</string>
+    <string name="point_proposal_dialog_message">-30P를 사용해 원하는 주제를 제안하고,\n채택되면 +100P를 돌려받아요.</string>
+    <string name="point_proposal_dialog_confirm">뒤로가기</string>
+    <string name="point_proposal_dialog_dismiss">제안하기</string>
+    <string name="discussion_history_empty">아직 참여한 배틀이 없습니다</string>
+    <string name="discussion_history_tag">#%1$s</string>
+    <string name="content_history_tab_comment">내 댓글</string>
+    <string name="content_history_tab_like">좋아요</string>
+    <string name="content_history_empty_comment">아직 작성한 댓글이나 관점이 없습니다</string>
+    <string name="content_history_empty_like">아직 좋아요를 누른 콘텐츠가 없습니다</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>

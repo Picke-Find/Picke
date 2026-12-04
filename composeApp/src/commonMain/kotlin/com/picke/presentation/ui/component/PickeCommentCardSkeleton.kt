@@ -1,5 +1,7 @@
 package com.picke.presentation.ui.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,13 +36,27 @@ private object PickeCommentCardSkeletonDimens {
 }
 
 @Composable
-fun PickeCommentCardSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+fun PickeCommentCardSkeleton(
+    modifier: Modifier = Modifier,
+    style: PickeCommentCardStyle = PickeCommentCardStyle.DIVIDER
+) {
+    val appearance = style.appearance()
+
+    val outlineModifier = if (appearance.border != null) {
+        Modifier
+            .background(PickeTheme.colors.colorSurfaceWhite, appearance.shape)
+            .border(appearance.border, appearance.shape)
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(outlineModifier)
+    ) {
         Column(
-            modifier = Modifier.padding(
-                horizontal = SpacingTokens.s16,
-                vertical = SpacingTokens.s12
-            ),
+            modifier = Modifier.padding(appearance.contentPadding),
             verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8)
         ) {
             Row(
@@ -91,10 +107,12 @@ fun PickeCommentCardSkeleton(modifier: Modifier = Modifier) {
             )
         }
 
-        HorizontalDivider(
-            thickness = ComponentNumberTokens.borderWidthRegular,
-            color = PickeTheme.colors.colorDividerBeige
-        )
+        if (appearance.hasDivider) {
+            HorizontalDivider(
+                thickness = ComponentNumberTokens.borderWidthRegular,
+                color = PickeTheme.colors.colorDividerBeige
+            )
+        }
     }
 }
 
@@ -103,5 +121,22 @@ fun PickeCommentCardSkeleton(modifier: Modifier = Modifier) {
 private fun PickeCommentCardSkeletonPreview() {
     PickeTheme {
         PickeCommentCardSkeleton()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PickeCommentCardSkeletonOutlinedPreview() {
+    PickeTheme {
+        Column(
+            modifier = Modifier
+                .background(PickeTheme.colors.backgroundBeige)
+                .padding(SpacingTokens.s16),
+            verticalArrangement = Arrangement.spacedBy(SpacingTokens.s12)
+        ) {
+            repeat(2) {
+                PickeCommentCardSkeleton(style = PickeCommentCardStyle.OUTLINED)
+            }
+        }
     }
 }

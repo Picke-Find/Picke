@@ -36,11 +36,13 @@ import org.jetbrains.compose.resources.stringResource
 private object PickeConfirmDialogDimens {
     val headingCornerRadius = 6.dp
     val bodyButtonVerticalPadding = 17.dp
+    val titleMessageSpacing = 10.dp
 }
 
 enum class PickeConfirmDialogStyle {
     HEADING,
-    BODY
+    BODY,
+    BODY_PRIMARY
 }
 
 private class PickeConfirmDialogAppearance(
@@ -64,6 +66,7 @@ fun PickeConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
     confirmText: String = stringResource(Res.string.dialog_confirm),
     dismissText: String = stringResource(Res.string.dialog_dismiss),
     style: PickeConfirmDialogStyle = PickeConfirmDialogStyle.HEADING,
@@ -84,15 +87,32 @@ fun PickeConfirmDialog(
                 modifier = Modifier.padding(top = appearance.contentTopPadding),
                 verticalArrangement = Arrangement.spacedBy(appearance.contentSpacing)
             ) {
-                Text(
-                    text = message,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SpacingTokens.s20),
-                    color = appearance.messageColor,
-                    textAlign = appearance.messageAlign,
-                    style = appearance.messageStyle
-                )
+                    verticalArrangement = Arrangement.spacedBy(
+                        PickeConfirmDialogDimens.titleMessageSpacing
+                    )
+                ) {
+                    if (title != null) {
+                        Text(
+                            text = title,
+                            modifier = Modifier.fillMaxWidth(),
+                            color = appearance.messageColor,
+                            textAlign = appearance.messageAlign,
+                            style = PickeTheme.typography.bodyLgBold
+                        )
+                    }
+
+                    Text(
+                        text = message,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = appearance.messageColor,
+                        textAlign = appearance.messageAlign,
+                        style = appearance.messageStyle
+                    )
+                }
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Box(
@@ -168,6 +188,26 @@ private fun PickeConfirmDialogStyle.appearance(): PickeConfirmDialogAppearance =
             dismissTextColor = PickeTheme.colors.colorTextInverse
         )
     }
+
+    PickeConfirmDialogStyle.BODY_PRIMARY -> {
+        PickeConfirmDialogAppearance(
+            cornerRadius = RadiusTokens.default,
+            borderColor = PickeTheme.colors.primary500,
+            contentTopPadding = SpacingTokens.s20,
+            contentSpacing = SpacingTokens.s16,
+            messageColor = PickeTheme.colors.primary800,
+            messageAlign = TextAlign.Center,
+            messageStyle = PickeTheme.typography.bodySmMedium,
+            buttonPadding = PaddingValues(
+                horizontal = SpacingTokens.s12,
+                vertical = PickeConfirmDialogDimens.bodyButtonVerticalPadding
+            ),
+            confirmBackgroundColor = PickeTheme.colors.secondary50,
+            confirmTextColor = PickeTheme.colors.primary800,
+            dismissBackgroundColor = PickeTheme.colors.primary500,
+            dismissTextColor = PickeTheme.colors.secondary50
+        )
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
@@ -195,6 +235,22 @@ private fun PickeConfirmDialogBodyPreview() {
             confirmText = "네, 로그아웃합니다",
             dismissText = "그대로 있을게요",
             style = PickeConfirmDialogStyle.BODY
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun PickeConfirmDialogBodyPrimaryPreview() {
+    PickeTheme {
+        PickeConfirmDialog(
+            message = "-30P를 사용해 원하는 주제를 제안하고,\n채택되면 +100P를 돌려받아요.",
+            onConfirm = {},
+            onDismiss = {},
+            title = "나만의 배틀을 제안해주세요",
+            confirmText = "뒤로가기",
+            dismissText = "제안하기",
+            style = PickeConfirmDialogStyle.BODY_PRIMARY
         )
     }
 }

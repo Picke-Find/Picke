@@ -6,5 +6,11 @@ sealed interface MyUiAction {
 
     data object SettingClick : SideEffectOnly
 
+    data object PointClick : SideEffectOnly
+
+    data object DiscussionHistoryClick : SideEffectOnly
+
+    data object ContentHistoryClick : SideEffectOnly
+
     data object Refresh : MyUiAction
 }

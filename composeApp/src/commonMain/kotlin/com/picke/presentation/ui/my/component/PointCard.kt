@@ -28,13 +28,13 @@ import com.picke.resources.my_point
 import com.picke.resources.my_point_symbol
 import org.jetbrains.compose.resources.stringResource
 
-private object CreditCardDimens {
+private object PointCardDimens {
     val pointSymbolSize = 24.dp
 }
 
 @Composable
-fun CreditCard(
-    credit: Int,
+fun PointCard(
+    point: Int,
     onClick: () -> Unit,
     onChargeClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -57,7 +57,7 @@ fun CreditCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(CreditCardDimens.pointSymbolSize)
+                    .size(PointCardDimens.pointSymbolSize)
                     .background(color = PickeTheme.colors.secondary300, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -75,7 +75,7 @@ fun CreditCard(
                     style = PickeTheme.typography.bodyXxsSemiBold
                 )
                 Text(
-                    text = credit.toString(),
+                    text = point.toString(),
                     color = PickeTheme.colors.textSecondary,
                     style = PickeTheme.typography.bodyXxsSemiBold
                 )
@@ -95,10 +95,10 @@ fun CreditCard(
 
 @Preview(showBackground = true)
 @Composable
-private fun CreditCardPreview() {
+private fun PointCardPreview() {
     PickeTheme {
-        CreditCard(
-            credit = 240,
+        PointCard(
+            point = 240,
             onClick = {},
             onChargeClick = {}
         )

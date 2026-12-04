@@ -44,6 +44,12 @@ class MyViewModel(
         when (action) {
             MyUiAction.SettingClick -> sendEvent(MyUiEvent.NavigateToSetting)
 
+            MyUiAction.PointClick -> sendEvent(MyUiEvent.NavigateToPoint)
+
+            MyUiAction.DiscussionHistoryClick -> sendEvent(MyUiEvent.NavigateToDiscussionHistory)
+
+            MyUiAction.ContentHistoryClick -> sendEvent(MyUiEvent.NavigateToContentHistory)
+
             MyUiAction.Refresh -> refresh(state)
         }
     }
