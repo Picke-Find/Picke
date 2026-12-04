@@ -10,5 +10,7 @@ sealed interface MyUiAction {
 
     data object DiscussionHistoryClick : SideEffectOnly
 
+    data object ContentHistoryClick : SideEffectOnly
+
     data object Refresh : MyUiAction
 }

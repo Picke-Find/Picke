@@ -48,6 +48,8 @@ class MyViewModel(
 
             MyUiAction.DiscussionHistoryClick -> sendEvent(MyUiEvent.NavigateToDiscussionHistory)
 
+            MyUiAction.ContentHistoryClick -> sendEvent(MyUiEvent.NavigateToContentHistory)
+
             MyUiAction.Refresh -> refresh(state)
         }
     }

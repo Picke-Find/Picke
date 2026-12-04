@@ -10,7 +10,7 @@ import com.picke.domain.feature.mypage.model.ProfileUpdateBoard
 
 interface MyPageRepository {
     suspend fun getMyBattleRecords(cursor: String?, size: Int): Result<MyBattleRecordPage>
-    suspend fun getMyContentActivities(offset: Int?, size: Int, activityType: String?): Result<MyContentActivityPage>
+    suspend fun getMyContentActivities(cursor: String?, size: Int, activityType: String): Result<MyContentActivityPage>
     suspend fun getMyPageInfo(): Result<MyPageInfoBoard>
     suspend fun getNotificationSettings(): Result<NotificationSettingsBoard>
     suspend fun updateNotificationSettings(settings: NotificationSettingsBoard): Result<NotificationSettingsBoard>

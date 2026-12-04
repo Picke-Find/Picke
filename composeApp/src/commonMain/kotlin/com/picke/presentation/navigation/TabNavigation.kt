@@ -10,7 +10,8 @@ private val bottomBarTabByRoute = mapOf(
     AppRoute.Setting.route to BottomNavItem.My,
     AppRoute.SettingAlarm.route to BottomNavItem.My,
     AppRoute.Point.route to BottomNavItem.My,
-    AppRoute.DiscussionHistory.route to BottomNavItem.My
+    AppRoute.DiscussionHistory.route to BottomNavItem.My,
+    AppRoute.ContentHistory.route to BottomNavItem.My
 )
 
 fun NavController.navigateToTab(item: BottomNavItem) {

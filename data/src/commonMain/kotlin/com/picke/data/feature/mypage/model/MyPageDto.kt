@@ -6,6 +6,9 @@ import com.picke.domain.feature.mypage.model.CreditHistoryItem
 import com.picke.domain.feature.mypage.model.CreditHistoryPage
 import com.picke.domain.feature.mypage.model.MyBattleRecordItem
 import com.picke.domain.feature.mypage.model.MyBattleRecordPage
+import com.picke.domain.feature.mypage.model.MyContentActivityAuthor
+import com.picke.domain.feature.mypage.model.MyContentActivityItem
+import com.picke.domain.feature.mypage.model.MyContentActivityPage
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyPhilosopher
 import com.picke.domain.feature.mypage.model.MyProfile
@@ -86,6 +89,36 @@ data class MyBattleRecordPageResponseDto(
 )
 
 @Serializable
+data class MyContentActivityAuthorDto(
+    val userTag: String,
+    val nickname: String?,
+    val characterType: String?,
+    val characterImageUrl: String?
+)
+
+@Serializable
+data class MyContentActivityItemDto(
+    val activityId: String,
+    val activityType: String,
+    val perspectiveId: String,
+    val battleId: String,
+    val battleTitle: String?,
+    val author: MyContentActivityAuthorDto,
+    val voteSide: String?,
+    val optionTitle: String?,
+    val content: String,
+    val likeCount: Int,
+    val createdAt: String
+)
+
+@Serializable
+data class MyContentActivityPageResponseDto(
+    val items: List<MyContentActivityItemDto>,
+    val nextOffset: Int?,
+    val hasNext: Boolean
+)
+
+@Serializable
 data class CreditHistoryItemDto(
     val id: Long,
     val creditType: String,
@@ -161,6 +194,36 @@ private fun MyBattleRecordItemDto.toDomainModel(): MyBattleRecordItem =
         title = title,
         summary = summary,
         createdAt = createdAt
+    )
+
+fun MyContentActivityPageResponseDto.toDomainModel(): MyContentActivityPage =
+    MyContentActivityPage(
+        items = items.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
+        nextCursor = nextOffset?.toString(),
+        hasNext = hasNext
+    )
+
+private fun MyContentActivityItemDto.toDomainModel(): MyContentActivityItem =
+    MyContentActivityItem(
+        activityId = activityId.toLongOrNull().requireField("MyContentActivityItemDto.activityId"),
+        activityType = activityType,
+        perspectiveId = perspectiveId.toLongOrNull().requireField("MyContentActivityItemDto.perspectiveId"),
+        battleId = battleId.toLongOrNull().requireField("MyContentActivityItemDto.battleId"),
+        battleTitle = battleTitle,
+        author = author.toDomainModel(),
+        voteSide = voteSide,
+        optionTitle = optionTitle,
+        content = content,
+        likeCount = likeCount,
+        createdAt = createdAt
+    )
+
+private fun MyContentActivityAuthorDto.toDomainModel(): MyContentActivityAuthor =
+    MyContentActivityAuthor(
+        userTag = userTag,
+        nickname = nickname.requireField("MyContentActivityAuthorDto.nickname"),
+        characterType = characterType,
+        characterImageUrl = characterImageUrl
     )
 
 fun CreditHistoryPageResponseDto.toDomainModel(): CreditHistoryPage =

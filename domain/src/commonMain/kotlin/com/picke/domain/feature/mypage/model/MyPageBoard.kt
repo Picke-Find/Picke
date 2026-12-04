@@ -19,16 +19,16 @@ typealias MyBattleRecordPage = CursorPageBoard<MyBattleRecordItem>
 data class MyContentActivityAuthor(
     val userTag: String,
     val nickname: String,
-    val characterType: String,
-    val characterImageUrl: String
+    val characterType: String?,
+    val characterImageUrl: String?
 )
 
 data class MyContentActivityItem(
-    val activityId: String,
+    val activityId: Long,
     val activityType: String, // "COMMENT", "PERSPECTIVE" or "LIKE" (activity_type=COMMENT 조회 시 댓글과 관점이 함께 내려온다)
-    val perspectiveId: String,
-    val battleId: String,
-    val battleTitle: String,
+    val perspectiveId: Long,
+    val battleId: Long,
+    val battleTitle: String?,
     val author: MyContentActivityAuthor,
     val voteSide: String?,
     val optionTitle: String?,
@@ -37,11 +37,7 @@ data class MyContentActivityItem(
     val createdAt: String
 )
 
-data class MyContentActivityPage(
-    val items: List<MyContentActivityItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias MyContentActivityPage = CursorPageBoard<MyContentActivityItem>
 
 // 3. 마이페이지 메인 정보
 data class MyProfile(

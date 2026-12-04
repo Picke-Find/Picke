@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.my.content.ContentHistoryScreen
 import com.picke.presentation.ui.my.discussion.DiscussionHistoryScreen
 import com.picke.presentation.ui.my.point.PointScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
@@ -26,6 +27,7 @@ fun NavGraphBuilder.myGraph(
                 onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
                 onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
                 onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory.route) },
+                onNavigateToContentHistory = { navController.navigate(AppRoute.ContentHistory.route) },
                 modifier = contentModifier
             )
         }
@@ -83,6 +85,21 @@ fun NavGraphBuilder.myGraph(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToPerspective = { battleId ->
                     navController.navigate(AppRoute.Perspective.createRoute(battleId))
+                },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.ContentHistory.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            ContentHistoryScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToComment = { perspectiveId ->
+                    navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
                 },
                 modifier = contentModifier
             )
