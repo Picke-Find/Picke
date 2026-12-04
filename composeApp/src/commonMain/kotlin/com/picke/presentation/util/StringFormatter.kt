@@ -5,6 +5,7 @@ import kotlin.math.roundToInt
 
 private const val THOUSANDS_GROUP_SIZE = 3
 private const val SECONDS_PER_MINUTE = 60
+private const val SERVER_DATE_LENGTH = 10
 
 fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
@@ -31,3 +32,5 @@ fun formatRate(rate: Float): String {
 }
 
 fun formatMinutes(durationSeconds: Int): String = (durationSeconds / SECONDS_PER_MINUTE).toString()
+
+fun formatDate(serverDateTime: String): String = serverDateTime.take(SERVER_DATE_LENGTH).replace('-', '.')

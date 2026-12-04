@@ -1,6 +1,8 @@
 package com.picke.data.feature.mypage.model
 
 import com.picke.data.common.error.requireField
+import com.picke.domain.feature.mypage.model.CreditHistoryItem
+import com.picke.domain.feature.mypage.model.CreditHistoryPage
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyPhilosopher
 import com.picke.domain.feature.mypage.model.MyProfile
@@ -62,6 +64,22 @@ data class UpdateNotificationSettingsRequestDto(
     val marketingEventEnabled: Boolean
 )
 
+@Serializable
+data class CreditHistoryItemDto(
+    val id: Long,
+    val creditType: String,
+    val amount: Int,
+    val referenceId: Long,
+    val createdAt: String
+)
+
+@Serializable
+data class CreditHistoryPageResponseDto(
+    val items: List<CreditHistoryItemDto>,
+    val nextOffset: Int?,
+    val hasNext: Boolean
+)
+
 fun MyPageInfoDto.toDomainModel(): MyPageInfoBoard =
     MyPageInfoBoard(
         profile = profile.toDomainModel(),
@@ -104,4 +122,20 @@ fun NotificationSettingsDto.toDomainModel(): NotificationSettingsBoard =
         newCommentEnabled = newCommentEnabled,
         contentLikeEnabled = contentLikeEnabled,
         marketingEventEnabled = marketingEventEnabled
+    )
+
+fun CreditHistoryPageResponseDto.toDomainModel(): CreditHistoryPage =
+    CreditHistoryPage(
+        items = items.map { it.toDomainModel() },
+        nextCursor = nextOffset?.toString(),
+        hasNext = hasNext
+    )
+
+private fun CreditHistoryItemDto.toDomainModel(): CreditHistoryItem =
+    CreditHistoryItem(
+        id = id,
+        creditType = creditType,
+        amount = amount,
+        referenceId = referenceId,
+        createdAt = createdAt
     )

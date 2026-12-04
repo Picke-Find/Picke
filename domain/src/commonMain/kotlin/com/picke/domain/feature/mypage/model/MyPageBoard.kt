@@ -1,5 +1,7 @@
 package com.picke.domain.feature.mypage.model
 
+import com.picke.domain.common.model.CursorPageBoard
+
 // 1. 내 배틀 기록
 data class MyBattleRecordItem(
     val battleId: String,
@@ -134,8 +136,4 @@ data class CreditHistoryItem(
     val createdAt: String
 )
 
-data class CreditHistoryPage(
-    val items: List<CreditHistoryItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias CreditHistoryPage = CursorPageBoard<CreditHistoryItem>

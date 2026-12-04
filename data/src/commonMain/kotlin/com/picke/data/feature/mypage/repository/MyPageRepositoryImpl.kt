@@ -18,7 +18,6 @@ private const val MY_BATTLE_RECORD_NOT_MIGRATED = "내 배틀 기록 화면을 �
 private const val MY_CONTENT_ACTIVITY_NOT_MIGRATED = "내 콘텐츠 활동 화면을 옮길 때 구현"
 private const val PROFILE_EDIT_NOT_MIGRATED = "프로필 수정 화면을 옮길 때 구현"
 private const val PHILOSOPHER_TYPE_NOT_MIGRATED = "나의 철학자 유형 화면을 옮길 때 구현"
-private const val CREDIT_HISTORY_NOT_MIGRATED = "포인트 내역 화면을 옮길 때 구현"
 
 internal class MyPageRepositoryImpl(
     private val myPageApi: MyPageApi
@@ -70,6 +69,13 @@ internal class MyPageRepositoryImpl(
 
     override suspend fun getMyRecap(): Result<MyRecapBoard> = TODO(PHILOSOPHER_TYPE_NOT_MIGRATED)
 
-    override suspend fun getCreditHistory(offset: Int?, size: Int): Result<CreditHistoryPage> =
-        TODO(CREDIT_HISTORY_NOT_MIGRATED)
+    override suspend fun getCreditHistory(cursor: String?, size: Int): Result<CreditHistoryPage> =
+        apiCall {
+            myPageApi.getCreditHistory(
+                offset = cursor?.toInt(),
+                size = size
+            )
+                .toResult("포인트 내역을 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 }

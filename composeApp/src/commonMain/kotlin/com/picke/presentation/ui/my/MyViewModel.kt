@@ -44,6 +44,8 @@ class MyViewModel(
         when (action) {
             MyUiAction.SettingClick -> sendEvent(MyUiEvent.NavigateToSetting)
 
+            MyUiAction.CreditClick -> sendEvent(MyUiEvent.NavigateToPoint)
+
             MyUiAction.Refresh -> refresh(state)
         }
     }

@@ -6,7 +6,7 @@ import com.picke.domain.feature.mypage.repository.MyPageRepository
 class GetCreditHistoryUseCase(
     private val myPageRepository: MyPageRepository
 ) {
-    suspend operator fun invoke(offset: Int?, size: Int): Result<CreditHistoryPage> {
-        return myPageRepository.getCreditHistory(offset, size)
+    suspend operator fun invoke(cursor: String?, size: Int): Result<CreditHistoryPage> {
+        return myPageRepository.getCreditHistory(cursor, size)
     }
 }

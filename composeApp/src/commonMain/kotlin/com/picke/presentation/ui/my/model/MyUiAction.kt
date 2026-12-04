@@ -6,5 +6,7 @@ sealed interface MyUiAction {
 
     data object SettingClick : SideEffectOnly
 
+    data object CreditClick : SideEffectOnly
+
     data object Refresh : MyUiAction
 }

@@ -16,5 +16,5 @@ interface MyPageRepository {
     suspend fun updateNotificationSettings(settings: NotificationSettingsBoard): Result<NotificationSettingsBoard>
     suspend fun updateProfile(nickname: String, characterType: String): Result<ProfileUpdateBoard>
     suspend fun getMyRecap(): Result<MyRecapBoard>
-    suspend fun getCreditHistory(offset: Int?, size: Int): Result<CreditHistoryPage>
+    suspend fun getCreditHistory(cursor: String?, size: Int): Result<CreditHistoryPage>
 }

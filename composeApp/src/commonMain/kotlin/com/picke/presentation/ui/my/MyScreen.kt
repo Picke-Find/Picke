@@ -56,6 +56,7 @@ private val menuTitles: List<StringResource> = listOf(
 @Composable
 fun MyScreen(
     onNavigateToSetting: () -> Unit,
+    onNavigateToPoint: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyViewModel = koinViewModel()
 ) {
@@ -67,6 +68,8 @@ fun MyScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 MyUiEvent.NavigateToSetting -> onNavigateToSetting()
+
+                MyUiEvent.NavigateToPoint -> onNavigateToPoint()
 
                 MyUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
@@ -128,7 +131,10 @@ private fun MyContent(
                     uiState.isLoading -> MySkeleton()
 
                     myPage != null -> {
-                        MyProfileSection(myPage = myPage)
+                        MyProfileSection(
+                            myPage = myPage,
+                            onCreditClick = { onAction(MyUiAction.CreditClick) }
+                        )
 
                         Spacer(modifier = Modifier.height(SpacingTokens.s16))
                         MyMenuSection()
@@ -150,6 +156,7 @@ private fun MyContent(
 @Composable
 private fun MyProfileSection(
     myPage: MyPageUiModel,
+    onCreditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.padding(horizontal = SpacingTokens.s16)) {
@@ -162,7 +169,7 @@ private fun MyProfileSection(
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
         CreditCard(
             credit = myPage.currentPoint,
-            onClick = {},
+            onClick = onCreditClick,
             onChargeClick = {}
         )
 

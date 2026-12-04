@@ -169,6 +169,24 @@
     <string name="my_menu_notice">공지방 · 이벤트</string>
     <string name="my_menu_ticket">클래스 이용권</string>
 
+    <!-- 포인트 내역 -->
+    <string name="point_title">포인트 내역</string>
+    <string name="point_empty">아직 포인트 내역이 없습니다</string>
+    <string name="point_amount_earned">+ %1$dP</string>
+    <string name="point_amount_used">- %1$dP</string>
+    <string name="point_earned">적립</string>
+    <string name="point_used">사용</string>
+    <string name="point_type_today_credit">출석 체크</string>
+    <string name="point_type_attendance_streak">연속 출석 보상</string>
+    <string name="point_type_default_credit">가입 축하 포인트</string>
+    <string name="point_type_battle_entry">배틀 참여</string>
+    <string name="point_type_majority_win">다수결 보상</string>
+    <string name="point_type_best_comment">베스트 댓글 보상</string>
+    <string name="point_type_free_charge">무료 충전</string>
+    <string name="point_type_topic_suggest">배틀 제안</string>
+    <string name="point_type_topic_adopted">제안 배틀 채택</string>
+    <string name="point_type_unknown">포인트 내역</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>
