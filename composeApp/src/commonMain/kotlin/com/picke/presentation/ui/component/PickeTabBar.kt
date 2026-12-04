@@ -39,8 +39,8 @@ enum class PickeTabBarSize {
 @Composable
 fun PickeTabBar(
     tabs: List<String>,
-    selectedTab: String,
-    onTabSelected: (String) -> Unit,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     isScrollable: Boolean = false,
     size: PickeTabBarSize = PickeTabBarSize.MEDIUM
@@ -56,11 +56,11 @@ fun PickeTabBar(
             .bottomBorder(color = borderColor, width = ComponentNumberTokens.borderWidthRegular)
             .then(scrollModifier)
     ) {
-        tabs.forEach { tab ->
+        tabs.forEachIndexed { index, tab ->
             PickeTab(
                 text = tab,
-                isSelected = tab == selectedTab,
-                onClick = { onTabSelected(tab) },
+                isSelected = index == selectedTabIndex,
+                onClick = { onTabSelected(index) },
                 modifier = if (isScrollable) Modifier else Modifier.weight(1f),
                 size = size,
                 horizontalPadding = if (isScrollable) SpacingTokens.s16 else SpacingTokens.s8
@@ -124,7 +124,7 @@ private fun PickeTabBarPreview() {
     PickeTheme {
         PickeTabBar(
             tabs = listOf("전체", "변기는 변기다", "예술이다"),
-            selectedTab = "전체",
+            selectedTabIndex = 0,
             onTabSelected = {}
         )
     }
@@ -136,7 +136,7 @@ private fun PickeTabBarScrollablePreview() {
     PickeTheme {
         PickeTabBar(
             tabs = listOf("전체", "철학", "사회", "문학", "과학", "예술", "역사"),
-            selectedTab = "사회",
+            selectedTabIndex = 2,
             onTabSelected = {},
             isScrollable = true
         )
@@ -149,7 +149,7 @@ private fun PickeTabBarSmallPreview() {
     PickeTheme {
         PickeTabBar(
             tabs = listOf("전체", "철학", "문학", "예술", "과학", "사회", "역사"),
-            selectedTab = "전체",
+            selectedTabIndex = 0,
             onTabSelected = {},
             size = PickeTabBarSize.SMALL
         )
