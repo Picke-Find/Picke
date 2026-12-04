@@ -186,6 +186,11 @@
     <string name="point_type_topic_suggest">배틀 제안</string>
     <string name="point_type_topic_adopted">제안 배틀 채택</string>
     <string name="point_type_unknown">포인트 내역</string>
+    <string name="point_proposal">배틀 제안</string>
+    <string name="point_proposal_dialog_title">나만의 배틀을 제안해주세요</string>
+    <string name="point_proposal_dialog_message">-30P를 사용해 원하는 주제를 제안하고,\n채택되면 +100P를 돌려받아요.</string>
+    <string name="point_proposal_dialog_confirm">뒤로가기</string>
+    <string name="point_proposal_dialog_dismiss">제안하기</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>

@@ -19,7 +19,10 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.my.point.component.PointHistoryCard
 import com.picke.presentation.ui.my.point.component.PointSkeleton
@@ -31,7 +34,13 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.ic_point
 import com.picke.resources.point_empty
+import com.picke.resources.point_proposal
+import com.picke.resources.point_proposal_dialog_confirm
+import com.picke.resources.point_proposal_dialog_dismiss
+import com.picke.resources.point_proposal_dialog_message
+import com.picke.resources.point_proposal_dialog_title
 import com.picke.resources.point_title
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
@@ -81,7 +90,14 @@ private fun PointContent(
             title = PickeTopAppBarTitle.Center(stringResource(Res.string.point_title)),
             onBackClick = { onAction(PointUiAction.BackClick) },
             titleColor = PickeTheme.colors.textSubtler
-        )
+        ) {
+            PickeTopAppBarAction(
+                icon = Res.drawable.ic_point,
+                contentDescription = stringResource(Res.string.point_proposal),
+                onClick = { onAction(PointUiAction.ProposalClick) },
+                tint = PickeTheme.colors.colorIconPrimary
+            )
+        }
 
         PointListSection(
             histories = histories,
@@ -90,6 +106,19 @@ private fun PointContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+        )
+    }
+
+    if (uiState.isProposalDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.point_proposal_dialog_message),
+            onConfirm = { onAction(PointUiAction.ProposalDismiss) },
+            onDismiss = { onAction(PointUiAction.ProposalConfirm) },
+            title = stringResource(Res.string.point_proposal_dialog_title),
+            confirmText = stringResource(Res.string.point_proposal_dialog_confirm),
+            dismissText = stringResource(Res.string.point_proposal_dialog_dismiss),
+            style = PickeConfirmDialogStyle.BODY_PRIMARY,
+            onDismissRequest = { onAction(PointUiAction.ProposalDismiss) }
         )
     }
 }

@@ -47,6 +47,8 @@ class PointViewModel(
 
     private fun handleSideEffect(state: PointUiState, action: PointUiAction) {
         when (action) {
+            is PointUiAction.StateOnly -> Unit
+
             PointUiAction.BackClick -> sendEvent(PointUiEvent.NavigateBack)
 
             PointUiAction.Refresh -> refresh(state)
