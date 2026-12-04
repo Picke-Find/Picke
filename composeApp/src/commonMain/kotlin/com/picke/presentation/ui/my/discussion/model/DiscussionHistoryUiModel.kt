@@ -4,7 +4,6 @@ import com.picke.domain.feature.mypage.model.MyBattleRecordItem
 import com.picke.presentation.util.formatDate
 
 data class DiscussionHistoryUiModel(
-    val recordId: Long,
     val battleId: Long,
     val category: String?,
     val title: String,
@@ -14,7 +13,6 @@ data class DiscussionHistoryUiModel(
 
 fun MyBattleRecordItem.toUiModel(): DiscussionHistoryUiModel =
     DiscussionHistoryUiModel(
-        recordId = recordId,
         battleId = battleId,
         category = category,
         title = title,

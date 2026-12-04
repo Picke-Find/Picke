@@ -3,7 +3,6 @@ package com.picke.presentation.ui.my.content.model
 import com.picke.domain.feature.mypage.model.MyContentActivityItem
 
 data class ContentHistoryUiModel(
-    val activityId: Long,
     val perspectiveId: Long,
     val profileImageUrl: String?,
     val nickname: String,
@@ -15,7 +14,6 @@ data class ContentHistoryUiModel(
 
 fun MyContentActivityItem.toUiModel(): ContentHistoryUiModel =
     ContentHistoryUiModel(
-        activityId = activityId,
         perspectiveId = perspectiveId,
         profileImageUrl = author.characterImageUrl,
         nickname = author.nickname,

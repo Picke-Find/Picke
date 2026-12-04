@@ -312,21 +312,18 @@ object DummyData {
 
     val dummyPointHistories = listOf(
         PointHistoryUiModel(
-            id = 1L,
             creditType = PointCreditType.BATTLE_ENTRY,
             amount = 5,
             isEarned = false,
             dateText = "2026.04.10"
         ),
         PointHistoryUiModel(
-            id = 2L,
             creditType = PointCreditType.BEST_COMMENT,
             amount = 15,
             isEarned = true,
             dateText = "2026.04.09"
         ),
         PointHistoryUiModel(
-            id = 3L,
             creditType = PointCreditType.TODAY_CREDIT,
             amount = 5,
             isEarned = true,
@@ -336,7 +333,6 @@ object DummyData {
 
     val dummyDiscussionHistories = listOf(
         DiscussionHistoryUiModel(
-            recordId = 1L,
             battleId = 1L,
             category = "철학",
             title = "안락사 도입, 찬성 vs 반대",
@@ -344,7 +340,6 @@ object DummyData {
             dateText = "2026.03.11"
         ),
         DiscussionHistoryUiModel(
-            recordId = 2L,
             battleId = 2L,
             category = null,
             title = "인공지능이 쓴 글도 창작물일까",
@@ -355,7 +350,6 @@ object DummyData {
 
     val dummyContentHistories = listOf(
         ContentHistoryUiModel(
-            activityId = 1L,
             perspectiveId = 1L,
             profileImageUrl = null,
             nickname = "생각하는 올빼미",
@@ -365,7 +359,6 @@ object DummyData {
             createdAt = "2026-11-30T12:00:00"
         ),
         ContentHistoryUiModel(
-            activityId = 2L,
             perspectiveId = 2L,
             profileImageUrl = null,
             nickname = "조용한 고양이",
