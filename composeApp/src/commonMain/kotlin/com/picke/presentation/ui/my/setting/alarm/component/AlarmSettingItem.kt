@@ -27,10 +27,6 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
-import com.picke.resources.Res
-import com.picke.resources.setting_alarm_new_battle_desc
-import com.picke.resources.setting_alarm_new_battle_title
-import org.jetbrains.compose.resources.stringResource
 
 private object AlarmSettingItemDimens {
     val toggleWidth = 40.dp
@@ -133,8 +129,8 @@ private fun AlarmToggle(
 private fun AlarmSettingItemCheckedPreview() {
     PickeTheme {
         AlarmSettingItem(
-            title = stringResource(Res.string.setting_alarm_new_battle_title),
-            description = stringResource(Res.string.setting_alarm_new_battle_desc),
+            title = "새 배틀 알림",
+            description = "관심 분야의 새로운 배틀이 열리면 알려드려요",
             isChecked = true,
             onCheckedChange = {}
         )
@@ -146,8 +142,8 @@ private fun AlarmSettingItemCheckedPreview() {
 private fun AlarmSettingItemUncheckedPreview() {
     PickeTheme {
         AlarmSettingItem(
-            title = stringResource(Res.string.setting_alarm_new_battle_title),
-            description = stringResource(Res.string.setting_alarm_new_battle_desc),
+            title = "새 배틀 알림",
+            description = "관심 분야의 새로운 배틀이 열리면 알려드려요",
             isChecked = false,
             onCheckedChange = {}
         )
