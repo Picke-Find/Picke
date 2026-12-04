@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content
+package com.picke.presentation.ui.my.contenthistory
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,13 +22,13 @@ import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.pagingItems
-import com.picke.presentation.ui.my.content.component.ContentHistoryCard
-import com.picke.presentation.ui.my.content.component.ContentHistorySkeleton
-import com.picke.presentation.ui.my.content.model.ContentHistoryTab
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiAction
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiEvent
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiModel
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiState
+import com.picke.presentation.ui.my.contenthistory.component.ContentHistoryCard
+import com.picke.presentation.ui.my.contenthistory.component.ContentHistorySkeleton
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryTab
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiAction
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiEvent
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiState
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData

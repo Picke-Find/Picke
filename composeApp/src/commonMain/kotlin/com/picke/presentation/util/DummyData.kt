@@ -8,8 +8,8 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiModel
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiModel
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel

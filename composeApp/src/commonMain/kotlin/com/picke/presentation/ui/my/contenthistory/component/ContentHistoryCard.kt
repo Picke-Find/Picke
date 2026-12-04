@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content.component
+package com.picke.presentation.ui.my.contenthistory.component
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
@@ -8,7 +8,7 @@ import com.picke.presentation.ui.component.PickeBadge
 import com.picke.presentation.ui.component.PickeCommentCard
 import com.picke.presentation.ui.component.PickeCommentCardStyle
 import com.picke.presentation.ui.component.PickeIconCount
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiModel
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData

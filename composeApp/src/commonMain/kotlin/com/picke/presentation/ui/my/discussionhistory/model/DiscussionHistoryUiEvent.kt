@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion.model
+package com.picke.presentation.ui.my.discussionhistory.model
 
 sealed interface DiscussionHistoryUiEvent {
 

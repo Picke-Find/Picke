@@ -65,8 +65,8 @@ import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
-import com.picke.presentation.ui.my.content.ContentHistoryViewModel
-import com.picke.presentation.ui.my.discussion.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
+import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
 import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker

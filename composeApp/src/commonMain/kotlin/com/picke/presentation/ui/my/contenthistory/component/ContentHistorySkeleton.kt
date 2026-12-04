@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content.component
+package com.picke.presentation.ui.my.contenthistory.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

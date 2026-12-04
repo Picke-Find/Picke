@@ -1,8 +1,8 @@
-package com.picke.presentation.ui.my.discussion
+package com.picke.presentation.ui.my.discussionhistory
 
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryMutation
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiAction
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiState
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryMutation
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiAction
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiState
 
 internal fun reduce(
     state: DiscussionHistoryUiState,

@@ -1,8 +1,8 @@
-package com.picke.presentation.ui.my.content
+package com.picke.presentation.ui.my.contenthistory
 
-import com.picke.presentation.ui.my.content.model.ContentHistoryMutation
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiAction
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiState
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryMutation
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiAction
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiState
 
 internal fun reduce(
     state: ContentHistoryUiState,

@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content
+package com.picke.presentation.ui.my.contenthistory
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,13 +6,13 @@ import androidx.paging.PagingData
 import com.picke.domain.feature.mypage.usecase.GetContentHistoryUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
-import com.picke.presentation.ui.my.content.model.ContentHistoryMutation
-import com.picke.presentation.ui.my.content.model.ContentHistoryTab
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiAction
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiEvent
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiModel
-import com.picke.presentation.ui.my.content.model.ContentHistoryUiState
-import com.picke.presentation.ui.my.content.model.toUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryMutation
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryTab
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiAction
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiEvent
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiModel
+import com.picke.presentation.ui.my.contenthistory.model.ContentHistoryUiState
+import com.picke.presentation.ui.my.contenthistory.model.toUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content.model
+package com.picke.presentation.ui.my.contenthistory.model
 
 internal sealed interface ContentHistoryMutation {
 

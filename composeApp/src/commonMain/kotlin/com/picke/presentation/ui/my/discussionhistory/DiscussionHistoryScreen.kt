@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion
+package com.picke.presentation.ui.my.discussionhistory
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,12 +21,12 @@ import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.pagingItems
-import com.picke.presentation.ui.my.discussion.component.DiscussionHistoryCard
-import com.picke.presentation.ui.my.discussion.component.DiscussionHistorySkeleton
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiAction
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiEvent
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiModel
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiState
+import com.picke.presentation.ui.my.discussionhistory.component.DiscussionHistoryCard
+import com.picke.presentation.ui.my.discussionhistory.component.DiscussionHistorySkeleton
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiAction
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiEvent
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiState
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData

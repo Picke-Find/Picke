@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.content.model
+package com.picke.presentation.ui.my.contenthistory.model
 
 data class ContentHistoryUiState(
     val isRefreshing: Boolean = false,

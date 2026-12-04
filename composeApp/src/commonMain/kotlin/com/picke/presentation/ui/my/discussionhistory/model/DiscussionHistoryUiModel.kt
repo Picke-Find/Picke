@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion.model
+package com.picke.presentation.ui.my.discussionhistory.model
 
 import com.picke.domain.feature.mypage.model.DiscussionHistoryItem
 import com.picke.presentation.util.formatDate

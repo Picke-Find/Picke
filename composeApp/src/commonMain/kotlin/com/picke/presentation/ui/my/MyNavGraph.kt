@@ -7,8 +7,8 @@ import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
-import com.picke.presentation.ui.my.content.ContentHistoryScreen
-import com.picke.presentation.ui.my.discussion.DiscussionHistoryScreen
+import com.picke.presentation.ui.my.contenthistory.ContentHistoryScreen
+import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryScreen
 import com.picke.presentation.ui.my.point.PointScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen

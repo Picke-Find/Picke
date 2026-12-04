@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion.component
+package com.picke.presentation.ui.my.discussionhistory.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.component.PickeBadge
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiModel
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens

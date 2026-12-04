@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion
+package com.picke.presentation.ui.my.discussionhistory
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,12 +6,12 @@ import androidx.paging.PagingData
 import com.picke.domain.feature.mypage.usecase.GetDiscussionHistoryUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryMutation
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiAction
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiEvent
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiModel
-import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiState
-import com.picke.presentation.ui.my.discussion.model.toUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryMutation
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiAction
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiEvent
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiModel
+import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiState
+import com.picke.presentation.ui.my.discussionhistory.model.toUiModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

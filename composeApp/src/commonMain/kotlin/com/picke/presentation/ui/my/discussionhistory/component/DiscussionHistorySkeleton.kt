@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.discussion.component
+package com.picke.presentation.ui.my.discussionhistory.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
