@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.my.point.model
 
-import com.picke.domain.feature.mypage.model.CreditHistoryItem
+import com.picke.domain.feature.mypage.model.PointHistoryItem
 import com.picke.presentation.util.formatDate
 import kotlin.math.absoluteValue
 
@@ -11,7 +11,7 @@ data class PointHistoryUiModel(
     val dateText: String
 )
 
-fun CreditHistoryItem.toUiModel(): PointHistoryUiModel =
+fun PointHistoryItem.toUiModel(): PointHistoryUiModel =
     PointHistoryUiModel(
         creditType = PointCreditType.from(creditType),
         amount = amount.absoluteValue,

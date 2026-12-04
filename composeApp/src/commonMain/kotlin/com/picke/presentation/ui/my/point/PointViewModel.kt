@@ -3,7 +3,7 @@ package com.picke.presentation.ui.my.point
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import com.picke.domain.feature.mypage.usecase.GetCreditHistoryUseCase
+import com.picke.domain.feature.mypage.usecase.GetPointHistoryUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.my.point.model.PointHistoryUiModel
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class PointViewModel(
-    private val getCreditHistoryUseCase: GetCreditHistoryUseCase
+    private val getPointHistoryUseCase: GetPointHistoryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PointUiState())
@@ -31,7 +31,7 @@ class PointViewModel(
     val uiEvent: Flow<PointUiEvent> = _uiEvent.receiveAsFlow()
 
     private val pagingLists = CursorPagingCache(viewModelScope) { _: Unit, cursor, size ->
-        val result = getCreditHistoryUseCase(cursor = cursor, size = size)
+        val result = getPointHistoryUseCase(cursor = cursor, size = size)
             .map { page -> page.toCursorPage { it.toUiModel() } }
         if (cursor == null) _uiState.update { reduce(it, PointMutation.HistoriesLoaded) }
         result

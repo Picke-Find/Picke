@@ -44,7 +44,7 @@ class MyViewModel(
         when (action) {
             MyUiAction.SettingClick -> sendEvent(MyUiEvent.NavigateToSetting)
 
-            MyUiAction.CreditClick -> sendEvent(MyUiEvent.NavigateToPoint)
+            MyUiAction.PointClick -> sendEvent(MyUiEvent.NavigateToPoint)
 
             MyUiAction.DiscussionHistoryClick -> sendEvent(MyUiEvent.NavigateToDiscussionHistory)
 

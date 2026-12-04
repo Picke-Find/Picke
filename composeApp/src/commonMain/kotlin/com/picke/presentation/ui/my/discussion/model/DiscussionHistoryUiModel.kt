@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.my.discussion.model
 
-import com.picke.domain.feature.mypage.model.MyBattleRecordItem
+import com.picke.domain.feature.mypage.model.DiscussionHistoryItem
 import com.picke.presentation.util.formatDate
 
 data class DiscussionHistoryUiModel(
@@ -11,7 +11,7 @@ data class DiscussionHistoryUiModel(
     val dateText: String
 )
 
-fun MyBattleRecordItem.toUiModel(): DiscussionHistoryUiModel =
+fun DiscussionHistoryItem.toUiModel(): DiscussionHistoryUiModel =
     DiscussionHistoryUiModel(
         battleId = battleId,
         category = category,

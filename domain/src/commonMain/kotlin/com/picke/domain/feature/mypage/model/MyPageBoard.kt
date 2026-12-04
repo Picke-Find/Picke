@@ -3,7 +3,7 @@ package com.picke.domain.feature.mypage.model
 import com.picke.domain.common.model.CursorPageBoard
 
 // 1. 내 배틀 기록
-data class MyBattleRecordItem(
+data class DiscussionHistoryItem(
     val battleId: Long,
     val recordId: Long,
     val voteSide: String?, // "PRO" or "CON"
@@ -13,23 +13,23 @@ data class MyBattleRecordItem(
     val createdAt: String
 )
 
-typealias MyBattleRecordPage = CursorPageBoard<MyBattleRecordItem>
+typealias DiscussionHistoryPage = CursorPageBoard<DiscussionHistoryItem>
 
 // 2. 내 활동 (댓글, 좋아요)
-data class MyContentActivityAuthor(
+data class ContentHistoryAuthor(
     val userTag: String,
     val nickname: String,
     val characterType: String?,
     val characterImageUrl: String?
 )
 
-data class MyContentActivityItem(
+data class ContentHistoryItem(
     val activityId: Long,
     val activityType: String, // "COMMENT", "PERSPECTIVE" or "LIKE" (activity_type=COMMENT 조회 시 댓글과 관점이 함께 내려온다)
     val perspectiveId: Long,
     val battleId: Long,
     val battleTitle: String?,
-    val author: MyContentActivityAuthor,
+    val author: ContentHistoryAuthor,
     val voteSide: String?,
     val optionTitle: String?,
     val content: String,
@@ -37,7 +37,7 @@ data class MyContentActivityItem(
     val createdAt: String
 )
 
-typealias MyContentActivityPage = CursorPageBoard<MyContentActivityItem>
+typealias ContentHistoryPage = CursorPageBoard<ContentHistoryItem>
 
 // 3. 마이페이지 메인 정보
 data class MyProfile(
@@ -120,7 +120,7 @@ data class MyRecapBoard(
 )
 
 // 8. 내 크레딧 내역
-data class CreditHistoryItem(
+data class PointHistoryItem(
     val id: Long,
     val creditType: String,
     val amount: Int,
@@ -128,4 +128,4 @@ data class CreditHistoryItem(
     val createdAt: String
 )
 
-typealias CreditHistoryPage = CursorPageBoard<CreditHistoryItem>
+typealias PointHistoryPage = CursorPageBoard<PointHistoryItem>

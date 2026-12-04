@@ -21,11 +21,11 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarAction
-import com.picke.presentation.ui.my.component.CreditCard
 import com.picke.presentation.ui.my.component.MyPageMenuItem
 import com.picke.presentation.ui.my.component.MyProfileInfo
 import com.picke.presentation.ui.my.component.MySkeleton
 import com.picke.presentation.ui.my.component.PhilosopherTypeCard
+import com.picke.presentation.ui.my.component.PointCard
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiEvent
@@ -131,7 +131,7 @@ private fun MyContent(
                     myPage != null -> {
                         MyProfileSection(
                             myPage = myPage,
-                            onCreditClick = { onAction(MyUiAction.CreditClick) }
+                            onPointClick = { onAction(MyUiAction.PointClick) }
                         )
 
                         Spacer(modifier = Modifier.height(SpacingTokens.s16))
@@ -154,7 +154,7 @@ private fun MyContent(
 @Composable
 private fun MyProfileSection(
     myPage: MyPageUiModel,
-    onCreditClick: () -> Unit,
+    onPointClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.padding(horizontal = SpacingTokens.s16)) {
@@ -165,9 +165,9 @@ private fun MyProfileSection(
         )
 
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
-        CreditCard(
-            credit = myPage.currentPoint,
-            onClick = onCreditClick,
+        PointCard(
+            point = myPage.currentPoint,
+            onClick = onPointClick,
             onChargeClick = {}
         )
 

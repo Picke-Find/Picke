@@ -1,9 +1,9 @@
 package com.picke.domain.feature.mypage.usecase
 
 data class MyPageUseCases(
-    val getCreditHistoryUseCase: GetCreditHistoryUseCase,
-    val getMyBattleRecordsUseCase: GetMyBattleRecordsUseCase,
-    val getMyContentActivitiesUseCase: GetMyContentActivitiesUseCase,
+    val getPointHistoryUseCase: GetPointHistoryUseCase,
+    val getDiscussionHistoryUseCase: GetDiscussionHistoryUseCase,
+    val getContentHistoryUseCase: GetContentHistoryUseCase,
     val getMyPageInfoUseCase: GetMyPageInfoUseCase,
     val getMyRecapUseCase: GetMyRecapUseCase,
     val getNotificationSettingsUseCase: GetNotificationSettingsUseCase,

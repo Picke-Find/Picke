@@ -5,12 +5,12 @@ import com.picke.data.common.network.apiCall
 import com.picke.data.feature.mypage.datasource.MyPageApi
 import com.picke.data.feature.mypage.model.UpdateNotificationSettingsRequestDto
 import com.picke.data.feature.mypage.model.toDomainModel
-import com.picke.domain.feature.mypage.model.CreditHistoryPage
-import com.picke.domain.feature.mypage.model.MyBattleRecordPage
-import com.picke.domain.feature.mypage.model.MyContentActivityPage
+import com.picke.domain.feature.mypage.model.ContentHistoryPage
+import com.picke.domain.feature.mypage.model.DiscussionHistoryPage
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyRecapBoard
 import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
+import com.picke.domain.feature.mypage.model.PointHistoryPage
 import com.picke.domain.feature.mypage.model.ProfileUpdateBoard
 import com.picke.domain.feature.mypage.repository.MyPageRepository
 
@@ -21,9 +21,9 @@ internal class MyPageRepositoryImpl(
     private val myPageApi: MyPageApi
 ) : MyPageRepository {
 
-    override suspend fun getMyBattleRecords(cursor: String?, size: Int): Result<MyBattleRecordPage> =
+    override suspend fun getDiscussionHistory(cursor: String?, size: Int): Result<DiscussionHistoryPage> =
         apiCall {
-            myPageApi.getMyBattleRecords(
+            myPageApi.getDiscussionHistory(
                 offset = cursor?.toInt(),
                 size = size
             )
@@ -31,12 +31,12 @@ internal class MyPageRepositoryImpl(
                 .map { it.toDomainModel() }
         }
 
-    override suspend fun getMyContentActivities(
+    override suspend fun getContentHistory(
         cursor: String?,
         size: Int,
         activityType: String
-    ): Result<MyContentActivityPage> = apiCall {
-        myPageApi.getMyContentActivities(
+    ): Result<ContentHistoryPage> = apiCall {
+        myPageApi.getContentHistory(
             offset = cursor?.toInt(),
             size = size,
             activityType = activityType
@@ -79,9 +79,9 @@ internal class MyPageRepositoryImpl(
 
     override suspend fun getMyRecap(): Result<MyRecapBoard> = TODO(PHILOSOPHER_TYPE_NOT_MIGRATED)
 
-    override suspend fun getCreditHistory(cursor: String?, size: Int): Result<CreditHistoryPage> =
+    override suspend fun getPointHistory(cursor: String?, size: Int): Result<PointHistoryPage> =
         apiCall {
-            myPageApi.getCreditHistory(
+            myPageApi.getPointHistory(
                 offset = cursor?.toInt(),
                 size = size
             )

@@ -1,11 +1,11 @@
 package com.picke.data.feature.mypage.datasource
 
 import com.picke.data.common.model.BaseResponse
-import com.picke.data.feature.mypage.model.CreditHistoryPageResponseDto
-import com.picke.data.feature.mypage.model.MyBattleRecordPageResponseDto
-import com.picke.data.feature.mypage.model.MyContentActivityPageResponseDto
+import com.picke.data.feature.mypage.model.ContentHistoryPageResponseDto
+import com.picke.data.feature.mypage.model.DiscussionHistoryPageResponseDto
 import com.picke.data.feature.mypage.model.MyPageInfoDto
 import com.picke.data.feature.mypage.model.NotificationSettingsDto
+import com.picke.data.feature.mypage.model.PointHistoryPageResponseDto
 import com.picke.data.feature.mypage.model.UpdateNotificationSettingsRequestDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -20,19 +20,19 @@ internal class MyPageApi(
     private val httpClient: HttpClient
 ) {
 
-    suspend fun getMyBattleRecords(
+    suspend fun getDiscussionHistory(
         offset: Int?,
         size: Int
-    ): BaseResponse<MyBattleRecordPageResponseDto> = httpClient.get("api/v1/me/battle-records") {
+    ): BaseResponse<DiscussionHistoryPageResponseDto> = httpClient.get("api/v1/me/battle-records") {
         parameter("offset", offset)
         parameter("size", size)
     }.body()
 
-    suspend fun getMyContentActivities(
+    suspend fun getContentHistory(
         offset: Int?,
         size: Int,
         activityType: String
-    ): BaseResponse<MyContentActivityPageResponseDto> = httpClient.get("api/v1/me/content-activities") {
+    ): BaseResponse<ContentHistoryPageResponseDto> = httpClient.get("api/v1/me/content-activities") {
         parameter("offset", offset)
         parameter("size", size)
         parameter("activity_type", activityType)
@@ -50,10 +50,10 @@ internal class MyPageApi(
             setBody(request)
         }.body()
 
-    suspend fun getCreditHistory(
+    suspend fun getPointHistory(
         offset: Int?,
         size: Int
-    ): BaseResponse<CreditHistoryPageResponseDto> = httpClient.get("api/v1/me/credits/history") {
+    ): BaseResponse<PointHistoryPageResponseDto> = httpClient.get("api/v1/me/credits/history") {
         parameter("offset", offset)
         parameter("size", size)
     }.body()

@@ -3,7 +3,7 @@ package com.picke.presentation.ui.my.content
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import com.picke.domain.feature.mypage.usecase.GetMyContentActivitiesUseCase
+import com.picke.domain.feature.mypage.usecase.GetContentHistoryUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.my.content.model.ContentHistoryMutation
@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class ContentHistoryViewModel(
-    private val getMyContentActivitiesUseCase: GetMyContentActivitiesUseCase
+    private val getContentHistoryUseCase: GetContentHistoryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ContentHistoryUiState())
@@ -37,7 +37,7 @@ class ContentHistoryViewModel(
 
     private val pagingLists =
         CursorPagingCache(viewModelScope) { tab: ContentHistoryTab, cursor, size ->
-            val result = getMyContentActivitiesUseCase(
+            val result = getContentHistoryUseCase(
                 cursor = cursor,
                 size = size,
                 activityType = tab.apiValue

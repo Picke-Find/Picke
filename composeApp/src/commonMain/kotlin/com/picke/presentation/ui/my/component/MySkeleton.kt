@@ -33,7 +33,7 @@ private object MySkeletonDimens {
     val nicknameHeight = 20.dp
     val userTagWidth = 60.dp
     val userTagHeight = 14.dp
-    val creditCardHeight = 64.dp
+    val pointCardHeight = 64.dp
     val philosopherLabelWidth = 60.dp
     val philosopherLabelHeight = 14.dp
     val philosopherNameWidth = 100.dp
@@ -54,7 +54,7 @@ fun MySkeleton(modifier: Modifier = Modifier) {
         ProfileInfoSkeleton()
 
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
-        CreditCardSkeleton()
+        PointCardSkeleton()
 
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
         PhilosopherTypeCardSkeleton()
@@ -94,11 +94,11 @@ private fun ProfileInfoSkeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CreditCardSkeleton(modifier: Modifier = Modifier) {
+private fun PointCardSkeleton(modifier: Modifier = Modifier) {
     Spacer(
         modifier = modifier
             .fillMaxWidth()
-            .height(MySkeletonDimens.creditCardHeight)
+            .height(MySkeletonDimens.pointCardHeight)
             .clip(RoundedCornerShape(RadiusTokens.default))
             .shimmer()
     )

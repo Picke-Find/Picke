@@ -3,7 +3,7 @@ package com.picke.presentation.ui.my.discussion
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import com.picke.domain.feature.mypage.usecase.GetMyBattleRecordsUseCase
+import com.picke.domain.feature.mypage.usecase.GetDiscussionHistoryUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryMutation
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class DiscussionHistoryViewModel(
-    private val getMyBattleRecordsUseCase: GetMyBattleRecordsUseCase
+    private val getDiscussionHistoryUseCase: GetDiscussionHistoryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DiscussionHistoryUiState())
@@ -31,7 +31,7 @@ class DiscussionHistoryViewModel(
     val uiEvent: Flow<DiscussionHistoryUiEvent> = _uiEvent.receiveAsFlow()
 
     private val pagingLists = CursorPagingCache(viewModelScope) { _: Unit, cursor, size ->
-        val result = getMyBattleRecordsUseCase(cursor = cursor, size = size)
+        val result = getDiscussionHistoryUseCase(cursor = cursor, size = size)
             .map { page -> page.toCursorPage { it.toUiModel() } }
         if (cursor == null) {
             _uiState.update { reduce(it, DiscussionHistoryMutation.HistoriesLoaded) }
