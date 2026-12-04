@@ -41,22 +41,15 @@ import com.picke.resources.my_menu_notice
 import com.picke.resources.my_menu_ticket
 import com.picke.resources.my_setting
 import com.picke.resources.toast_load_failed
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private val menuTitles: List<StringResource> = listOf(
-    Res.string.my_menu_discussion,
-    Res.string.my_menu_content,
-    Res.string.my_menu_notice,
-    Res.string.my_menu_ticket
-)
 
 @Composable
 fun MyScreen(
     onNavigateToSetting: () -> Unit,
     onNavigateToPoint: () -> Unit,
+    onNavigateToDiscussionHistory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyViewModel = koinViewModel()
 ) {
@@ -70,6 +63,8 @@ fun MyScreen(
                 MyUiEvent.NavigateToSetting -> onNavigateToSetting()
 
                 MyUiEvent.NavigateToPoint -> onNavigateToPoint()
+
+                MyUiEvent.NavigateToDiscussionHistory -> onNavigateToDiscussionHistory()
 
                 MyUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
@@ -137,7 +132,7 @@ private fun MyContent(
                         )
 
                         Spacer(modifier = Modifier.height(SpacingTokens.s16))
-                        MyMenuSection()
+                        MyMenuSection(onAction = onAction)
                     }
 
                     else -> {
@@ -182,14 +177,27 @@ private fun MyProfileSection(
 }
 
 @Composable
-private fun MyMenuSection(modifier: Modifier = Modifier) {
+private fun MyMenuSection(
+    onAction: (MyUiAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
-        menuTitles.forEach { title ->
-            MyPageMenuItem(
-                title = stringResource(title),
-                onClick = {}
-            )
-        }
+        MyPageMenuItem(
+            title = stringResource(Res.string.my_menu_discussion),
+            onClick = { onAction(MyUiAction.DiscussionHistoryClick) }
+        )
+        MyPageMenuItem(
+            title = stringResource(Res.string.my_menu_content),
+            onClick = {}
+        )
+        MyPageMenuItem(
+            title = stringResource(Res.string.my_menu_notice),
+            onClick = {}
+        )
+        MyPageMenuItem(
+            title = stringResource(Res.string.my_menu_ticket),
+            onClick = {}
+        )
     }
 }
 

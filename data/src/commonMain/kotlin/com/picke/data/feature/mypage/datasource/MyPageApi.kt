@@ -2,6 +2,7 @@ package com.picke.data.feature.mypage.datasource
 
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.mypage.model.CreditHistoryPageResponseDto
+import com.picke.data.feature.mypage.model.MyBattleRecordPageResponseDto
 import com.picke.data.feature.mypage.model.MyPageInfoDto
 import com.picke.data.feature.mypage.model.NotificationSettingsDto
 import com.picke.data.feature.mypage.model.UpdateNotificationSettingsRequestDto
@@ -17,6 +18,14 @@ import io.ktor.http.contentType
 internal class MyPageApi(
     private val httpClient: HttpClient
 ) {
+
+    suspend fun getMyBattleRecords(
+        offset: Int?,
+        size: Int
+    ): BaseResponse<MyBattleRecordPageResponseDto> = httpClient.get("api/v1/me/battle-records") {
+        parameter("offset", offset)
+        parameter("size", size)
+    }.body()
 
     suspend fun getMyPageInfo(): BaseResponse<MyPageInfoDto> =
         httpClient.get("api/v1/me/mypage").body()

@@ -38,6 +38,7 @@ import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.mypage.usecase.GetCreditHistoryUseCase
+import com.picke.domain.feature.mypage.usecase.GetMyBattleRecordsUseCase
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
 import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
@@ -63,6 +64,7 @@ import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
+import com.picke.presentation.ui.my.discussion.DiscussionHistoryViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
 import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
@@ -129,6 +131,7 @@ private val useCaseModule = module {
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetCreditHistoryUseCase(get()) }
+    factory { GetMyBattleRecordsUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
@@ -169,6 +172,7 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getCreditHistoryUseCase = get()) }
+    viewModel { DiscussionHistoryViewModel(getMyBattleRecordsUseCase = get()) }
     viewModel {
         SettingViewModel(
             logoutUseCase = get(),

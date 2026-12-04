@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.my.discussion.DiscussionHistoryScreen
 import com.picke.presentation.ui.my.point.PointScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen
@@ -24,6 +25,7 @@ fun NavGraphBuilder.myGraph(
             MyScreen(
                 onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
                 onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
+                onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory.route) },
                 modifier = contentModifier
             )
         }
@@ -67,6 +69,21 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             PointScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.DiscussionHistory.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            DiscussionHistoryScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToPerspective = { battleId ->
+                    navController.navigate(AppRoute.Perspective.createRoute(battleId))
+                },
                 modifier = contentModifier
             )
         }

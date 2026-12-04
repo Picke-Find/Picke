@@ -8,5 +8,7 @@ sealed interface MyUiAction {
 
     data object CreditClick : SideEffectOnly
 
+    data object DiscussionHistoryClick : SideEffectOnly
+
     data object Refresh : MyUiAction
 }

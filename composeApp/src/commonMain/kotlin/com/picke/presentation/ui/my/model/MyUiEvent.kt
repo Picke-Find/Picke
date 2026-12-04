@@ -6,5 +6,7 @@ sealed interface MyUiEvent {
 
     data object NavigateToPoint : MyUiEvent
 
+    data object NavigateToDiscussionHistory : MyUiEvent
+
     data object ShowLoadFailedToast : MyUiEvent
 }

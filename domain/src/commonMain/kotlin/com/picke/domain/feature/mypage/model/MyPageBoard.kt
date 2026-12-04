@@ -4,20 +4,16 @@ import com.picke.domain.common.model.CursorPageBoard
 
 // 1. 내 배틀 기록
 data class MyBattleRecordItem(
-    val battleId: String,
-    val recordId: String,
-    val voteSide: String, // "PRO" or "CON"
-    val category: String,
+    val battleId: Long,
+    val recordId: Long,
+    val voteSide: String?, // "PRO" or "CON"
+    val category: String?,
     val title: String,
-    val summary: String,
+    val summary: String?,
     val createdAt: String
 )
 
-data class MyBattleRecordPage(
-    val items: List<MyBattleRecordItem>,
-    val nextOffset: Int?,
-    val hasNext: Boolean
-)
+typealias MyBattleRecordPage = CursorPageBoard<MyBattleRecordItem>
 
 // 2. 내 활동 (댓글, 좋아요)
 data class MyContentActivityAuthor(

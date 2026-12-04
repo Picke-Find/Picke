@@ -46,6 +46,8 @@ class MyViewModel(
 
             MyUiAction.CreditClick -> sendEvent(MyUiEvent.NavigateToPoint)
 
+            MyUiAction.DiscussionHistoryClick -> sendEvent(MyUiEvent.NavigateToDiscussionHistory)
+
             MyUiAction.Refresh -> refresh(state)
         }
     }

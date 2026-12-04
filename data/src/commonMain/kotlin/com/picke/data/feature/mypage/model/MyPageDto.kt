@@ -1,8 +1,11 @@
 package com.picke.data.feature.mypage.model
 
+import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.mypage.model.CreditHistoryItem
 import com.picke.domain.feature.mypage.model.CreditHistoryPage
+import com.picke.domain.feature.mypage.model.MyBattleRecordItem
+import com.picke.domain.feature.mypage.model.MyBattleRecordPage
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyPhilosopher
 import com.picke.domain.feature.mypage.model.MyProfile
@@ -65,6 +68,24 @@ data class UpdateNotificationSettingsRequestDto(
 )
 
 @Serializable
+data class MyBattleRecordItemDto(
+    val battleId: String,
+    val recordId: String,
+    val voteSide: String?,
+    val category: String?,
+    val title: String,
+    val summary: String?,
+    val createdAt: String
+)
+
+@Serializable
+data class MyBattleRecordPageResponseDto(
+    val items: List<MyBattleRecordItemDto>,
+    val nextOffset: Int?,
+    val hasNext: Boolean
+)
+
+@Serializable
 data class CreditHistoryItemDto(
     val id: Long,
     val creditType: String,
@@ -122,6 +143,24 @@ fun NotificationSettingsDto.toDomainModel(): NotificationSettingsBoard =
         newCommentEnabled = newCommentEnabled,
         contentLikeEnabled = contentLikeEnabled,
         marketingEventEnabled = marketingEventEnabled
+    )
+
+fun MyBattleRecordPageResponseDto.toDomainModel(): MyBattleRecordPage =
+    MyBattleRecordPage(
+        items = items.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
+        nextCursor = nextOffset?.toString(),
+        hasNext = hasNext
+    )
+
+private fun MyBattleRecordItemDto.toDomainModel(): MyBattleRecordItem =
+    MyBattleRecordItem(
+        battleId = battleId.toLongOrNull().requireField("MyBattleRecordItemDto.battleId"),
+        recordId = recordId.toLongOrNull().requireField("MyBattleRecordItemDto.recordId"),
+        voteSide = voteSide,
+        category = category,
+        title = title,
+        summary = summary,
+        createdAt = createdAt
     )
 
 fun CreditHistoryPageResponseDto.toDomainModel(): CreditHistoryPage =

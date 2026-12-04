@@ -8,6 +8,7 @@ import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
 import com.picke.presentation.ui.home.model.HomeNewBattleUiModel
 import com.picke.presentation.ui.home.model.HomeTrendingBattleUiModel
+import com.picke.presentation.ui.my.discussion.model.DiscussionHistoryUiModel
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
@@ -329,6 +330,25 @@ object DummyData {
             amount = 5,
             isEarned = true,
             dateText = "2026.04.08"
+        )
+    )
+
+    val dummyDiscussionHistories = listOf(
+        DiscussionHistoryUiModel(
+            recordId = 1L,
+            battleId = 1L,
+            category = "철학",
+            title = "안락사 도입, 찬성 vs 반대",
+            summary = "삶의 끝을 스스로 정할 권리가 있는지, 생명을 지켜야 할 사회의 책임이 먼저인지 이야기합니다.",
+            dateText = "2026.03.11"
+        ),
+        DiscussionHistoryUiModel(
+            recordId = 2L,
+            battleId = 2L,
+            category = null,
+            title = "인공지능이 쓴 글도 창작물일까",
+            summary = null,
+            dateText = "2026.03.09"
         )
     )
 }

@@ -60,7 +60,7 @@ class PointViewModel(
     }
 
     private fun refresh(state: PointUiState) {
-        if (!state.isRefreshEnabled) return
+        if (state.isRefreshing) return
 
         pagingLists.refresh(Unit)
     }

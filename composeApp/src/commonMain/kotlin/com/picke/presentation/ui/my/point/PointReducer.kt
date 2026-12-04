@@ -9,7 +9,7 @@ internal fun reduce(state: PointUiState, action: PointUiAction): PointUiState = 
 
     PointUiAction.ProposalClick -> state.copy(isProposalDialogVisible = true)
 
-    PointUiAction.Refresh -> if (state.isRefreshEnabled) state.copy(isRefreshing = true) else state
+    PointUiAction.Refresh -> if (!state.isRefreshing) state.copy(isRefreshing = true) else state
 
     PointUiAction.ProposalConfirm -> state.copy(isProposalDialogVisible = false)
 

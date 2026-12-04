@@ -14,7 +14,6 @@ import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
 import com.picke.domain.feature.mypage.model.ProfileUpdateBoard
 import com.picke.domain.feature.mypage.repository.MyPageRepository
 
-private const val MY_BATTLE_RECORD_NOT_MIGRATED = "내 배틀 기록 화면을 옮길 때 구현"
 private const val MY_CONTENT_ACTIVITY_NOT_MIGRATED = "내 콘텐츠 활동 화면을 옮길 때 구현"
 private const val PROFILE_EDIT_NOT_MIGRATED = "프로필 수정 화면을 옮길 때 구현"
 private const val PHILOSOPHER_TYPE_NOT_MIGRATED = "나의 철학자 유형 화면을 옮길 때 구현"
@@ -23,11 +22,15 @@ internal class MyPageRepositoryImpl(
     private val myPageApi: MyPageApi
 ) : MyPageRepository {
 
-    override suspend fun getMyBattleRecords(
-        offset: Int?,
-        size: Int,
-        voteSide: String?
-    ): Result<MyBattleRecordPage> = TODO(MY_BATTLE_RECORD_NOT_MIGRATED)
+    override suspend fun getMyBattleRecords(cursor: String?, size: Int): Result<MyBattleRecordPage> =
+        apiCall {
+            myPageApi.getMyBattleRecords(
+                offset = cursor?.toInt(),
+                size = size
+            )
+                .toResult("내 배틀 기록을 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getMyContentActivities(
         offset: Int?,

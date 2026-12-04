@@ -191,6 +191,8 @@
     <string name="point_proposal_dialog_message">-30P를 사용해 원하는 주제를 제안하고,\n채택되면 +100P를 돌려받아요.</string>
     <string name="point_proposal_dialog_confirm">뒤로가기</string>
     <string name="point_proposal_dialog_dismiss">제안하기</string>
+    <string name="discussion_history_empty">아직 참여한 배틀이 없습니다</string>
+    <string name="discussion_history_tag">#%1$s</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
