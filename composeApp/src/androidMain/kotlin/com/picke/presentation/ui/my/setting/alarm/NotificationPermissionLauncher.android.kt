@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 actual fun rememberNotificationPermissionLauncher(onResult: (Boolean) -> Unit): NotificationPermissionLauncher {
     val context = LocalContext.current
+
     val currentOnResult by rememberUpdatedState(onResult)
+
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             currentOnResult(isGranted)

@@ -18,6 +18,7 @@ private val AUTHORIZATION_OPTIONS =
 @Composable
 actual fun rememberNotificationPermissionLauncher(onResult: (Boolean) -> Unit): NotificationPermissionLauncher {
     val coroutineScope = rememberCoroutineScope()
+
     val currentOnResult by rememberUpdatedState(onResult)
 
     return remember(coroutineScope) {
