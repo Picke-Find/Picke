@@ -4,7 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -101,7 +104,10 @@ private fun SettingContent(
                 titleColor = PickeTheme.colors.textSubtler
             )
 
-            SettingMenuSection(onAction = onAction)
+            SettingMenuSection(
+                onAction = onAction,
+                modifier = Modifier.weight(1f)
+            )
         }
 
         if (uiState.isRequesting) {
@@ -126,7 +132,12 @@ private fun SettingMenuSection(
     onAction: (SettingUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.padding(top = SpacingTokens.s12)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(top = SpacingTokens.s12)
+    ) {
         if (isSettingAlarmMenuVisible()) {
             MyPageMenuItem(
                 title = stringResource(Res.string.my_setting_alarm),
