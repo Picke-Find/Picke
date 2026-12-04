@@ -15,7 +15,7 @@ data class DiscussionHistoryItem(
 
 typealias DiscussionHistoryPage = CursorPageBoard<DiscussionHistoryItem>
 
-// 2. 내 활동 (댓글, 좋아요)
+// 2. 내 콘텐츠 활동 (댓글, 좋아요)
 data class ContentHistoryAuthor(
     val userTag: String,
     val nickname: String,
@@ -119,7 +119,7 @@ data class MyRecapBoard(
     val preferenceReport: PreferenceReport
 )
 
-// 8. 내 크레딧 내역
+// 8. 내 포인트 내역
 data class PointHistoryItem(
     val id: Long,
     val creditType: String,
