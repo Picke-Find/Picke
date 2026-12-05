@@ -14,5 +14,7 @@ data class ClassTicketPreviewBoard(
     val capacity: Int,
     val registerBy: String,
     val usageMonths: Int,
+    val usageDays: Int?,
+    val usageLabel: String,
     val registeredByMe: Boolean
 )

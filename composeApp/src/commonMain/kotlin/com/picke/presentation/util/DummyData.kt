@@ -18,6 +18,7 @@ import com.picke.presentation.ui.my.point.model.PointHistoryUiModel
 import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiModel
 import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketUiModel
+import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -376,5 +377,10 @@ object DummyData {
         maxMemberCount = 30,
         startDateText = "2026.05.01",
         endDateText = "2026.10.31"
+    )
+
+    val dummyTicketPreview = TicketPreviewUiModel(
+        maxMemberCount = 30,
+        usageLabel = "6개월"
     )
 }

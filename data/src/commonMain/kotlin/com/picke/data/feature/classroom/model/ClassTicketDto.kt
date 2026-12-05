@@ -2,6 +2,7 @@ package com.picke.data.feature.classroom.model
 
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.classroom.model.ClassTicketBoard
+import com.picke.domain.feature.classroom.model.ClassTicketPreviewBoard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -24,4 +25,24 @@ fun ClassTicketResponseDto.toDomainModel(): ClassTicketBoard =
         expiresAt = expiresAt.requireField("ClassTicketResponseDto.expiresAt"),
         remainingDays = remainingDays,
         readGraceEndsAt = readGraceEndsAt
+    )
+
+@Serializable
+data class ClassTicketPreviewResponseDto(
+    val capacity: Int,
+    val registerBy: String,
+    val usageMonths: Int,
+    val usageDays: Int?,
+    val usageLabel: String,
+    val registeredByMe: Boolean
+)
+
+fun ClassTicketPreviewResponseDto.toDomainModel(): ClassTicketPreviewBoard =
+    ClassTicketPreviewBoard(
+        capacity = capacity,
+        registerBy = registerBy,
+        usageMonths = usageMonths,
+        usageDays = usageDays,
+        usageLabel = usageLabel,
+        registeredByMe = registeredByMe
     )

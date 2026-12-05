@@ -32,6 +32,7 @@ import com.picke.resources.Res
 import com.picke.resources.ticket_add_register
 import com.picke.resources.ticket_check_in_my_page
 import com.picke.resources.ticket_in_use
+import com.picke.resources.ticket_info_period_range
 import com.picke.resources.ticket_title
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
@@ -133,7 +134,14 @@ private fun TicketInUseSection(
         )
 
         tickets.forEach { ticket ->
-            TicketCard(ticket = ticket)
+            TicketCard(
+                maxMemberCount = ticket.maxMemberCount,
+                period = stringResource(
+                    Res.string.ticket_info_period_range,
+                    ticket.startDateText,
+                    ticket.endDateText
+                )
+            )
         }
     }
 }

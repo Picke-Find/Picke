@@ -34,8 +34,11 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun previewClassTicket(code: String): Result<ClassTicketPreviewBoard> =
-        TODO(TICKET_REGISTER_NOT_MIGRATED)
+    override suspend fun previewClassTicket(code: String): Result<ClassTicketPreviewBoard> = apiCall {
+        classroomApi.previewClassTicket(code)
+            .toResult("이용권 코드를 확인하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun registerClassTicket(code: String): Result<ClassTicketBoard> =
         TODO(TICKET_REGISTER_NOT_MIGRATED)

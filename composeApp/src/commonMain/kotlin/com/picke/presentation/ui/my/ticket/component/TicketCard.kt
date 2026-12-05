@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
-import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
@@ -30,23 +29,17 @@ import com.picke.resources.ticket_info_class_creation_value
 import com.picke.resources.ticket_info_member
 import com.picke.resources.ticket_info_member_value
 import com.picke.resources.ticket_info_period
-import com.picke.resources.ticket_info_period_range
 import com.picke.resources.ticket_name
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TicketCard(
-    ticket: TicketUiModel,
+    maxMemberCount: Int,
+    period: String,
     modifier: Modifier = Modifier
 ) {
     val textColor = PickeTheme.colors.textDefault
-
-    val period = stringResource(
-        Res.string.ticket_info_period_range,
-        ticket.startDateText,
-        ticket.endDateText
-    )
 
     val shape = RoundedCornerShape(RadiusTokens.default)
 
@@ -78,7 +71,7 @@ fun TicketCard(
                     tint = textColor
                 )
                 Text(
-                    text = stringResource(Res.string.ticket_name, ticket.maxMemberCount),
+                    text = stringResource(Res.string.ticket_name, maxMemberCount),
                     color = textColor,
                     style = PickeTheme.typography.bodyLgBold
                 )
@@ -100,7 +93,7 @@ fun TicketCard(
         ) {
             TicketInfoRow(
                 label = stringResource(Res.string.ticket_info_member),
-                value = stringResource(Res.string.ticket_info_member_value, ticket.maxMemberCount)
+                value = stringResource(Res.string.ticket_info_member_value, maxMemberCount)
             )
             TicketInfoRow(
                 label = stringResource(Res.string.ticket_info_period),
@@ -142,6 +135,10 @@ private fun TicketInfoRow(
 @Composable
 private fun TicketCardPreview() {
     PickeTheme {
-        TicketCard(ticket = DummyData.dummyTicket)
+        val ticket = DummyData.dummyTicket
+        TicketCard(
+            maxMemberCount = ticket.maxMemberCount,
+            period = "${ticket.startDateText} – ${ticket.endDateText}"
+        )
     }
 }

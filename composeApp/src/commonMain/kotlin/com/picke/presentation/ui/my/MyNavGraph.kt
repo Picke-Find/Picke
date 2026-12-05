@@ -14,6 +14,7 @@ import com.picke.presentation.ui.my.setting.SettingScreen
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawScreen
 import com.picke.presentation.ui.my.ticket.TicketScreen
+import com.picke.presentation.ui.my.ticket.ticketregister.TicketRegisterScreen
 
 fun NavGraphBuilder.myGraph(
     navController: NavController,
@@ -115,12 +116,31 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             TicketScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-                onNavigateToRegister = {},
+                onNavigateToRegister = { navController.navigate(AppRoute.TicketRegister.route) },
                 onReplaceWithRegister = {
-                    navController.popBackStack(AppRoute.Ticket.route, inclusive = true)
+                    navController.navigate(AppRoute.TicketRegister.route) {
+                        popUpTo(AppRoute.Ticket.route) { inclusive = true }
+                    }
                 },
                 onNavigateBackAfterLoadFailed = {
                     navController.popBackStack(AppRoute.Ticket.route, inclusive = true)
+                },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.TicketRegister.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            TicketRegisterScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToTicket = {
+                    navController.navigate(AppRoute.Ticket.route) {
+                        popUpTo(BottomNavItem.My.route)
+                    }
                 },
                 modifier = contentModifier
             )
