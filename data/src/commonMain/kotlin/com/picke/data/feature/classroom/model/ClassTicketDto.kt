@@ -28,6 +28,11 @@ fun ClassTicketResponseDto.toDomainModel(): ClassTicketBoard =
     )
 
 @Serializable
+data class ClassTicketRegisterRequestDto(
+    val code: String
+)
+
+@Serializable
 data class ClassTicketPreviewResponseDto(
     val capacity: Int,
     val registerBy: String,

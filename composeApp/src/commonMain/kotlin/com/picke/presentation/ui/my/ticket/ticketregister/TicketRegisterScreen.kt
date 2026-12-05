@@ -51,6 +51,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun TicketRegisterScreen(
     onNavigateBack: () -> Unit,
     onNavigateToTicket: () -> Unit,
+    onNavigateToRegisterComplete: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TicketRegisterViewModel = koinViewModel()
 ) {
@@ -69,6 +70,8 @@ fun TicketRegisterScreen(
                 TicketRegisterUiEvent.NavigateBack -> onNavigateBack()
 
                 TicketRegisterUiEvent.NavigateToTicket -> onNavigateToTicket()
+
+                TicketRegisterUiEvent.NavigateToRegisterComplete -> onNavigateToRegisterComplete()
             }
         }
     }
@@ -121,7 +124,7 @@ private fun TicketRegisterContent(
                     uiState.ticket?.let { ticket ->
                         TicketRegisterConfirmStep(
                             ticket = ticket,
-                            onRegisterClick = {}
+                            onRegisterClick = { onAction(TicketRegisterUiAction.RegisterClick) }
                         )
                     }
                 }

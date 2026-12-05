@@ -3,6 +3,7 @@ package com.picke.data.feature.classroom.repository
 import com.picke.data.common.model.toResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
 import com.picke.domain.feature.classroom.model.ClassBattleRecommendationBoard
@@ -21,7 +22,6 @@ import com.picke.domain.feature.classroom.model.ClassTopicVersionBoard
 import com.picke.domain.feature.classroom.model.MyClassBoard
 import com.picke.domain.feature.classroom.repository.ClassroomRepository
 
-private const val TICKET_REGISTER_NOT_MIGRATED = "이용권 등록 화면을 옮길 때 구현"
 private const val CLASSROOM_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
 
 internal class ClassroomRepositoryImpl(
@@ -34,14 +34,18 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun previewClassTicket(code: String): Result<ClassTicketPreviewBoard> = apiCall {
-        classroomApi.previewClassTicket(code)
-            .toResult("이용권 코드를 확인하지 못했습니다.")
+    override suspend fun previewClassTicket(code: String): Result<ClassTicketPreviewBoard> =
+        apiCall {
+            classroomApi.previewClassTicket(code)
+                .toResult("이용권 코드를 확인하지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
+
+    override suspend fun registerClassTicket(code: String): Result<ClassTicketBoard> = apiCall {
+        classroomApi.registerClassTicket(ClassTicketRegisterRequestDto(code))
+            .toResult("이용권을 등록하지 못했습니다.")
             .map { it.toDomainModel() }
     }
-
-    override suspend fun registerClassTicket(code: String): Result<ClassTicketBoard> =
-        TODO(TICKET_REGISTER_NOT_MIGRATED)
 
     override suspend fun getMyClasses(): Result<List<MyClassBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
 

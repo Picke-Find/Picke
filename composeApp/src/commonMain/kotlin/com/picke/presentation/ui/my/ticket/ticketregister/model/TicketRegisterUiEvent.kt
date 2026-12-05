@@ -5,4 +5,6 @@ sealed interface TicketRegisterUiEvent {
     data object NavigateBack : TicketRegisterUiEvent
 
     data object NavigateToTicket : TicketRegisterUiEvent
+
+    data object NavigateToRegisterComplete : TicketRegisterUiEvent
 }

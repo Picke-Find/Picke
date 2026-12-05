@@ -2,11 +2,16 @@ package com.picke.data.feature.classroom.datasource
 
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
+import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 internal class ClassroomApi(
     private val httpClient: HttpClient
@@ -18,5 +23,11 @@ internal class ClassroomApi(
     suspend fun previewClassTicket(code: String): BaseResponse<ClassTicketPreviewResponseDto> =
         httpClient.get("api/v1/class-tickets/preview") {
             parameter("code", code)
+        }.body()
+
+    suspend fun registerClassTicket(request: ClassTicketRegisterRequestDto): BaseResponse<ClassTicketResponseDto> =
+        httpClient.post("api/v1/class-tickets/register") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
 }

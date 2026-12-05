@@ -9,4 +9,7 @@ data class TicketRegisterUiState(
 ) {
     val isCodeCheckEnabled: Boolean
         get() = !isRequesting && code.isNotBlank()
+
+    val isRegisterEnabled: Boolean
+        get() = !isRequesting && ticket != null
 }

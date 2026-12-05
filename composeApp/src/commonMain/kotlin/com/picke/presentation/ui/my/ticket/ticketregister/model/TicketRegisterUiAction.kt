@@ -10,6 +10,8 @@ sealed interface TicketRegisterUiAction {
 
     data object CodeCheckClick : TicketRegisterUiAction
 
+    data object RegisterClick : TicketRegisterUiAction
+
     data object DialogBackClick : TicketRegisterUiAction
 
     data object DialogDismiss : StateOnly

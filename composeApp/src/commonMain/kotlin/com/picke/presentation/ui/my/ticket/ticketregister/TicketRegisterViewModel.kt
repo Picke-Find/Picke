@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.picke.domain.common.exception.ApiErrorException
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketErrorCode
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketRegisterDialog
@@ -25,7 +26,8 @@ import kotlinx.coroutines.launch
 
 class TicketRegisterViewModel(
     private val previewClassTicketUseCase: PreviewClassTicketUseCase,
-    private val getMyClassTicketUseCase: GetMyClassTicketUseCase
+    private val getMyClassTicketUseCase: GetMyClassTicketUseCase,
+    private val registerClassTicketUseCase: RegisterClassTicketUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TicketRegisterUiState())
@@ -47,6 +49,8 @@ class TicketRegisterViewModel(
             TicketRegisterUiAction.BackClick -> navigateBack(state)
 
             TicketRegisterUiAction.CodeCheckClick -> verifyCode(state)
+
+            TicketRegisterUiAction.RegisterClick -> registerTicket(state)
 
             TicketRegisterUiAction.DialogBackClick -> sendEvent(TicketRegisterUiEvent.NavigateBack)
         }
@@ -93,6 +97,16 @@ class TicketRegisterViewModel(
                 }
             }
             .onFailure { failRequest(TicketRegisterDialog.REGISTER_FAILED) }
+    }
+
+    private fun registerTicket(state: TicketRegisterUiState) {
+        if (!state.isRegisterEnabled) return
+
+        viewModelScope.launch {
+            registerClassTicketUseCase(state.code)
+                .onSuccess { sendEvent(TicketRegisterUiEvent.NavigateToRegisterComplete) }
+                .onFailure { exception -> failRequest(exception.toRegisterDialog()) }
+        }
     }
 
     private fun failRequest(dialog: TicketRegisterDialog) {

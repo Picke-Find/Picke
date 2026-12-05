@@ -17,6 +17,8 @@ internal fun reduce(
 
     TicketRegisterUiAction.CodeCheckClick -> if (state.isCodeCheckEnabled) state.copy(isRequesting = true) else state
 
+    TicketRegisterUiAction.RegisterClick -> if (state.isRegisterEnabled) state.copy(isRequesting = true) else state
+
     TicketRegisterUiAction.DialogBackClick -> state.copy(dialog = null)
 
     TicketRegisterUiAction.DialogDismiss -> state.copy(dialog = null)

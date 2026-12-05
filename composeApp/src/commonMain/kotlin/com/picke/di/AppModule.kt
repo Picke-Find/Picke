@@ -30,6 +30,7 @@ import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
@@ -76,6 +77,7 @@ import com.picke.presentation.ui.my.setting.alarm.SettingAlarmViewModel
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawViewModel
 import com.picke.presentation.ui.my.ticket.TicketViewModel
 import com.picke.presentation.ui.my.ticket.ticketregister.TicketRegisterViewModel
+import com.picke.presentation.ui.my.ticket.ticketregistercomplete.TicketRegisterCompleteViewModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
@@ -143,6 +145,7 @@ private val useCaseModule = module {
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
+    factory { RegisterClassTicketUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -206,8 +209,12 @@ private val presentationModule = module {
     viewModel {
         TicketRegisterViewModel(
             previewClassTicketUseCase = get(),
-            getMyClassTicketUseCase = get()
+            getMyClassTicketUseCase = get(),
+            registerClassTicketUseCase = get()
         )
+    }
+    viewModel {
+        TicketRegisterCompleteViewModel(getMyClassTicketUseCase = get())
     }
     viewModel {
         BattleRoutingViewModel(
