@@ -8,6 +8,7 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketErrorCode
+import com.picke.presentation.ui.my.ticket.model.toUiModel
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketRegisterDialog
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketRegisterMutation
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketRegisterStep
@@ -87,7 +88,7 @@ class TicketRegisterViewModel(
     private suspend fun checkMyTicket() {
         getMyClassTicketUseCase()
             .onSuccess { ticket ->
-                val ticketStatus = ticket?.let { ClassTicketStatus.from(it.status) }
+                val ticketStatus = ticket?.toUiModel()?.status
                 when (ticketStatus) {
                     ClassTicketStatus.ACTIVE -> sendEvent(TicketRegisterUiEvent.NavigateToTicket)
 
