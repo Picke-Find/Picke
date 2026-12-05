@@ -16,6 +16,12 @@ sealed class AppRoute(val route: String) {
 
     object ContentHistory : AppRoute("content_history_screen")
 
+    object Ticket : AppRoute("ticket_screen")
+
+    object TicketRegister : AppRoute("ticket_register_screen")
+
+    object TicketRegisterComplete : AppRoute("ticket_register_complete_screen")
+
     object BattleRouting : AppRoute("battle_routing_screen/{$ARG_BATTLE_ID}") {
         fun createRoute(battleId: Long): String = "battle_routing_screen/$battleId"
     }

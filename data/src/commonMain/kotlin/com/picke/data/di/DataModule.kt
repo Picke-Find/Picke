@@ -10,6 +10,8 @@ import com.picke.data.feature.auth.datasource.AuthApi
 import com.picke.data.feature.auth.repository.AuthRepositoryImpl
 import com.picke.data.feature.battle.datasource.BattleApi
 import com.picke.data.feature.battle.repository.BattleRepositoryImpl
+import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.repository.ClassroomRepositoryImpl
 import com.picke.data.feature.comment.datasource.CommentApi
 import com.picke.data.feature.comment.repository.CommentRepositoryImpl
 import com.picke.data.feature.device.repository.DeviceRepositoryImpl
@@ -31,6 +33,7 @@ import com.picke.domain.common.local.LocalPreferencesRepository
 import com.picke.domain.feature.alarm.repository.AlarmRepository
 import com.picke.domain.feature.auth.repository.AuthRepository
 import com.picke.domain.feature.battle.repository.BattleRepository
+import com.picke.domain.feature.classroom.repository.ClassroomRepository
 import com.picke.domain.feature.comment.repository.CommentRepository
 import com.picke.domain.feature.device.repository.DeviceRepository
 import com.picke.domain.feature.explore.repository.ExploreRepository
@@ -71,6 +74,7 @@ fun dataModule(
     single { ScenarioApi(get()) }
     single { ExploreApi(get()) }
     single { MyPageApi(get()) }
+    single { ClassroomApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -92,4 +96,5 @@ fun dataModule(
     single<ScenarioRepository> { ScenarioRepositoryImpl(get()) }
     single<ExploreRepository> { ExploreRepositoryImpl(get()) }
     single<MyPageRepository> { MyPageRepositoryImpl(get()) }
+    single<ClassroomRepository> { ClassroomRepositoryImpl(get()) }
 }
