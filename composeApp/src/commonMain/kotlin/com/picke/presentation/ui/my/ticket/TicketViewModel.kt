@@ -33,12 +33,6 @@ class TicketViewModel(
     }
 
     fun onAction(action: TicketUiAction) {
-        val previousState = _uiState.value
-        _uiState.update { reduce(it, action) }
-        handleSideEffect(previousState, action)
-    }
-
-    private fun handleSideEffect(state: TicketUiState, action: TicketUiAction) {
         when (action) {
             TicketUiAction.BackClick -> sendEvent(TicketUiEvent.NavigateBack)
 
