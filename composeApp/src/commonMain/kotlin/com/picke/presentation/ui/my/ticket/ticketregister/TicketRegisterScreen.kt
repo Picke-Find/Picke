@@ -114,8 +114,8 @@ private fun TicketRegisterContent(
                 TicketRegisterStep.CODE -> {
                     TicketRegisterCodeStep(
                         code = uiState.code,
-                        isCodeCheckEnabled = uiState.isCodeCheckEnabled,
                         onCodeChange = { onAction(TicketRegisterUiAction.CodeChange(it)) },
+                        isCodeCheckEnabled = uiState.isCodeCheckEnabled,
                         onCodeCheckClick = { onAction(TicketRegisterUiAction.CodeCheckClick) }
                     )
                 }

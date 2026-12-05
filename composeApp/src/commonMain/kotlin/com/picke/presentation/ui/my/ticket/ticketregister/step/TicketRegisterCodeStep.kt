@@ -25,8 +25,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun TicketRegisterCodeStep(
     code: String,
-    isCodeCheckEnabled: Boolean,
     onCodeChange: (String) -> Unit,
+    isCodeCheckEnabled: Boolean,
     onCodeCheckClick: () -> Unit,
     modifier: Modifier = Modifier,
     initiallyExpandedGuides: Boolean = false
@@ -82,8 +82,8 @@ private fun TicketRegisterCodeStepPreview() {
     PickeTheme {
         TicketRegisterCodeStep(
             code = "",
-            isCodeCheckEnabled = false,
             onCodeChange = {},
+            isCodeCheckEnabled = false,
             onCodeCheckClick = {}
         )
     }
@@ -95,8 +95,8 @@ private fun TicketRegisterCodeStepFilledPreview() {
     PickeTheme {
         TicketRegisterCodeStep(
             code = "PICKE-30-DEMO",
-            isCodeCheckEnabled = true,
             onCodeChange = {},
+            isCodeCheckEnabled = true,
             onCodeCheckClick = {},
             initiallyExpandedGuides = true
         )
