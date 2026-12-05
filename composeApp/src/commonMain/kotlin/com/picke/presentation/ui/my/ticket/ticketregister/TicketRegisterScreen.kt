@@ -133,40 +133,31 @@ private fun TicketRegisterContent(
     }
 
     uiState.dialog?.let { dialog ->
-        TicketRegisterDialogSection(
-            dialog = dialog,
-            onAction = onAction
-        )
-    }
-}
+        when (dialog) {
+            TicketRegisterDialog.ALREADY_REGISTERED -> {
+                PickeConfirmDialog(
+                    message = stringResource(dialog.messageRes()),
+                    onConfirm = { onAction(TicketRegisterUiAction.DialogBackClick) },
+                    onDismiss = { onAction(TicketRegisterUiAction.DialogDismiss) },
+                    confirmText = stringResource(Res.string.dialog_dismiss),
+                    dismissText = stringResource(Res.string.ticket_register_dialog_register),
+                    style = PickeConfirmDialogStyle.BODY
+                )
+            }
 
-@Composable
-private fun TicketRegisterDialogSection(
-    dialog: TicketRegisterDialog,
-    onAction: (TicketRegisterUiAction) -> Unit
-) {
-    val message = stringResource(dialog.messageRes())
-
-    when (dialog) {
-        TicketRegisterDialog.ALREADY_REGISTERED -> {
-            PickeConfirmDialog(
-                message = message,
-                onConfirm = { onAction(TicketRegisterUiAction.DialogBackClick) },
-                onDismiss = { onAction(TicketRegisterUiAction.DialogDismiss) },
-                confirmText = stringResource(Res.string.dialog_dismiss),
-                dismissText = stringResource(Res.string.ticket_register_dialog_register),
-                style = PickeConfirmDialogStyle.BODY
-            )
-        }
-
-        else -> {
-            PickeSingleActionDialog(
-                message = message,
-                buttonText = stringResource(Res.string.ticket_register_dialog_confirm),
-                onConfirm = { onAction(TicketRegisterUiAction.DialogDismiss) },
-                onDismiss = { onAction(TicketRegisterUiAction.DialogDismiss) },
-                style = PickeSingleActionDialogStyle.BODY
-            )
+            TicketRegisterDialog.INVALID_CODE,
+            TicketRegisterDialog.REGISTER_FAILED,
+            TicketRegisterDialog.EXPIRED,
+            TicketRegisterDialog.LOCKED,
+            TicketRegisterDialog.ACTIVE -> {
+                PickeSingleActionDialog(
+                    message = stringResource(dialog.messageRes()),
+                    buttonText = stringResource(Res.string.ticket_register_dialog_confirm),
+                    onConfirm = { onAction(TicketRegisterUiAction.DialogDismiss) },
+                    onDismiss = { onAction(TicketRegisterUiAction.DialogDismiss) },
+                    style = PickeSingleActionDialogStyle.BODY
+                )
+            }
         }
     }
 }
