@@ -198,6 +198,20 @@
     <string name="content_history_empty_comment">아직 작성한 댓글이나 관점이 없습니다</string>
     <string name="content_history_empty_like">아직 좋아요를 누른 콘텐츠가 없습니다</string>
 
+    <!-- 이용권 -->
+    <string name="ticket_title">클래스 이용권</string>
+    <string name="ticket_in_use">사용 중인 이용권</string>
+    <string name="ticket_name">클래스 %1$d인 이용권</string>
+    <string name="ticket_description">함께 생각을 나누는 모임을 시작하세요</string>
+    <string name="ticket_info_member">참여 인원</string>
+    <string name="ticket_info_member_value">클래스당 최대 %1$d명</string>
+    <string name="ticket_info_period">이용 기간</string>
+    <string name="ticket_info_period_range">%1$s – %2$s</string>
+    <string name="ticket_info_class_creation">클래스 생성</string>
+    <string name="ticket_info_class_creation_value">이용 기간 내 무제한</string>
+    <string name="ticket_check_in_my_page">등록 후 마이페이지에서 이용권을 확인할 수 있어요</string>
+    <string name="ticket_add_register">이용권 추가등록하기</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>

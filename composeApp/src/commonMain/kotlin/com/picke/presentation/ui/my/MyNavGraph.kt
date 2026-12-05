@@ -13,6 +13,7 @@ import com.picke.presentation.ui.my.point.PointScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawScreen
+import com.picke.presentation.ui.my.ticket.TicketScreen
 
 fun NavGraphBuilder.myGraph(
     navController: NavController,
@@ -28,6 +29,7 @@ fun NavGraphBuilder.myGraph(
                 onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
                 onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory.route) },
                 onNavigateToContentHistory = { navController.navigate(AppRoute.ContentHistory.route) },
+                onNavigateToTicket = { navController.navigate(AppRoute.Ticket.route) },
                 modifier = contentModifier
             )
         }
@@ -100,6 +102,25 @@ fun NavGraphBuilder.myGraph(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToComment = { perspectiveId ->
                     navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
+                },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.Ticket.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            TicketScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToRegister = {},
+                onReplaceWithRegister = {
+                    navController.popBackStack(AppRoute.Ticket.route, inclusive = true)
+                },
+                onNavigateBackAfterLoadFailed = {
+                    navController.popBackStack(AppRoute.Ticket.route, inclusive = true)
                 },
                 modifier = contentModifier
             )

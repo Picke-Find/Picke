@@ -1,0 +1,161 @@
+package com.picke.data.feature.classroom.repository
+
+import com.picke.data.common.model.toResult
+import com.picke.data.common.network.apiCall
+import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.model.toDomainModel
+import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
+import com.picke.domain.feature.classroom.model.ClassBattleRecommendationBoard
+import com.picke.domain.feature.classroom.model.ClassDebateBoard
+import com.picke.domain.feature.classroom.model.ClassDetailBoard
+import com.picke.domain.feature.classroom.model.ClassJoinPreviewBoard
+import com.picke.domain.feature.classroom.model.ClassMemberBoard
+import com.picke.domain.feature.classroom.model.ClassResultBoard
+import com.picke.domain.feature.classroom.model.ClassResultInsightBoard
+import com.picke.domain.feature.classroom.model.ClassResultMyActivityBoard
+import com.picke.domain.feature.classroom.model.ClassResultMyReportBoard
+import com.picke.domain.feature.classroom.model.ClassTicketBoard
+import com.picke.domain.feature.classroom.model.ClassTicketPreviewBoard
+import com.picke.domain.feature.classroom.model.ClassTopicDraftBoard
+import com.picke.domain.feature.classroom.model.ClassTopicVersionBoard
+import com.picke.domain.feature.classroom.model.MyClassBoard
+import com.picke.domain.feature.classroom.repository.ClassroomRepository
+
+private const val TICKET_REGISTER_NOT_MIGRATED = "이용권 등록 화면을 옮길 때 구현"
+private const val CLASSROOM_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
+
+internal class ClassroomRepositoryImpl(
+    private val classroomApi: ClassroomApi
+) : ClassroomRepository {
+
+    override suspend fun getMyClassTicket(): Result<ClassTicketBoard> = apiCall {
+        classroomApi.getMyClassTicket()
+            .toResult("이용권 정보를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
+
+    override suspend fun previewClassTicket(code: String): Result<ClassTicketPreviewBoard> =
+        TODO(TICKET_REGISTER_NOT_MIGRATED)
+
+    override suspend fun registerClassTicket(code: String): Result<ClassTicketBoard> =
+        TODO(TICKET_REGISTER_NOT_MIGRATED)
+
+    override suspend fun getMyClasses(): Result<List<MyClassBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassBattle(classId: Long): Result<ClassBattleDetailBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun createClass(
+        name: String,
+        battleId: Long?,
+        topicVersionId: Long?,
+        deadline: String?,
+        commentRequired: Boolean,
+        ownerParticipates: Boolean
+    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun updateClass(
+        classId: Long,
+        name: String?,
+        deadline: String?
+    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun deleteClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassBattleRecommendations(
+        difficulty: String,
+        categories: List<String>,
+        keyword: String?
+    ): Result<List<ClassBattleRecommendationBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun createClassTopicDraft(
+        topicSeed: String,
+        difficulty: String,
+        categories: List<String>
+    ): Result<ClassTopicDraftBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun suggestClassTopics(draftId: Long): Result<ClassTopicDraftBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun selectClassTopicCandidate(
+        draftId: Long,
+        batchNo: Int,
+        candidateId: Long
+    ): Result<ClassTopicVersionBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun previewClassJoin(inviteCode: String): Result<ClassJoinPreviewBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun joinClass(
+        inviteCode: String,
+        displayName: String
+    ): Result<ClassDetailBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassMembers(classId: Long): Result<List<ClassMemberBoard>> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun updateMyDisplayName(
+        classId: Long,
+        displayName: String
+    ): Result<ClassMemberBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun leaveClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun removeMember(classId: Long, memberId: Long): Result<Unit> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun submitClassPreVote(classId: Long, optionId: Long): Result<Unit> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun submitClassPostVote(classId: Long, optionId: Long): Result<Unit> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun completeClassTts(classId: Long): Result<Unit> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun submitClassMidVote(
+        classId: Long,
+        checkpointId: Long,
+        optionId: Long
+    ): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassDebate(classId: Long): Result<ClassDebateBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun startClassDebate(classId: Long): Result<ClassDebateBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun submitClassDebateReply(
+        classId: Long,
+        roundIndex: Int,
+        content: String,
+        requestKey: String
+    ): Result<ClassDebateBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun retryClassDebate(classId: Long): Result<ClassDebateBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun getClassResultMyActivity(
+        classId: Long,
+        cursor: String?
+    ): Result<ClassResultMyActivityBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun retryClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+
+    override suspend fun retryClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
+        TODO(CLASSROOM_NOT_MIGRATED)
+}

@@ -51,6 +51,7 @@ fun MyScreen(
     onNavigateToPoint: () -> Unit,
     onNavigateToDiscussionHistory: () -> Unit,
     onNavigateToContentHistory: () -> Unit,
+    onNavigateToTicket: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyViewModel = koinViewModel()
 ) {
@@ -68,6 +69,8 @@ fun MyScreen(
                 MyUiEvent.NavigateToDiscussionHistory -> onNavigateToDiscussionHistory()
 
                 MyUiEvent.NavigateToContentHistory -> onNavigateToContentHistory()
+
+                MyUiEvent.NavigateToTicket -> onNavigateToTicket()
 
                 MyUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
@@ -199,7 +202,7 @@ private fun MyMenuSection(
         )
         MyPageMenuItem(
             title = stringResource(Res.string.my_menu_ticket),
-            onClick = {}
+            onClick = { onAction(MyUiAction.TicketClick) }
         )
     }
 }

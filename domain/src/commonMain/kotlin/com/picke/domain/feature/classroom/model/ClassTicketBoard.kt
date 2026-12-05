@@ -7,7 +7,7 @@ data class ClassTicketBoard(
     val activatedAt: String,
     val expiresAt: String,
     val remainingDays: Int,
-    val readGraceEndsAt: String
+    val readGraceEndsAt: String?
 )
 
 data class ClassTicketPreviewBoard(

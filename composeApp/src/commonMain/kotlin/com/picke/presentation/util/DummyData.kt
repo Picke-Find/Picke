@@ -16,6 +16,8 @@ import com.picke.presentation.ui.my.model.MyProfileUiModel
 import com.picke.presentation.ui.my.point.model.PointCreditType
 import com.picke.presentation.ui.my.point.model.PointHistoryUiModel
 import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiModel
+import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
+import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -367,5 +369,12 @@ object DummyData {
             likeCount = 0,
             createdAt = "2026-11-29T09:30:00"
         )
+    )
+
+    val dummyTicket = TicketUiModel(
+        status = ClassTicketStatus.ACTIVE,
+        maxMemberCount = 30,
+        startDateText = "2026.05.01",
+        endDateText = "2026.10.31"
     )
 }
