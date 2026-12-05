@@ -81,7 +81,7 @@ class TicketRegisterViewModel(
                     val mutation = TicketRegisterMutation.CodeVerified(ticketPreview.toUiModel())
                     _uiState.update { reduce(it, mutation) }
                 }
-                .onFailure { error -> failRequest(error.toRegisterDialog()) }
+                .onFailure { exception -> failRequest(exception.toRegisterDialog()) }
         }
     }
 
