@@ -10,14 +10,9 @@ import com.picke.domain.feature.share.model.ShareKey
 import com.picke.domain.feature.share.model.ShareUrl
 import com.picke.domain.feature.share.repository.ShareRepository
 
-private const val PHILOSOPHER_TYPE_SHARE_NOT_MIGRATED = "철학자 유형 화면을 옮길 때 구현"
-
 internal class ShareRepositoryImpl(
     private val shareApi: ShareApi
 ) : ShareRepository {
-
-    override suspend fun getReportShareLink(reportId: Int): Result<ShareUrl> =
-        TODO(PHILOSOPHER_TYPE_SHARE_NOT_MIGRATED)
 
     override suspend fun getBattleShareLink(battleId: Int): Result<ShareUrl> = apiCall {
         shareApi.getBattleShareLink(battleId)
