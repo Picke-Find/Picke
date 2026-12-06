@@ -190,6 +190,8 @@
     <string name="philosopher_type_report_topic_tag">#%1$s</string>
     <string name="philosopher_type_report_topic_count">%1$d회</string>
     <string name="philosopher_type_match_title">궁합 유형</string>
+    <string name="shared_philosopher_type_title">상대방의 철학자 유형</string>
+    <string name="shared_philosopher_type_my_button">나의 철학자 유형 알아보기</string>
     <string name="my_share">공유하기</string>
     <string name="my_best">BEST</string>
     <string name="my_worst">WORST</string>

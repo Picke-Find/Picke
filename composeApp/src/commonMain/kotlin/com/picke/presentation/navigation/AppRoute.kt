@@ -14,6 +14,10 @@ sealed class AppRoute(val route: String) {
 
     object PhilosopherType : AppRoute("philosopher_type_screen")
 
+    object SharedPhilosopherType : AppRoute("shared_philosopher_type_screen/{$ARG_SHARE_KEY}") {
+        fun createRoute(shareKey: String): String = "shared_philosopher_type_screen/$shareKey"
+    }
+
     object DiscussionHistory : AppRoute("discussion_history_screen")
 
     object ContentHistory : AppRoute("content_history_screen")
@@ -51,5 +55,6 @@ sealed class AppRoute(val route: String) {
     companion object {
         const val ARG_BATTLE_ID = "battleId"
         const val ARG_PERSPECTIVE_ID = "perspectiveId"
+        const val ARG_SHARE_KEY = "shareKey"
     }
 }

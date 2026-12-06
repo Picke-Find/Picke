@@ -21,11 +21,13 @@ import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.my_menu_philosopher
 import com.picke.resources.philosopher_type_name
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PhilosopherTypeProfile(
+    label: String,
     philosopher: PhilosopherCardUiModel,
     modifier: Modifier = Modifier
 ) {
@@ -35,6 +37,7 @@ fun PhilosopherTypeProfile(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         PhilosopherTypeHeadline(
+            label = label,
             name = stringResource(Res.string.philosopher_type_name, philosopher.philosopherLabel),
             nameColor = PickeTheme.colors.textSubtler
         )
@@ -72,6 +75,7 @@ fun PhilosopherTypeProfile(
 private fun PhilosopherTypeProfilePreview() {
     PickeTheme {
         PhilosopherTypeProfile(
+            label = stringResource(Res.string.my_menu_philosopher),
             philosopher = DummyData.dummyPhilosopherType.myPhilosopher,
             modifier = Modifier.padding(SpacingTokens.s16)
         )

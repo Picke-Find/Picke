@@ -2,6 +2,7 @@ package com.picke.data.feature.share.repository
 
 import com.picke.data.common.model.toResult
 import com.picke.data.common.network.apiCall
+import com.picke.data.feature.mypage.model.toDomainModel
 import com.picke.data.feature.share.datasource.ShareApi
 import com.picke.data.feature.share.model.toDomainModel
 import com.picke.domain.feature.mypage.model.PhilosopherTypeBoard
@@ -31,5 +32,9 @@ internal class ShareRepositoryImpl(
     }
 
     override suspend fun getSharedPhilosopherType(shareKey: String): Result<PhilosopherTypeBoard> =
-        TODO(PHILOSOPHER_TYPE_SHARE_NOT_MIGRATED)
+        apiCall {
+            shareApi.getSharedPhilosopherType(shareKey)
+                .toResult("다른 사용자의 철학자 유형을 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 }

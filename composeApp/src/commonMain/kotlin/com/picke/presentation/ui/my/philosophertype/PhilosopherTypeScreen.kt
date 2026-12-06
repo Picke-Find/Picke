@@ -246,6 +246,7 @@ private fun PhilosopherTypeHeaderSection(
         ) {
             if (philosopher == null) {
                 PhilosopherTypeHeadline(
+                    label = stringResource(Res.string.my_menu_philosopher),
                     name = stringResource(Res.string.my_philosopher_locked),
                     nameColor = PickeTheme.colors.textDefault
                 )
@@ -264,7 +265,10 @@ private fun PhilosopherTypeHeaderSection(
                     style = PickeTheme.typography.bodySmSemiBold
                 )
             } else {
-                PhilosopherTypeProfile(philosopher = philosopher)
+                PhilosopherTypeProfile(
+                    label = stringResource(Res.string.my_menu_philosopher),
+                    philosopher = philosopher
+                )
             }
         }
     }

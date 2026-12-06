@@ -17,6 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PhilosopherTypeHeadline(
+    label: String,
     name: String,
     nameColor: Color,
     modifier: Modifier = Modifier
@@ -27,7 +28,7 @@ fun PhilosopherTypeHeadline(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(Res.string.my_menu_philosopher),
+            text = label,
             color = PickeTheme.colors.textPrimary,
             style = PickeTheme.typography.bodyXsSemiBold
         )
@@ -44,6 +45,7 @@ fun PhilosopherTypeHeadline(
 private fun PhilosopherTypeHeadlinePreview() {
     PickeTheme {
         PhilosopherTypeHeadline(
+            label = stringResource(Res.string.my_menu_philosopher),
             name = "칸트형",
             nameColor = PickeTheme.colors.textSubtler,
             modifier = Modifier.padding(SpacingTokens.s16)
