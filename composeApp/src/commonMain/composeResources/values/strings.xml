@@ -169,6 +169,28 @@
     <string name="my_menu_notice">공지방 · 이벤트</string>
     <string name="my_menu_ticket">클래스 이용권</string>
 
+    <!-- 철학자 유형 -->
+    <string name="philosopher_type_name">%1$s형</string>
+    <string name="philosopher_type_locked_message">아직 분석할 기록이 부족해요.\n배틀에 참여하면 성향을 확인할 수 있어요!</string>
+    <string name="philosopher_type_trait_title">성향 분석</string>
+    <string name="philosopher_type_trait_locked_message">배틀 5개에 참여하시면\n잠금을 풀 수 있어요!</string>
+    <string name="philosopher_type_trait_principle">원칙</string>
+    <string name="philosopher_type_trait_reason">이성</string>
+    <string name="philosopher_type_trait_individual">개인</string>
+    <string name="philosopher_type_trait_change">변화</string>
+    <string name="philosopher_type_trait_inner">내면</string>
+    <string name="philosopher_type_trait_ideal">이상</string>
+    <string name="philosopher_type_report_title">내 취향 리포트</string>
+    <string name="philosopher_type_report_total_participation">총 참여</string>
+    <string name="philosopher_type_report_opinion_changes">의견 전환</string>
+    <string name="philosopher_type_report_battle_win_rate">배틀 승률</string>
+    <string name="philosopher_type_report_win_rate_value">%1$d%</string>
+    <string name="philosopher_type_report_topic_tag">#%1$s</string>
+    <string name="philosopher_type_report_topic_count">%1$d회</string>
+    <string name="philosopher_type_match_title">궁합 유형</string>
+    <string name="my_best">BEST</string>
+    <string name="my_worst">WORST</string>
+
     <!-- 포인트 내역 -->
     <string name="point_title">포인트 내역</string>
     <string name="point_empty">아직 포인트 내역이 없습니다</string>

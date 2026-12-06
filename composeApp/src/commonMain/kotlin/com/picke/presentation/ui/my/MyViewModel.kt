@@ -46,6 +46,8 @@ class MyViewModel(
 
             MyUiAction.PointClick -> sendEvent(MyUiEvent.NavigateToPoint)
 
+            MyUiAction.PhilosopherTypeClick -> sendEvent(MyUiEvent.NavigateToPhilosopherType)
+
             MyUiAction.DiscussionHistoryClick -> sendEvent(MyUiEvent.NavigateToDiscussionHistory)
 
             MyUiAction.ContentHistoryClick -> sendEvent(MyUiEvent.NavigateToContentHistory)

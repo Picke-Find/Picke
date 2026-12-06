@@ -12,6 +12,8 @@ sealed class AppRoute(val route: String) {
 
     object Point : AppRoute("point_screen")
 
+    object PhilosopherType : AppRoute("philosopher_type_screen")
+
     object DiscussionHistory : AppRoute("discussion_history_screen")
 
     object ContentHistory : AppRoute("content_history_screen")

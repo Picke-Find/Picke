@@ -44,6 +44,7 @@ import com.picke.domain.feature.mypage.usecase.GetContentHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.GetDiscussionHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
+import com.picke.domain.feature.mypage.usecase.GetPhilosopherTypeUseCase
 import com.picke.domain.feature.mypage.usecase.GetPointHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
@@ -71,6 +72,7 @@ import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
 import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
@@ -139,6 +141,7 @@ private val useCaseModule = module {
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetPointHistoryUseCase(get()) }
+    factory { GetPhilosopherTypeUseCase(get()) }
     factory { GetDiscussionHistoryUseCase(get()) }
     factory { GetContentHistoryUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
@@ -184,6 +187,7 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
+    viewModel { PhilosopherTypeViewModel(getPhilosopherTypeUseCase = get()) }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
     viewModel {

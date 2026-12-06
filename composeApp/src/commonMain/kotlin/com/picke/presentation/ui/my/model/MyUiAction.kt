@@ -8,6 +8,8 @@ sealed interface MyUiAction {
 
     data object PointClick : SideEffectOnly
 
+    data object PhilosopherTypeClick : SideEffectOnly
+
     data object DiscussionHistoryClick : SideEffectOnly
 
     data object ContentHistoryClick : SideEffectOnly

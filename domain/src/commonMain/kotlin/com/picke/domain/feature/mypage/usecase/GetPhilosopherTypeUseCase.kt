@@ -6,7 +6,7 @@ import com.picke.domain.feature.mypage.repository.MyPageRepository
 class GetPhilosopherTypeUseCase(
     private val myPageRepository: MyPageRepository
 ) {
-    suspend operator fun invoke(): Result<PhilosopherTypeBoard> {
+    suspend operator fun invoke(): Result<PhilosopherTypeBoard?> {
         return myPageRepository.getPhilosopherType()
     }
 }
