@@ -52,6 +52,8 @@ class PointViewModel(
             PointUiAction.BackClick -> sendEvent(PointUiEvent.NavigateBack)
 
             PointUiAction.Refresh -> refresh(state)
+
+            PointUiAction.ProposalConfirm -> sendEvent(PointUiEvent.NavigateToBattleProposal)
         }
     }
 

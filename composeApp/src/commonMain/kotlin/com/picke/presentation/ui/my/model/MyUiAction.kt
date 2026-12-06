@@ -14,6 +14,8 @@ sealed interface MyUiAction {
 
     data object ContentHistoryClick : SideEffectOnly
 
+    data object NoticeEventClick : SideEffectOnly
+
     data object TicketClick : SideEffectOnly
 
     data object Refresh : MyUiAction

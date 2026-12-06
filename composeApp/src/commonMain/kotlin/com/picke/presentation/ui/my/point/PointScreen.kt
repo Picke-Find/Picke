@@ -49,6 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PointScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToBattleProposal: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PointViewModel = koinViewModel()
 ) {
@@ -59,6 +60,8 @@ fun PointScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 PointUiEvent.NavigateBack -> onNavigateBack()
+
+                PointUiEvent.NavigateToBattleProposal -> onNavigateToBattleProposal()
             }
         }
     }

@@ -52,6 +52,7 @@ fun MyScreen(
     onNavigateToPhilosopherType: () -> Unit,
     onNavigateToDiscussionHistory: () -> Unit,
     onNavigateToContentHistory: () -> Unit,
+    onNavigateToNoticeEvent: () -> Unit,
     onNavigateToTicket: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyViewModel = koinViewModel()
@@ -72,6 +73,8 @@ fun MyScreen(
                 MyUiEvent.NavigateToDiscussionHistory -> onNavigateToDiscussionHistory()
 
                 MyUiEvent.NavigateToContentHistory -> onNavigateToContentHistory()
+
+                MyUiEvent.NavigateToNoticeEvent -> onNavigateToNoticeEvent()
 
                 MyUiEvent.NavigateToTicket -> onNavigateToTicket()
 
@@ -203,7 +206,7 @@ private fun MyMenuSection(
         )
         MyPageMenuItem(
             title = stringResource(Res.string.my_menu_notice),
-            onClick = {}
+            onClick = { onAction(MyUiAction.NoticeEventClick) }
         )
         MyPageMenuItem(
             title = stringResource(Res.string.my_menu_ticket),

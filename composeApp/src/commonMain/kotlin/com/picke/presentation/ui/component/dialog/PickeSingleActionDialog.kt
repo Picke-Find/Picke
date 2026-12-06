@@ -3,6 +3,7 @@ package com.picke.presentation.ui.component.dialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,7 +54,8 @@ fun PickeSingleActionDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    style: PickeSingleActionDialogStyle = PickeSingleActionDialogStyle.HEADING
+    style: PickeSingleActionDialogStyle = PickeSingleActionDialogStyle.HEADING,
+    subMessage: String? = null
 ) {
     val appearance = style.appearance()
 
@@ -67,15 +69,29 @@ fun PickeSingleActionDialog(
             border = appearance.border
         ) {
             Column {
-                Text(
-                    text = message,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(appearance.messagePadding),
-                    color = PickeTheme.colors.colorTextBasic,
-                    textAlign = TextAlign.Center,
-                    style = appearance.messageStyle
-                )
+                    verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = message,
+                        color = PickeTheme.colors.colorTextBasic,
+                        textAlign = TextAlign.Center,
+                        style = appearance.messageStyle
+                    )
+
+                    subMessage?.let {
+                        Text(
+                            text = it,
+                            color = PickeTheme.colors.colorTextBasic,
+                            textAlign = TextAlign.Center,
+                            style = PickeTheme.typography.bodyXsRegular
+                        )
+                    }
+                }
 
                 Box(
                     modifier = Modifier
@@ -151,6 +167,20 @@ private fun PickeSingleActionDialogPreview() {
             buttonText = "무료충전 하러 가기",
             onConfirm = {},
             onDismiss = {}
+        )
+    }
+}
+
+@Preview(name = "보조 문구", showBackground = true, showSystemUi = true)
+@Composable
+private fun PickeSingleActionDialogSubMessagePreview() {
+    PickeTheme {
+        PickeSingleActionDialog(
+            message = "배틀 주제를 제안하기 위한\n포인트가 부족해요!",
+            buttonText = "배틀 주제 구경하러 가기",
+            onConfirm = {},
+            onDismiss = {},
+            subMessage = "매일 출석체크만 해도 5P를 받을 수 있어요!"
         )
     }
 }

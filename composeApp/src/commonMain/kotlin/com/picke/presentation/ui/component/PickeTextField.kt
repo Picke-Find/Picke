@@ -3,6 +3,7 @@ package com.picke.presentation.ui.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -30,7 +31,11 @@ fun PickeTextField(
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = SpacingTokens.s8,
+        vertical = SpacingTokens.s8
+    )
 ) {
     val textColor = PickeTheme.colors.textDefault
     val placeholderColor = PickeTheme.colors.inputTextfieldTextDefault
@@ -45,7 +50,7 @@ fun PickeTextField(
             .heightIn(min = minHeight)
             .background(backgroundColor, shape)
             .border(ComponentNumberTokens.borderWidthRegular, borderColor, shape)
-            .padding(horizontal = SpacingTokens.s8, vertical = SpacingTokens.s8),
+            .padding(contentPadding),
         contentAlignment = Alignment.CenterStart
     ) {
         BasicTextField(

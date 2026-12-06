@@ -1,6 +1,6 @@
-package com.picke.domain.feature.proposal.model
+package com.picke.domain.feature.battleproposal.model
 
-data class ProposalBoard(
+data class BattleProposalBoard(
     val id: Long,
     val userId: Long,
     val nickname: String?,

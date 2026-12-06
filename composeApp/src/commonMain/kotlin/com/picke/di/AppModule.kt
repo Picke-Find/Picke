@@ -21,13 +21,17 @@ import com.picke.domain.common.local.SaveNotificationPermissionAskedUseCase
 import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
+import com.picke.domain.feature.alarm.usecase.GetAlarmDetailUseCase
+import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
+import com.picke.domain.feature.alarm.usecase.ReadAlarmUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.LogoutUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
+import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
@@ -74,6 +78,9 @@ import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.battleproposal.BattleProposalViewModel
+import com.picke.presentation.ui.my.noticeevent.NoticeEventViewModel
+import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.NoticeEventDetailViewModel
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
@@ -140,7 +147,10 @@ private val useCaseModule = module {
     factory { DeleteCommentUseCase(get()) }
     factory { ToggleCommentLikeUseCase(get()) }
     factory { ReportCommentUseCase(get()) }
+    factory { GetAlarmsUseCase(get()) }
+    factory { GetAlarmDetailUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
+    factory { ReadAlarmUseCase(get()) }
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetPointHistoryUseCase(get()) }
@@ -160,6 +170,7 @@ private val useCaseModule = module {
     factory { GetBattleShareLinkUseCase(get()) }
     factory { GetPhilosopherTypeShareKeyUseCase(get()) }
     factory { GetSharedPhilosopherTypeUseCase(get()) }
+    factory { SubmitBattleProposalUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -192,6 +203,7 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
+    viewModel { BattleProposalViewModel(submitBattleProposalUseCase = get()) }
     viewModel { (contentSharer: ContentSharer) ->
         PhilosopherTypeViewModel(
             contentSharer = contentSharer,
@@ -201,6 +213,19 @@ private val presentationModule = module {
     }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
+    viewModel {
+        NoticeEventViewModel(
+            savedStateHandle = get(),
+            getAlarmsUseCase = get()
+        )
+    }
+    viewModel {
+        NoticeEventDetailViewModel(
+            savedStateHandle = get(),
+            getAlarmDetailUseCase = get(),
+            readAlarmUseCase = get()
+        )
+    }
     viewModel {
         SettingViewModel(
             logoutUseCase = get(),
