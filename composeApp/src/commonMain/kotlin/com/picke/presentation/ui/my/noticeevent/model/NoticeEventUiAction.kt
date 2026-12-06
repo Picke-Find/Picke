@@ -11,4 +11,6 @@ sealed interface NoticeEventUiAction {
     data class TabSelect(val tab: NoticeEventTab) : StateOnly
 
     data object Refresh : NoticeEventUiAction
+
+    data class NoticeEventClick(val item: NoticeEventUiModel) : SideEffectOnly
 }

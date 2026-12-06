@@ -15,6 +15,7 @@ import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventTab
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventUiModel
+import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.model.NoticeEventDetailUiModel
 import com.picke.presentation.ui.my.philosophertype.model.FavoriteTopicUiModel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherCardUiModel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTrait
@@ -450,5 +451,11 @@ object DummyData {
             title = "출석 체크 이벤트: 7일 연속 출석하면 포인트 2배",
             createdAt = "2026-02-01T12:00:00"
         )
+    )
+
+    val dummyNoticeEventDetail = NoticeEventDetailUiModel(
+        title = "픽케 서비스 이용약관 개정 안내",
+        body = "안녕하세요, 픽케입니다.\n\n2026년 3월 15일부터 서비스 이용약관이 일부 개정됩니다. 주요 변경 사항은 포인트 적립 기준과 배틀 제안 운영 정책입니다.\n\n자세한 내용은 마이 > 설정 > 이용약관에서 확인해 주세요.",
+        createdAt = "2026-03-01T10:00:00"
     )
 }

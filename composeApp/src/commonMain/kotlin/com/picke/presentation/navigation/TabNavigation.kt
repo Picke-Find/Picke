@@ -16,7 +16,8 @@ private val bottomBarTabByRoute = mapOf(
     AppRoute.Ticket.route to BottomNavItem.My,
     AppRoute.TicketRegister.route to BottomNavItem.My,
     AppRoute.TicketRegisterComplete.route to BottomNavItem.My,
-    AppRoute.NoticeEvent.route to BottomNavItem.My
+    AppRoute.NoticeEvent.route to BottomNavItem.My,
+    AppRoute.NoticeEventDetail.route to BottomNavItem.My
 )
 
 fun NavController.navigateToTab(item: BottomNavItem) {

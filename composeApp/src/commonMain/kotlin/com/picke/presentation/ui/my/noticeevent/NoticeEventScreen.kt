@@ -18,12 +18,12 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickePullToRefreshBox
-import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.my.noticeevent.component.NoticeEventCard
 import com.picke.presentation.ui.my.noticeevent.component.NoticeEventSkeleton
+import com.picke.presentation.ui.my.noticeevent.component.NoticeEventTabBar
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventTab
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventUiAction
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventUiEvent
@@ -44,6 +44,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun NoticeEventScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToNoticeEventDetail: (NoticeEventTab, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NoticeEventViewModel = koinViewModel()
 ) {
@@ -54,6 +55,10 @@ fun NoticeEventScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 NoticeEventUiEvent.NavigateBack -> onNavigateBack()
+
+                is NoticeEventUiEvent.NavigateToNoticeEventDetail -> {
+                    onNavigateToNoticeEventDetail(event.tab, event.notificationId)
+                }
             }
         }
     }
@@ -96,6 +101,7 @@ private fun NoticeEventContent(
             noticeEvents = noticeEvents,
             isRefreshing = uiState.isRefreshing,
             onRefresh = { onAction(NoticeEventUiAction.Refresh) },
+            onNoticeEventClick = { item -> onAction(NoticeEventUiAction.NoticeEventClick(item)) },
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -104,26 +110,11 @@ private fun NoticeEventContent(
 }
 
 @Composable
-private fun NoticeEventTabBar(
-    selectedTab: NoticeEventTab,
-    onTabSelect: (NoticeEventTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val tabTitles = NoticeEventTab.entries.map { stringResource(it.titleRes()) }
-
-    PickeTabBar(
-        tabs = tabTitles,
-        selectedTabIndex = selectedTab.ordinal,
-        onTabSelected = { index -> onTabSelect(NoticeEventTab.entries[index]) },
-        modifier = modifier
-    )
-}
-
-@Composable
 private fun NoticeEventListSection(
     noticeEvents: LazyPagingItems<NoticeEventUiModel>,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onNoticeEventClick: (NoticeEventUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PickePullToRefreshBox(
@@ -148,7 +139,7 @@ private fun NoticeEventListSection(
             ) { item ->
                 NoticeEventCard(
                     item = item,
-                    onClick = {}
+                    onClick = { onNoticeEventClick(item) }
                 )
             }
         }
@@ -168,7 +159,7 @@ private fun NoticeEventContentPreview() {
             .collectAsLazyPagingItems()
 
         NoticeEventContent(
-            uiState = NoticeEventUiState(isRefreshing = false),
+            uiState = NoticeEventUiState(selectedTab = NoticeEventTab.NOTICE),
             noticeEvents = noticeEvents,
             onAction = {}
         )

@@ -1,6 +1,7 @@
 package com.picke.data.feature.alarm.repository
 
 import com.picke.data.common.model.toResult
+import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.alarm.datasource.AlarmApi
 import com.picke.data.feature.alarm.model.toDomainModel
@@ -37,10 +38,16 @@ internal class AlarmRepositoryImpl(
             .map { it.hasUnread }
     }
 
-    override suspend fun getAlarmDetail(notificationId: Long): Result<AlarmDetailBoard> =
-        TODO(ALARM_NOT_MIGRATED)
+    override suspend fun getAlarmDetail(notificationId: Long): Result<AlarmDetailBoard> = apiCall {
+        alarmApi.getAlarmDetail(notificationId)
+            .toResult("알림을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun readAlarm(notificationId: Long): Result<Unit> = TODO(ALARM_NOT_MIGRATED)
+    override suspend fun readAlarm(notificationId: Long): Result<Unit> = apiCall {
+        alarmApi.readAlarm(notificationId)
+            .toUnitResult("알림을 읽음으로 바꾸지 못했습니다.")
+    }
 
     override suspend fun readAllAlarms(): Result<Unit> = TODO(ALARM_NOT_MIGRATED)
 }

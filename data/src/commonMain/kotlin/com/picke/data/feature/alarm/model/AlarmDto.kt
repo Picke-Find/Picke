@@ -1,6 +1,8 @@
 package com.picke.data.feature.alarm.model
 
+import com.picke.data.common.error.requireField
 import com.picke.domain.common.model.CursorPageBoard
+import com.picke.domain.feature.alarm.model.AlarmDetailBoard
 import com.picke.domain.feature.alarm.model.AlarmItemBoard
 import kotlinx.serialization.Serializable
 
@@ -21,6 +23,20 @@ data class AlarmItemDto(
 data class AlarmPageDto(
     val items: List<AlarmItemDto>,
     val hasNext: Boolean
+)
+
+@Serializable
+data class AlarmDetailDto(
+    val notificationId: Long,
+    val category: String,
+    val detailCode: String,
+    val title: String,
+    val body: String?,
+    val referenceId: Long?,
+    val perspectiveId: Long?,
+    val isRead: Boolean,
+    val createdAt: String,
+    val readAt: String?
 )
 
 @Serializable
@@ -48,4 +64,18 @@ private fun AlarmItemDto.toDomainModel(): AlarmItemBoard =
         referenceId = referenceId,
         isRead = isRead,
         createdAt = createdAt
+    )
+
+fun AlarmDetailDto.toDomainModel(): AlarmDetailBoard =
+    AlarmDetailBoard(
+        notificationId = notificationId,
+        perspectiveId = perspectiveId,
+        category = category,
+        detailCode = detailCode,
+        title = title,
+        body = body.requireField("AlarmDetailDto.body"),
+        referenceId = referenceId,
+        isRead = isRead,
+        createdAt = createdAt,
+        readAt = readAt
     )

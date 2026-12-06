@@ -28,7 +28,16 @@ sealed class AppRoute(val route: String) {
 
     object TicketRegisterComplete : AppRoute("ticket_register_complete_screen")
 
-    object NoticeEvent : AppRoute("notice_event_screen")
+    object NoticeEvent : AppRoute("notice_event_screen?$ARG_NOTICE_EVENT_TAB={$ARG_NOTICE_EVENT_TAB}") {
+        fun createRoute(tab: String? = null): String =
+            if (tab == null) "notice_event_screen" else "notice_event_screen?$ARG_NOTICE_EVENT_TAB=$tab"
+    }
+
+    object NoticeEventDetail :
+        AppRoute("notice_event_detail_screen/{$ARG_NOTICE_EVENT_TAB}/{$ARG_NOTIFICATION_ID}") {
+        fun createRoute(tab: String, notificationId: Long): String =
+            "notice_event_detail_screen/$tab/$notificationId"
+    }
 
     object BattleRouting : AppRoute("battle_routing_screen/{$ARG_BATTLE_ID}") {
         fun createRoute(battleId: Long): String = "battle_routing_screen/$battleId"
@@ -58,5 +67,7 @@ sealed class AppRoute(val route: String) {
         const val ARG_BATTLE_ID = "battleId"
         const val ARG_PERSPECTIVE_ID = "perspectiveId"
         const val ARG_SHARE_KEY = "shareKey"
+        const val ARG_NOTICE_EVENT_TAB = "noticeEventTab"
+        const val ARG_NOTIFICATION_ID = "notificationId"
     }
 }

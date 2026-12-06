@@ -1,9 +1,11 @@
 package com.picke.presentation.ui.my.noticeevent
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
+import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.my.noticeevent.model.NoticeEventMutation
@@ -26,10 +28,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class NoticeEventViewModel(
+    savedStateHandle: SavedStateHandle,
     private val getAlarmsUseCase: GetAlarmsUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(NoticeEventUiState())
+    private val initialTab: NoticeEventTab = savedStateHandle.get<String>(AppRoute.ARG_NOTICE_EVENT_TAB)
+        ?.let(NoticeEventTab::from)
+        ?: NoticeEventTab.NOTICE
+
+    private val _uiState = MutableStateFlow(NoticeEventUiState(selectedTab = initialTab))
     val uiState: StateFlow<NoticeEventUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<NoticeEventUiEvent>(Channel.BUFFERED)
@@ -67,6 +74,14 @@ class NoticeEventViewModel(
             NoticeEventUiAction.BackClick -> sendEvent(NoticeEventUiEvent.NavigateBack)
 
             NoticeEventUiAction.Refresh -> refresh(state)
+
+            is NoticeEventUiAction.NoticeEventClick -> {
+                val event = NoticeEventUiEvent.NavigateToNoticeEventDetail(
+                    tab = action.item.type,
+                    notificationId = action.item.notificationId
+                )
+                sendEvent(event)
+            }
         }
     }
 
