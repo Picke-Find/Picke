@@ -8,6 +8,8 @@ interface ContentSharer {
 
     val channels: List<ShareChannel>
 
+    suspend fun uploadKakaoImage(image: ImageBitmap): String?
+
     suspend fun shareToKakao(content: KakaoShareContent): Boolean
 
     suspend fun shareToInstagramStory(

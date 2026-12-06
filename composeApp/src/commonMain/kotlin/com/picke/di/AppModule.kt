@@ -59,6 +59,7 @@ import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
+import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
@@ -155,6 +156,7 @@ private val useCaseModule = module {
     factory { GetMyVoteHistoryUseCase(get()) }
     factory { SubmitVoteUseCase(get()) }
     factory { GetBattleShareLinkUseCase(get()) }
+    factory { GetPhilosopherTypeShareKeyUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -187,7 +189,13 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
-    viewModel { PhilosopherTypeViewModel(getPhilosopherTypeUseCase = get()) }
+    viewModel { (contentSharer: ContentSharer) ->
+        PhilosopherTypeViewModel(
+            contentSharer = contentSharer,
+            getPhilosopherTypeUseCase = get(),
+            getPhilosopherTypeShareKeyUseCase = get()
+        )
+    }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
     viewModel {

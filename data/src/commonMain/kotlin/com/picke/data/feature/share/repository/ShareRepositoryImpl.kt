@@ -24,7 +24,11 @@ internal class ShareRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getPhilosopherTypeShareKey(): Result<ShareKey> = TODO(PHILOSOPHER_TYPE_SHARE_NOT_MIGRATED)
+    override suspend fun getPhilosopherTypeShareKey(): Result<ShareKey> = apiCall {
+        shareApi.getPhilosopherTypeShareKey()
+            .toResult("철학자 유형 공유 키를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun getSharedPhilosopherType(shareKey: String): Result<PhilosopherTypeBoard> =
         TODO(PHILOSOPHER_TYPE_SHARE_NOT_MIGRATED)

@@ -1,11 +1,15 @@
 package com.picke.presentation.ui.component
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +20,11 @@ import androidx.compose.ui.unit.Dp
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
+import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.resources.Res
+import com.picke.resources.ic_share
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun PickeButton(
@@ -28,7 +37,8 @@ fun PickeButton(
     textColor: Color = PickeTheme.colors.buttonPrimaryTextDefault,
     disabledTextColor: Color = textColor,
     minHeight: Dp = ComponentNumberTokens.buttonPrimaryLargeHeight,
-    textStyle: TextStyle = PickeTheme.typography.bodyLgBold
+    textStyle: TextStyle = PickeTheme.typography.bodyLgBold,
+    trailingIcon: DrawableResource? = null
 ) {
     val contentColor = if (enabled) textColor else disabledTextColor
 
@@ -53,6 +63,16 @@ fun PickeButton(
             color = contentColor,
             style = textStyle
         )
+
+        if (trailingIcon != null) {
+            Spacer(modifier = Modifier.width(SpacingTokens.s8))
+            Icon(
+                painter = painterResource(trailingIcon),
+                contentDescription = null,
+                modifier = Modifier.size(ComponentNumberTokens.iconLg),
+                tint = contentColor
+            )
+        }
     }
 }
 
@@ -63,6 +83,18 @@ private fun PickeButtonPreview() {
         PickeButton(
             text = "새 클래스 만들기",
             onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PickeButtonTrailingIconPreview() {
+    PickeTheme {
+        PickeButton(
+            text = "공유하기",
+            onClick = {},
+            trailingIcon = Res.drawable.ic_share
         )
     }
 }

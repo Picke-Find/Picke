@@ -2,5 +2,6 @@ package com.picke.presentation.share
 
 enum class InstagramStoryBackground {
     LIGHT,
-    DARK
+    DARK,
+    PHILOSOPHER_TYPE
 }

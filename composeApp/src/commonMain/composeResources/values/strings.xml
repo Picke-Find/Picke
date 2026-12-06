@@ -97,6 +97,8 @@
     <string name="share_link_copied">링크가 클립보드에 복사되었습니다.</string>
     <string name="share_kakao_battle_title">💥 배틀 주제: %1$s</string>
     <string name="share_kakao_battle_button">배틀 참여하러 가기🙆‍♂️</string>
+    <string name="share_kakao_philosopher_type_title">나의 철학자 유형은 [%1$s형]!</string>
+    <string name="share_kakao_philosopher_type_button">내 철학 유형 알아보러 가기</string>
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
@@ -188,6 +190,7 @@
     <string name="philosopher_type_report_topic_tag">#%1$s</string>
     <string name="philosopher_type_report_topic_count">%1$d회</string>
     <string name="philosopher_type_match_title">궁합 유형</string>
+    <string name="my_share">공유하기</string>
     <string name="my_best">BEST</string>
     <string name="my_worst">WORST</string>
 

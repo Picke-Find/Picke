@@ -22,16 +22,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.share.rememberContentSharer
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.ProfileImage
 import com.picke.presentation.ui.component.ProfileImageKind
+import com.picke.presentation.ui.component.dialog.ShareDialog
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeHeadline
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeMatchCard
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypePreferenceReportCard
@@ -52,17 +60,23 @@ import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.ic_share
 import com.picke.resources.img_lock
 import com.picke.resources.my_menu_philosopher
 import com.picke.resources.my_philosopher_locked
+import com.picke.resources.my_share
 import com.picke.resources.philosopher_type_locked_message
 import com.picke.resources.philosopher_type_match_title
 import com.picke.resources.philosopher_type_report_title
 import com.picke.resources.philosopher_type_trait_title
+import com.picke.resources.share_link_copied
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
+import com.picke.resources.top_app_bar_share
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private object PhilosopherTypeScreenDimens {
     val headerTopLineHeight = 3.dp
@@ -72,7 +86,8 @@ private object PhilosopherTypeScreenDimens {
 fun PhilosopherTypeScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PhilosopherTypeViewModel = koinViewModel()
+    contentSharer: ContentSharer = rememberContentSharer(),
+    viewModel: PhilosopherTypeViewModel = koinViewModel(parameters = { parametersOf(contentSharer) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -84,6 +99,10 @@ fun PhilosopherTypeScreen(
                 PhilosopherTypeUiEvent.NavigateBack -> onNavigateBack()
 
                 PhilosopherTypeUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                PhilosopherTypeUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                PhilosopherTypeUiEvent.ShowLinkCopiedToast -> toastState.show(getString(Res.string.share_link_copied))
             }
         }
     }
@@ -101,7 +120,16 @@ private fun PhilosopherTypeContent(
     onAction: (PhilosopherTypeUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val captureLayer = rememberGraphicsLayer()
+
     val backgroundColor = PickeTheme.colors.backgroundBeige
+    val loadState = uiState.loadState
+
+    LaunchedEffect(uiState.isShareCaptureRequested) {
+        if (uiState.isShareCaptureRequested) {
+            onAction(PhilosopherTypeUiAction.ShareCaptureReceive(captureLayer.toImageBitmap()))
+        }
+    }
 
     Column(
         modifier = modifier
@@ -112,7 +140,15 @@ private fun PhilosopherTypeContent(
             backgroundColor = backgroundColor,
             title = PickeTopAppBarTitle.Center(stringResource(Res.string.my_menu_philosopher)),
             onBackClick = { onAction(PhilosopherTypeUiAction.BackClick) },
-            titleColor = PickeTheme.colors.textSubtler
+            titleColor = PickeTheme.colors.textSubtler,
+            actions = {
+                PickeTopAppBarAction(
+                    icon = Res.drawable.ic_share,
+                    contentDescription = stringResource(Res.string.top_app_bar_share),
+                    onClick = { onAction(PhilosopherTypeUiAction.ShareClick) },
+                    enabled = loadState is PhilosopherTypeLoadState.Loaded
+                )
+            }
         )
 
         Column(
@@ -123,7 +159,7 @@ private fun PhilosopherTypeContent(
                 .padding(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s20),
             verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)
         ) {
-            when (val loadState = uiState.loadState) {
+            when (loadState) {
                 PhilosopherTypeLoadState.Loading -> PhilosopherTypeSkeleton()
 
                 PhilosopherTypeLoadState.Locked -> {
@@ -135,7 +171,13 @@ private fun PhilosopherTypeContent(
                 is PhilosopherTypeLoadState.Loaded -> {
                     val philosopherType = loadState.philosopherType
 
-                    PhilosopherTypeHeaderSection(philosopher = philosopherType.myPhilosopher)
+                    PhilosopherTypeHeaderSection(
+                        philosopher = philosopherType.myPhilosopher,
+                        modifier = Modifier.drawWithContent {
+                            captureLayer.record { this@drawWithContent.drawContent() }
+                            drawLayer(captureLayer)
+                        }
+                    )
 
                     PhilosopherTypeTraitSection(traits = philosopherType.traits)
 
@@ -145,11 +187,27 @@ private fun PhilosopherTypeContent(
                         bestMatch = philosopherType.bestMatch,
                         worstMatch = philosopherType.worstMatch
                     )
+
+                    PickeButton(
+                        text = stringResource(Res.string.my_share),
+                        onClick = { onAction(PhilosopherTypeUiAction.ShareClick) },
+                        trailingIcon = Res.drawable.ic_share
+                    )
                 }
 
                 PhilosopherTypeLoadState.LoadFailed -> PickeLoadFailedSection(modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+
+    if (uiState.isShareDialogVisible) {
+        ShareDialog(
+            channels = uiState.shareChannels,
+            onChannelClick = { channel ->
+                onAction(PhilosopherTypeUiAction.ShareChannelClick(channel))
+            },
+            onDismiss = { onAction(PhilosopherTypeUiAction.ShareDismiss) }
+        )
     }
 }
 
