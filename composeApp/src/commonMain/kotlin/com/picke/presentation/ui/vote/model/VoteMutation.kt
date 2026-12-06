@@ -1,5 +1,7 @@
 package com.picke.presentation.ui.vote.model
 
+import com.picke.presentation.share.KakaoShareContent
+
 internal sealed interface VoteMutation {
 
     sealed interface RequestFinished : VoteMutation

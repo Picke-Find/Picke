@@ -31,6 +31,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
+import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.share.rememberContentSharer
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeEmptyState
@@ -77,8 +79,8 @@ fun VoteScreen(
     onNavigateBack: () -> Unit,
     onNavigateToNextStep: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    battleSharer: BattleSharer = rememberBattleSharer(),
-    viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType, battleSharer) })
+    contentSharer: ContentSharer = rememberContentSharer(),
+    viewModel: VoteViewModel = koinViewModel(parameters = { parametersOf(voteType, contentSharer) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -17,8 +17,6 @@ import com.kakao.sdk.template.model.Content
 import com.kakao.sdk.template.model.FeedTemplate
 import com.kakao.sdk.template.model.Link
 import com.picke.presentation.ui.component.dialog.ShareChannel
-import com.picke.presentation.ui.vote.model.InstagramStoryBackground
-import com.picke.presentation.ui.vote.model.KakaoShareContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -41,15 +39,15 @@ private const val INSTAGRAM_LIGHT_BACKGROUND = "#FFFFFF"
 private const val INSTAGRAM_DARK_BACKGROUND = "#000000"
 
 @Composable
-actual fun rememberBattleSharer(): BattleSharer {
+actual fun rememberContentSharer(): ContentSharer {
     val applicationContext = LocalContext.current.applicationContext
 
-    return remember(applicationContext) { AndroidBattleSharer(applicationContext) }
+    return remember(applicationContext) { AndroidContentSharer(applicationContext) }
 }
 
-private class AndroidBattleSharer(
+private class AndroidContentSharer(
     private val context: Context
-) : BattleSharer {
+) : ContentSharer {
 
     override val channels: List<ShareChannel> =
         listOf(ShareChannel.KAKAO, ShareChannel.INSTAGRAM, ShareChannel.LINK)

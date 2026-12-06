@@ -1,19 +1,17 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.config.AppConfig
 import com.picke.presentation.ui.component.dialog.ShareChannel
-import com.picke.presentation.ui.vote.model.InstagramStoryBackground
-import com.picke.presentation.ui.vote.model.KakaoShareContent
 import kotlinx.coroutines.await
 import kotlin.js.Promise
 
 @Composable
-actual fun rememberBattleSharer(): BattleSharer = remember { WebBattleSharer() }
+actual fun rememberContentSharer(): ContentSharer = remember { WebContentSharer() }
 
-private class WebBattleSharer : BattleSharer {
+private class WebContentSharer : ContentSharer {
 
     override val channels: List<ShareChannel> = listOf(ShareChannel.KAKAO, ShareChannel.LINK)
 

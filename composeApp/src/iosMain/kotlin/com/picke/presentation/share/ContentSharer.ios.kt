@@ -1,25 +1,23 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.presentation.ui.component.dialog.ShareChannel
-import com.picke.presentation.ui.vote.model.InstagramStoryBackground
-import com.picke.presentation.ui.vote.model.KakaoShareContent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.UIKit.UIPasteboard
 import kotlin.coroutines.resume
 
 @Composable
-actual fun rememberBattleSharer(): BattleSharer {
+actual fun rememberContentSharer(): ContentSharer {
     val kakaoShareBridge = LocalKakaoShareBridge.current
 
-    return remember(kakaoShareBridge) { IosBattleSharer(kakaoShareBridge) }
+    return remember(kakaoShareBridge) { IosContentSharer(kakaoShareBridge) }
 }
 
-private class IosBattleSharer(
+private class IosContentSharer(
     private val kakaoShareBridge: KakaoShareBridge?
-) : BattleSharer {
+) : ContentSharer {
 
     override val channels: List<ShareChannel> = listOf(ShareChannel.KAKAO, ShareChannel.LINK)
 

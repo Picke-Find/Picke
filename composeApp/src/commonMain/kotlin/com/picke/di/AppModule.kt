@@ -62,6 +62,7 @@ import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
+import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -81,7 +82,6 @@ import com.picke.presentation.ui.my.ticket.ticketregistercomplete.TicketRegister
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
-import com.picke.presentation.ui.vote.BattleSharer
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.util.logDebug
@@ -222,10 +222,10 @@ private val presentationModule = module {
             getBattleStatusUseCase = get()
         )
     }
-    viewModel { (voteType: VoteType, battleSharer: BattleSharer) ->
+    viewModel { (voteType: VoteType, contentSharer: ContentSharer) ->
         VoteViewModel(
             voteType = voteType,
-            battleSharer = battleSharer,
+            contentSharer = contentSharer,
             savedStateHandle = get(),
             getBattleDetailUseCase = get(),
             submitVoteUseCase = get(),

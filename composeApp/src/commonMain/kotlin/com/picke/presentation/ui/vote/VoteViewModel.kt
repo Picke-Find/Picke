@@ -9,9 +9,10 @@ import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.share.InstagramStoryBackground
+import com.picke.presentation.share.KakaoShareContent
 import com.picke.presentation.ui.component.dialog.ShareChannel
-import com.picke.presentation.ui.vote.model.InstagramStoryBackground
-import com.picke.presentation.ui.vote.model.KakaoShareContent
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.ui.vote.model.VoteUiAction
@@ -34,7 +35,7 @@ import org.jetbrains.compose.resources.getString
 
 class VoteViewModel(
     voteType: VoteType,
-    private val battleSharer: BattleSharer,
+    private val contentSharer: ContentSharer,
     savedStateHandle: SavedStateHandle,
     private val getBattleDetailUseCase: GetBattleDetailUseCase,
     private val submitVoteUseCase: SubmitVoteUseCase,
@@ -44,7 +45,7 @@ class VoteViewModel(
     private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
 
     private val _uiState =
-        MutableStateFlow(VoteUiState(voteType = voteType, shareChannels = battleSharer.channels))
+        MutableStateFlow(VoteUiState(voteType = voteType, shareChannels = contentSharer.channels))
     val uiState: StateFlow<VoteUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<VoteUiEvent>(Channel.BUFFERED)
@@ -160,16 +161,16 @@ class VoteViewModel(
         val kakaoShareContent = state.kakaoShareContent
 
         return when (channel) {
-            ShareChannel.KAKAO -> kakaoShareContent != null && battleSharer.shareToKakao(kakaoShareContent)
+            ShareChannel.KAKAO -> kakaoShareContent != null && contentSharer.shareToKakao(kakaoShareContent)
 
             ShareChannel.INSTAGRAM -> {
-                capturedImage != null && battleSharer.shareToInstagramStory(
+                capturedImage != null && contentSharer.shareToInstagramStory(
                     image = capturedImage,
                     background = state.voteType.storyBackground()
                 )
             }
 
-            ShareChannel.LINK -> shareUrl != null && battleSharer.copyLink(shareUrl)
+            ShareChannel.LINK -> shareUrl != null && contentSharer.copyLink(shareUrl)
         }
     }
 

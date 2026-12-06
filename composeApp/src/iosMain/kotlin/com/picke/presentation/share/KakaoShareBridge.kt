@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import androidx.compose.runtime.staticCompositionLocalOf
 

@@ -1,12 +1,10 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
 import com.picke.presentation.ui.component.dialog.ShareChannel
-import com.picke.presentation.ui.vote.model.InstagramStoryBackground
-import com.picke.presentation.ui.vote.model.KakaoShareContent
 
-interface BattleSharer {
+interface ContentSharer {
 
     val channels: List<ShareChannel>
 
@@ -21,4 +19,4 @@ interface BattleSharer {
 }
 
 @Composable
-expect fun rememberBattleSharer(): BattleSharer
+expect fun rememberContentSharer(): ContentSharer
