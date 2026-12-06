@@ -1,8 +1,14 @@
-package com.picke.presentation.ui.vote
+package com.picke.presentation.share
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import platform.Foundation.NSData
 
 interface KakaoShareBridge {
+
+    fun uploadImage(
+        imageData: NSData,
+        onComplete: (String?) -> Unit
+    )
 
     fun shareFeed(
         title: String,

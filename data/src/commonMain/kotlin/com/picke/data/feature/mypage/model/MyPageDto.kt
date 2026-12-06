@@ -7,13 +7,17 @@ import com.picke.domain.feature.mypage.model.ContentHistoryItem
 import com.picke.domain.feature.mypage.model.ContentHistoryPage
 import com.picke.domain.feature.mypage.model.DiscussionHistoryItem
 import com.picke.domain.feature.mypage.model.DiscussionHistoryPage
+import com.picke.domain.feature.mypage.model.FavoriteTopic
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
 import com.picke.domain.feature.mypage.model.MyPhilosopher
 import com.picke.domain.feature.mypage.model.MyProfile
 import com.picke.domain.feature.mypage.model.MyTier
 import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
+import com.picke.domain.feature.mypage.model.PhilosopherTypeBoard
+import com.picke.domain.feature.mypage.model.PhilosopherTypeScores
 import com.picke.domain.feature.mypage.model.PointHistoryItem
 import com.picke.domain.feature.mypage.model.PointHistoryPage
+import com.picke.domain.feature.mypage.model.PreferenceReport
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -48,6 +52,40 @@ data class MyPageInfoDto(
     val profile: MyProfileDto,
     val philosopher: MyPhilosopherDto?,
     val tier: MyTierDto
+)
+
+@Serializable
+data class FavoriteTopicDto(
+    val rank: Int,
+    val tagName: String,
+    val participationCount: Int
+)
+
+@Serializable
+data class PhilosopherTypeScoresDto(
+    val principle: Int,
+    val reason: Int,
+    val individual: Int,
+    val change: Int,
+    val inner: Int,
+    val ideal: Int
+)
+
+@Serializable
+data class PreferenceReportDto(
+    val totalParticipation: Int,
+    val opinionChanges: Int,
+    val battleWinRate: Int,
+    val favoriteTopics: List<FavoriteTopicDto>?
+)
+
+@Serializable
+data class PhilosopherTypeDto(
+    val myCard: MyPhilosopherDto,
+    val bestMatchCard: MyPhilosopherDto,
+    val worstMatchCard: MyPhilosopherDto,
+    val scores: PhilosopherTypeScoresDto,
+    val preferenceReport: PreferenceReportDto
 )
 
 @Serializable
@@ -159,6 +197,40 @@ private fun MyPhilosopherDto.toDomainModel(): MyPhilosopher =
         description = description,
         keywordTags = keywordTags ?: emptyList(),
         imageUrl = imageUrl
+    )
+
+fun PhilosopherTypeDto.toDomainModel(): PhilosopherTypeBoard =
+    PhilosopherTypeBoard(
+        myCard = myCard.toDomainModel(),
+        bestMatchCard = bestMatchCard.toDomainModel(),
+        worstMatchCard = worstMatchCard.toDomainModel(),
+        scores = scores.toDomainModel(),
+        preferenceReport = preferenceReport.toDomainModel()
+    )
+
+private fun PhilosopherTypeScoresDto.toDomainModel(): PhilosopherTypeScores =
+    PhilosopherTypeScores(
+        principle = principle,
+        reason = reason,
+        individual = individual,
+        change = change,
+        inner = inner,
+        ideal = ideal
+    )
+
+private fun PreferenceReportDto.toDomainModel(): PreferenceReport =
+    PreferenceReport(
+        totalParticipation = totalParticipation,
+        opinionChanges = opinionChanges,
+        battleWinRate = battleWinRate,
+        favoriteTopics = favoriteTopics.orEmpty().map { it.toDomainModel() }
+    )
+
+private fun FavoriteTopicDto.toDomainModel(): FavoriteTopic =
+    FavoriteTopic(
+        rank = rank,
+        tagName = tagName,
+        participationCount = participationCount
     )
 
 private fun MyTierDto.toDomainModel(): MyTier =

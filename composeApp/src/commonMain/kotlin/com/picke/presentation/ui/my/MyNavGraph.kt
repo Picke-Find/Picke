@@ -9,6 +9,7 @@ import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryScreen
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryScreen
+import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeScreen
 import com.picke.presentation.ui.my.point.PointScreen
 import com.picke.presentation.ui.my.setting.SettingScreen
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmScreen
@@ -29,6 +30,7 @@ fun NavGraphBuilder.myGraph(
             MyScreen(
                 onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
                 onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
+                onNavigateToPhilosopherType = { navController.navigate(AppRoute.PhilosopherType.route) },
                 onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory.route) },
                 onNavigateToContentHistory = { navController.navigate(AppRoute.ContentHistory.route) },
                 onNavigateToTicket = { navController.navigate(AppRoute.Ticket.route) },
@@ -74,6 +76,18 @@ fun NavGraphBuilder.myGraph(
             onTabClick = onTabClick
         ) { contentModifier ->
             PointScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.PhilosopherType.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            PhilosopherTypeScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 modifier = contentModifier
             )

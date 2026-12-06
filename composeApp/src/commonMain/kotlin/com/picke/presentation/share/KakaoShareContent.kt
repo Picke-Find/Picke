@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.vote.model
+package com.picke.presentation.share
 
 data class KakaoShareContent(
     val title: String,

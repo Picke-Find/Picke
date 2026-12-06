@@ -97,6 +97,8 @@
     <string name="share_link_copied">링크가 클립보드에 복사되었습니다.</string>
     <string name="share_kakao_battle_title">💥 배틀 주제: %1$s</string>
     <string name="share_kakao_battle_button">배틀 참여하러 가기🙆‍♂️</string>
+    <string name="share_kakao_philosopher_type_title">나의 철학자 유형은 [%1$s형]!</string>
+    <string name="share_kakao_philosopher_type_button">내 철학 유형 알아보러 가기</string>
 
     <!-- 댓글 입력창 -->
     <string name="comment_input_hint_perspective">의견을 남겨보세요...</string>
@@ -168,6 +170,31 @@
     <string name="my_menu_content">내 콘텐츠 활동</string>
     <string name="my_menu_notice">공지방 · 이벤트</string>
     <string name="my_menu_ticket">클래스 이용권</string>
+
+    <!-- 철학자 유형 -->
+    <string name="philosopher_type_name">%1$s형</string>
+    <string name="philosopher_type_locked_message">아직 분석할 기록이 부족해요.\n배틀에 참여하면 성향을 확인할 수 있어요!</string>
+    <string name="philosopher_type_trait_title">성향 분석</string>
+    <string name="philosopher_type_trait_locked_message">배틀 5개에 참여하시면\n잠금을 풀 수 있어요!</string>
+    <string name="philosopher_type_trait_principle">원칙</string>
+    <string name="philosopher_type_trait_reason">이성</string>
+    <string name="philosopher_type_trait_individual">개인</string>
+    <string name="philosopher_type_trait_change">변화</string>
+    <string name="philosopher_type_trait_inner">내면</string>
+    <string name="philosopher_type_trait_ideal">이상</string>
+    <string name="philosopher_type_report_title">내 취향 리포트</string>
+    <string name="philosopher_type_report_total_participation">총 참여</string>
+    <string name="philosopher_type_report_opinion_changes">의견 전환</string>
+    <string name="philosopher_type_report_battle_win_rate">배틀 승률</string>
+    <string name="philosopher_type_report_win_rate_value">%1$d%</string>
+    <string name="philosopher_type_report_topic_tag">#%1$s</string>
+    <string name="philosopher_type_report_topic_count">%1$d회</string>
+    <string name="philosopher_type_match_title">궁합 유형</string>
+    <string name="shared_philosopher_type_title">상대방의 철학자 유형</string>
+    <string name="shared_philosopher_type_my_button">나의 철학자 유형 알아보기</string>
+    <string name="my_share">공유하기</string>
+    <string name="my_best">BEST</string>
+    <string name="my_worst">WORST</string>
 
     <!-- 포인트 내역 -->
     <string name="point_title">포인트 내역</string>

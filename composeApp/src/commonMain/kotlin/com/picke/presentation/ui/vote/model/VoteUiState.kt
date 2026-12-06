@@ -1,5 +1,6 @@
 package com.picke.presentation.ui.vote.model
 
+import com.picke.presentation.share.KakaoShareContent
 import com.picke.presentation.ui.component.dialog.ShareChannel
 
 data class VoteUiState(

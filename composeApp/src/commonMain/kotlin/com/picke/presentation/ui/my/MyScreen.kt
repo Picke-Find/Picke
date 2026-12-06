@@ -49,6 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MyScreen(
     onNavigateToSetting: () -> Unit,
     onNavigateToPoint: () -> Unit,
+    onNavigateToPhilosopherType: () -> Unit,
     onNavigateToDiscussionHistory: () -> Unit,
     onNavigateToContentHistory: () -> Unit,
     onNavigateToTicket: () -> Unit,
@@ -65,6 +66,8 @@ fun MyScreen(
                 MyUiEvent.NavigateToSetting -> onNavigateToSetting()
 
                 MyUiEvent.NavigateToPoint -> onNavigateToPoint()
+
+                MyUiEvent.NavigateToPhilosopherType -> onNavigateToPhilosopherType()
 
                 MyUiEvent.NavigateToDiscussionHistory -> onNavigateToDiscussionHistory()
 
@@ -134,7 +137,8 @@ private fun MyContent(
                     myPage != null -> {
                         MyProfileSection(
                             myPage = myPage,
-                            onPointClick = { onAction(MyUiAction.PointClick) }
+                            onPointClick = { onAction(MyUiAction.PointClick) },
+                            onPhilosopherTypeClick = { onAction(MyUiAction.PhilosopherTypeClick) }
                         )
 
                         Spacer(modifier = Modifier.height(SpacingTokens.s16))
@@ -158,6 +162,7 @@ private fun MyContent(
 private fun MyProfileSection(
     myPage: MyPageUiModel,
     onPointClick: () -> Unit,
+    onPhilosopherTypeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.padding(horizontal = SpacingTokens.s16)) {
@@ -177,7 +182,7 @@ private fun MyProfileSection(
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
         PhilosopherTypeCard(
             philosopher = myPage.philosopher,
-            onClick = {}
+            onClick = onPhilosopherTypeClick
         )
     }
 }

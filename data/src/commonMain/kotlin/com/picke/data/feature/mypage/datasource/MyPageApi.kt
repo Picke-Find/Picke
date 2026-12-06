@@ -5,6 +5,7 @@ import com.picke.data.feature.mypage.model.ContentHistoryPageResponseDto
 import com.picke.data.feature.mypage.model.DiscussionHistoryPageResponseDto
 import com.picke.data.feature.mypage.model.MyPageInfoDto
 import com.picke.data.feature.mypage.model.NotificationSettingsDto
+import com.picke.data.feature.mypage.model.PhilosopherTypeDto
 import com.picke.data.feature.mypage.model.PointHistoryPageResponseDto
 import com.picke.data.feature.mypage.model.UpdateNotificationSettingsRequestDto
 import io.ktor.client.HttpClient
@@ -49,6 +50,9 @@ internal class MyPageApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun getPhilosopherType(): BaseResponse<PhilosopherTypeDto> =
+        httpClient.get("api/v1/me/recap").body()
 
     suspend fun getPointHistory(
         offset: Int?,

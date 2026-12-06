@@ -88,14 +88,14 @@ data class ProfileUpdateBoard(
     val updatedAt: String
 )
 
-// 7. 내 연말 결산(Recap)
+// 7. 내 철학자 유형
 data class FavoriteTopic(
     val rank: Int,
     val tagName: String,
     val participationCount: Int
 )
 
-data class RecapScores(
+data class PhilosopherTypeScores(
     val principle: Int,
     val reason: Int,
     val individual: Int,
@@ -111,11 +111,11 @@ data class PreferenceReport(
     val favoriteTopics: List<FavoriteTopic>
 )
 
-data class MyRecapBoard(
+data class PhilosopherTypeBoard(
     val myCard: MyPhilosopher,
     val bestMatchCard: MyPhilosopher,
     val worstMatchCard: MyPhilosopher,
-    val scores: RecapScores,
+    val scores: PhilosopherTypeScores,
     val preferenceReport: PreferenceReport
 )
 

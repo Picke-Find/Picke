@@ -13,6 +13,12 @@ import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiM
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
+import com.picke.presentation.ui.my.philosophertype.model.FavoriteTopicUiModel
+import com.picke.presentation.ui.my.philosophertype.model.PhilosopherCardUiModel
+import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTrait
+import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTraitUiModel
+import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeUiModel
+import com.picke.presentation.ui.my.philosophertype.model.PreferenceReportUiModel
 import com.picke.presentation.ui.my.point.model.PointCreditType
 import com.picke.presentation.ui.my.point.model.PointHistoryUiModel
 import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiModel
@@ -302,6 +308,45 @@ object DummyData {
         ),
         philosopher = dummyMyPhilosopher,
         currentPoint = 240
+    )
+
+    val dummyPhilosopherType = PhilosopherTypeUiModel(
+        myPhilosopher = PhilosopherCardUiModel(
+            philosopherLabel = "칸트",
+            description = "옳고 그름의 기준을 지키며 원칙에 따라 판단해요.",
+            keywordTags = listOf("원칙주의", "이성", "의무"),
+            imageUrl = ""
+        ),
+        bestMatch = PhilosopherCardUiModel(
+            philosopherLabel = "공자",
+            description = "관계와 예의를 중시해요.",
+            keywordTags = listOf("관계", "예의"),
+            imageUrl = ""
+        ),
+        worstMatch = PhilosopherCardUiModel(
+            philosopherLabel = "니체",
+            description = "기존 가치를 의심하고 새로 만들어요.",
+            keywordTags = listOf("변화", "개인"),
+            imageUrl = ""
+        ),
+        traits = listOf(
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.PRINCIPLE, score = 92),
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.REASON, score = 85),
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.INDIVIDUAL, score = 45),
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.CHANGE, score = 45),
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.INNER, score = 88),
+            PhilosopherTraitUiModel(trait = PhilosopherTrait.IDEAL, score = 72)
+        ),
+        preferenceReport = PreferenceReportUiModel(
+            totalParticipation = 24,
+            opinionChanges = 3,
+            battleWinRate = 62,
+            favoriteTopics = listOf(
+                FavoriteTopicUiModel(rank = 1, tagName = "철학", participationCount = 12),
+                FavoriteTopicUiModel(rank = 2, tagName = "윤리", participationCount = 8),
+                FavoriteTopicUiModel(rank = 3, tagName = "사회", participationCount = 4)
+            )
+        )
     )
 
     val dummyNotificationSettings = NotificationSettingsUiModel(

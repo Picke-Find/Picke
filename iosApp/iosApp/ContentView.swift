@@ -20,6 +20,18 @@ struct ContentView: View {
 }
 
 final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
+    func uploadImage(imageData: Data, onComplete: @escaping (String?) -> Void) {
+        guard let image = UIImage(data: imageData) else {
+            onComplete(nil)
+            return
+        }
+
+        ShareApi.shared.imageUpload(image: image) { imageUploadResult, _ in
+            let imageUrl = imageUploadResult?.infos.original.url.absoluteString
+            DispatchQueue.main.async { onComplete(imageUrl) }
+        }
+    }
+
     func shareFeed(
         title: String,
         description: String,

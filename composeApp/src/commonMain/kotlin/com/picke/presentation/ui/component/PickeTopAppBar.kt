@@ -106,14 +106,20 @@ fun PickeTopAppBarAction(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = PickeTheme.colors.textDefault
+    enabled: Boolean = true,
+    tint: Color = PickeTheme.colors.textDefault,
+    disabledTint: Color = PickeTheme.colors.colorTextDisabled
 ) {
-    IconButton(onClick = onClick, modifier = modifier) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled
+    ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = contentDescription,
             modifier = Modifier.size(ComponentNumberTokens.iconLg),
-            tint = tint
+            tint = if (enabled) tint else disabledTint
         )
     }
 }

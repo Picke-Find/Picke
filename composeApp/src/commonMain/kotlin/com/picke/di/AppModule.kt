@@ -44,6 +44,7 @@ import com.picke.domain.feature.mypage.usecase.GetContentHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.GetDiscussionHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
 import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
+import com.picke.domain.feature.mypage.usecase.GetPhilosopherTypeUseCase
 import com.picke.domain.feature.mypage.usecase.GetPointHistoryUseCase
 import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
@@ -58,10 +59,13 @@ import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
+import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
+import com.picke.domain.feature.share.usecase.GetSharedPhilosopherTypeUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
+import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -70,6 +74,7 @@ import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
 import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
@@ -81,7 +86,7 @@ import com.picke.presentation.ui.my.ticket.ticketregistercomplete.TicketRegister
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
-import com.picke.presentation.ui.vote.BattleSharer
+import com.picke.presentation.ui.sharedphilosophertype.SharedPhilosopherTypeViewModel
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.util.logDebug
@@ -139,6 +144,7 @@ private val useCaseModule = module {
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetPointHistoryUseCase(get()) }
+    factory { GetPhilosopherTypeUseCase(get()) }
     factory { GetDiscussionHistoryUseCase(get()) }
     factory { GetContentHistoryUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
@@ -152,6 +158,8 @@ private val useCaseModule = module {
     factory { GetMyVoteHistoryUseCase(get()) }
     factory { SubmitVoteUseCase(get()) }
     factory { GetBattleShareLinkUseCase(get()) }
+    factory { GetPhilosopherTypeShareKeyUseCase(get()) }
+    factory { GetSharedPhilosopherTypeUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -184,6 +192,13 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
+    viewModel { (contentSharer: ContentSharer) ->
+        PhilosopherTypeViewModel(
+            contentSharer = contentSharer,
+            getPhilosopherTypeUseCase = get(),
+            getPhilosopherTypeShareKeyUseCase = get()
+        )
+    }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
     viewModel {
@@ -217,15 +232,21 @@ private val presentationModule = module {
         TicketRegisterCompleteViewModel(getMyClassTicketUseCase = get())
     }
     viewModel {
+        SharedPhilosopherTypeViewModel(
+            savedStateHandle = get(),
+            getSharedPhilosopherTypeUseCase = get()
+        )
+    }
+    viewModel {
         BattleRoutingViewModel(
             savedStateHandle = get(),
             getBattleStatusUseCase = get()
         )
     }
-    viewModel { (voteType: VoteType, battleSharer: BattleSharer) ->
+    viewModel { (voteType: VoteType, contentSharer: ContentSharer) ->
         VoteViewModel(
             voteType = voteType,
-            battleSharer = battleSharer,
+            contentSharer = contentSharer,
             savedStateHandle = get(),
             getBattleDetailUseCase = get(),
             submitVoteUseCase = get(),
