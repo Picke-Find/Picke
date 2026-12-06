@@ -5,7 +5,7 @@ data class MyPageUseCases(
     val getDiscussionHistoryUseCase: GetDiscussionHistoryUseCase,
     val getContentHistoryUseCase: GetContentHistoryUseCase,
     val getMyPageInfoUseCase: GetMyPageInfoUseCase,
-    val getMyRecapUseCase: GetMyRecapUseCase,
+    val getPhilosopherTypeUseCase: GetPhilosopherTypeUseCase,
     val getNotificationSettingsUseCase: GetNotificationSettingsUseCase,
     val updateNotificationSettingsUseCase: UpdateNotificationSettingsUseCase
 )

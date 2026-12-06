@@ -8,7 +8,7 @@ import com.picke.data.feature.mypage.model.toDomainModel
 import com.picke.domain.feature.mypage.model.ContentHistoryPage
 import com.picke.domain.feature.mypage.model.DiscussionHistoryPage
 import com.picke.domain.feature.mypage.model.MyPageInfoBoard
-import com.picke.domain.feature.mypage.model.MyRecapBoard
+import com.picke.domain.feature.mypage.model.PhilosopherTypeBoard
 import com.picke.domain.feature.mypage.model.NotificationSettingsBoard
 import com.picke.domain.feature.mypage.model.PointHistoryPage
 import com.picke.domain.feature.mypage.model.ProfileUpdateBoard
@@ -77,7 +77,7 @@ internal class MyPageRepositoryImpl(
         characterType: String
     ): Result<ProfileUpdateBoard> = TODO(PROFILE_EDIT_NOT_MIGRATED)
 
-    override suspend fun getMyRecap(): Result<MyRecapBoard> = TODO(PHILOSOPHER_TYPE_NOT_MIGRATED)
+    override suspend fun getPhilosopherType(): Result<PhilosopherTypeBoard> = TODO(PHILOSOPHER_TYPE_NOT_MIGRATED)
 
     override suspend fun getPointHistory(cursor: String?, size: Int): Result<PointHistoryPage> =
         apiCall {
