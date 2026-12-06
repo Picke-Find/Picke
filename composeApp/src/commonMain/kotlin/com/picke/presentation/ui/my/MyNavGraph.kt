@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.my.battleproposal.BattleProposalScreen
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryScreen
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryScreen
 import com.picke.presentation.ui.my.noticeevent.NoticeEventScreen
@@ -82,6 +83,20 @@ fun NavGraphBuilder.myGraph(
         ) { contentModifier ->
             PointScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToBattleProposal = { navController.navigate(AppRoute.BattleProposal.route) },
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable(AppRoute.BattleProposal.route) { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            BattleProposalScreen(
+                onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+                onNavigateToExplore = { onTabClick(BottomNavItem.Explore) },
                 modifier = contentModifier
             )
         }

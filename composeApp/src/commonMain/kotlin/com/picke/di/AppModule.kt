@@ -31,6 +31,7 @@ import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
 import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
+import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
@@ -77,6 +78,7 @@ import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.battleproposal.BattleProposalViewModel
 import com.picke.presentation.ui.my.noticeevent.NoticeEventViewModel
 import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.NoticeEventDetailViewModel
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
@@ -168,6 +170,7 @@ private val useCaseModule = module {
     factory { GetBattleShareLinkUseCase(get()) }
     factory { GetPhilosopherTypeShareKeyUseCase(get()) }
     factory { GetSharedPhilosopherTypeUseCase(get()) }
+    factory { SubmitBattleProposalUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -200,6 +203,7 @@ private val presentationModule = module {
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
+    viewModel { BattleProposalViewModel(submitBattleProposalUseCase = get()) }
     viewModel { (contentSharer: ContentSharer) ->
         PhilosopherTypeViewModel(
             contentSharer = contentSharer,

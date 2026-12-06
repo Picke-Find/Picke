@@ -13,17 +13,15 @@ class SubmitBattleProposalUseCase(
     private val battleProposalRepository: BattleProposalRepository
 ) {
     suspend operator fun invoke(
-        category: String,
+        categories: List<String>,
         topic: String,
-        stanceA: String,
-        stanceB: String,
         description: String
     ): Result<SubmitBattleProposalResult> {
         return battleProposalRepository.submitBattleProposal(
-            category = category,
+            category = categories.first(),
             topic = topic,
-            positionA = stanceA,
-            positionB = stanceB,
+            positionA = "",
+            positionB = "",
             description = description
         )
             .map { SubmitBattleProposalResult.Success(it.id) as SubmitBattleProposalResult }

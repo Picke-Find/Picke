@@ -12,7 +12,7 @@ sealed interface PointUiAction {
 
     data object Refresh : PointUiAction
 
-    data object ProposalConfirm : StateOnly
+    data object ProposalConfirm : PointUiAction
 
     data object ProposalDismiss : StateOnly
 }

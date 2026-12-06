@@ -12,6 +12,8 @@ sealed class AppRoute(val route: String) {
 
     object Point : AppRoute("point_screen")
 
+    object BattleProposal : AppRoute("battle_proposal_screen")
+
     object PhilosopherType : AppRoute("philosopher_type_screen")
 
     object SharedPhilosopherType : AppRoute("shared_philosopher_type_screen/{$ARG_SHARE_KEY}") {
