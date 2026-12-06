@@ -19,13 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,10 +35,8 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
-import com.picke.presentation.ui.component.ProfileImage
-import com.picke.presentation.ui.component.ProfileImageKind
 import com.picke.presentation.ui.component.dialog.ShareDialog
-import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeHeadline
+import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeLockedProfile
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeMatchCard
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypePreferenceReportCard
 import com.picke.presentation.ui.my.philosophertype.component.PhilosopherTypeProfile
@@ -61,11 +57,8 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.ic_share
-import com.picke.resources.img_lock
 import com.picke.resources.my_menu_philosopher
-import com.picke.resources.my_philosopher_locked
 import com.picke.resources.my_share
-import com.picke.resources.philosopher_type_locked_message
 import com.picke.resources.philosopher_type_match_title
 import com.picke.resources.philosopher_type_report_title
 import com.picke.resources.philosopher_type_trait_title
@@ -236,34 +229,14 @@ private fun PhilosopherTypeHeaderSection(
                 .background(PickeTheme.colors.borderPrimaryDefault)
         )
 
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = SpacingTokens.s24, vertical = SpacingTokens.s16)
-                .padding(vertical = SpacingTokens.s20),
-            verticalArrangement = Arrangement.spacedBy(SpacingTokens.s24),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(vertical = SpacingTokens.s20)
         ) {
             if (philosopher == null) {
-                PhilosopherTypeHeadline(
-                    label = stringResource(Res.string.my_menu_philosopher),
-                    name = stringResource(Res.string.my_philosopher_locked),
-                    nameColor = PickeTheme.colors.textDefault
-                )
-
-                ProfileImage(
-                    imageUrl = null,
-                    size = ComponentNumberTokens.avatarLg,
-                    kind = ProfileImageKind.LOCKED,
-                    defaultImageRes = Res.drawable.img_lock
-                )
-
-                Text(
-                    text = stringResource(Res.string.philosopher_type_locked_message),
-                    color = PickeTheme.colors.textDefault,
-                    textAlign = TextAlign.Center,
-                    style = PickeTheme.typography.bodySmSemiBold
-                )
+                PhilosopherTypeLockedProfile()
             } else {
                 PhilosopherTypeProfile(
                     label = stringResource(Res.string.my_menu_philosopher),
