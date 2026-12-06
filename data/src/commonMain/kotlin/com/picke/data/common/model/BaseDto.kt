@@ -25,6 +25,14 @@ fun <T> BaseResponse<T>.toResult(fallbackMessage: String = "알 수 없는 오�
     }
 }
 
+fun <T> BaseResponse<T>.toNullableResult(fallbackMessage: String = "알 수 없는 오류가 발생했습니다."): Result<T?> {
+    return if (statusCode == 200) {
+        Result.success(data)
+    } else {
+        Result.failure(ApiErrorException(error?.message ?: fallbackMessage, error?.code))
+    }
+}
+
 fun BaseResponse<*>.toUnitResult(fallbackMessage: String = "알 수 없는 오류가 발생했습니다."): Result<Unit> {
     return if (statusCode == 200) {
         Result.success(Unit)
