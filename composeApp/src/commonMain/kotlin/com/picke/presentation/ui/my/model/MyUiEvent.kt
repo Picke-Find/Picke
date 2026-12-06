@@ -12,6 +12,8 @@ sealed interface MyUiEvent {
 
     data object NavigateToContentHistory : MyUiEvent
 
+    data object NavigateToNoticeEvent : MyUiEvent
+
     data object NavigateToTicket : MyUiEvent
 
     data object ShowLoadFailedToast : MyUiEvent

@@ -52,6 +52,8 @@ class MyViewModel(
 
             MyUiAction.ContentHistoryClick -> sendEvent(MyUiEvent.NavigateToContentHistory)
 
+            MyUiAction.NoticeEventClick -> sendEvent(MyUiEvent.NavigateToNoticeEvent)
+
             MyUiAction.TicketClick -> sendEvent(MyUiEvent.NavigateToTicket)
 
             MyUiAction.Refresh -> refresh(state)

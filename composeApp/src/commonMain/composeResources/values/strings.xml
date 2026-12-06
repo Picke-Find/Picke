@@ -225,6 +225,10 @@
     <string name="content_history_empty_comment">아직 작성한 댓글이나 관점이 없습니다</string>
     <string name="content_history_empty_like">아직 좋아요를 누른 콘텐츠가 없습니다</string>
 
+    <!-- 공지·이벤트 -->
+    <string name="notice_event_tab_notice">공지사항</string>
+    <string name="notice_event_tab_event">이벤트</string>
+
     <!-- 이용권 -->
     <string name="ticket_title">클래스 이용권</string>
     <string name="ticket_in_use">사용 중인 이용권</string>

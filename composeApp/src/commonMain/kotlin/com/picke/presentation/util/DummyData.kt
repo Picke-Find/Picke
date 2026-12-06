@@ -13,6 +13,8 @@ import com.picke.presentation.ui.my.discussionhistory.model.DiscussionHistoryUiM
 import com.picke.presentation.ui.my.model.MyPageUiModel
 import com.picke.presentation.ui.my.model.MyPhilosopherUiModel
 import com.picke.presentation.ui.my.model.MyProfileUiModel
+import com.picke.presentation.ui.my.noticeevent.model.NoticeEventTab
+import com.picke.presentation.ui.my.noticeevent.model.NoticeEventUiModel
 import com.picke.presentation.ui.my.philosophertype.model.FavoriteTopicUiModel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherCardUiModel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTrait
@@ -427,5 +429,26 @@ object DummyData {
     val dummyTicketPreview = TicketPreviewUiModel(
         maxMemberCount = 30,
         usageLabel = "6개월"
+    )
+
+    val dummyNoticeEvents = listOf(
+        NoticeEventUiModel(
+            notificationId = 1L,
+            type = NoticeEventTab.NOTICE,
+            title = "픽케 서비스 이용약관 개정 안내",
+            createdAt = "2026-03-01T10:00:00"
+        ),
+        NoticeEventUiModel(
+            notificationId = 2L,
+            type = NoticeEventTab.NOTICE,
+            title = "설 연휴 고객센터 운영 안내",
+            createdAt = "2026-02-14T09:00:00"
+        ),
+        NoticeEventUiModel(
+            notificationId = 3L,
+            type = NoticeEventTab.EVENT,
+            title = "출석 체크 이벤트: 7일 연속 출석하면 포인트 2배",
+            createdAt = "2026-02-01T12:00:00"
+        )
     )
 }

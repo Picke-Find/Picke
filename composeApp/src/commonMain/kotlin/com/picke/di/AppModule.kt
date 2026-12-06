@@ -21,6 +21,7 @@ import com.picke.domain.common.local.SaveNotificationPermissionAskedUseCase
 import com.picke.domain.common.local.SaveTermsAgreedUseCase
 import com.picke.domain.common.local.SaveUserStatusUseCase
 import com.picke.domain.common.local.SaveUserTagUseCase
+import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.LogoutUseCase
@@ -74,6 +75,7 @@ import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
+import com.picke.presentation.ui.my.noticeevent.NoticeEventViewModel
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
@@ -140,6 +142,7 @@ private val useCaseModule = module {
     factory { DeleteCommentUseCase(get()) }
     factory { ToggleCommentLikeUseCase(get()) }
     factory { ReportCommentUseCase(get()) }
+    factory { GetAlarmsUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
@@ -201,6 +204,7 @@ private val presentationModule = module {
     }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
+    viewModel { NoticeEventViewModel(getAlarmsUseCase = get()) }
     viewModel {
         SettingViewModel(
             logoutUseCase = get(),
