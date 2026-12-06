@@ -7,7 +7,9 @@ internal fun reduce(
     state: NoticeEventDetailUiState,
     mutation: NoticeEventDetailMutation
 ): NoticeEventDetailUiState = when (mutation) {
-    is NoticeEventDetailMutation.DetailLoaded -> state.copy(isLoading = false, detail = mutation.detail)
+    is NoticeEventDetailMutation.DetailLoaded -> {
+        state.copy(isLoading = false, detail = mutation.detail)
+    }
 
     NoticeEventDetailMutation.DetailLoadFailed -> state.copy(isLoading = false)
 }

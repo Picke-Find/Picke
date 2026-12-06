@@ -1,16 +1,16 @@
-package com.picke.domain.feature.proposal.usecase
+package com.picke.domain.feature.battleproposal.usecase
 
 import com.picke.domain.common.exception.ApiErrorCode
 import com.picke.domain.common.exception.ApiErrorException
-import com.picke.domain.feature.proposal.repository.ProposalRepository
+import com.picke.domain.feature.battleproposal.repository.BattleProposalRepository
 
-sealed class SubmitProposalResult {
-    data class Success(val proposalId: Long) : SubmitProposalResult()
-    data object NotEnoughPoints : SubmitProposalResult()
+sealed class SubmitBattleProposalResult {
+    data class Success(val proposalId: Long) : SubmitBattleProposalResult()
+    data object NotEnoughPoints : SubmitBattleProposalResult()
 }
 
-class SubmitProposalUseCase(
-    private val proposalRepository: ProposalRepository
+class SubmitBattleProposalUseCase(
+    private val battleProposalRepository: BattleProposalRepository
 ) {
     suspend operator fun invoke(
         category: String,
@@ -18,18 +18,18 @@ class SubmitProposalUseCase(
         stanceA: String,
         stanceB: String,
         description: String
-    ): Result<SubmitProposalResult> {
-        return proposalRepository.submitProposal(
+    ): Result<SubmitBattleProposalResult> {
+        return battleProposalRepository.submitBattleProposal(
             category = category,
             topic = topic,
             positionA = stanceA,
             positionB = stanceB,
             description = description
         )
-            .map { SubmitProposalResult.Success(it.id) as SubmitProposalResult }
+            .map { SubmitBattleProposalResult.Success(it.id) as SubmitBattleProposalResult }
             .recoverCatching { error ->
                 if ((error as? ApiErrorException)?.code == ApiErrorCode.CREDIT_400_INSUFFICIENT) {
-                    SubmitProposalResult.NotEnoughPoints
+                    SubmitBattleProposalResult.NotEnoughPoints
                 } else {
                     throw error
                 }
