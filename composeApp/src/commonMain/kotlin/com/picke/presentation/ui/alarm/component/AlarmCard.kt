@@ -142,9 +142,13 @@ private fun AlarmUiModel.iconRes(): DrawableResource = when (category) {
 
 private fun AlarmDetailCode.contentIconRes(): DrawableResource = when (this) {
     AlarmDetailCode.NEW_BATTLE -> Res.drawable.ic_alarm_battle
+
     AlarmDetailCode.COMMENT_LIKE -> Res.drawable.ic_alarm_like
+
     AlarmDetailCode.NEW_COMMENT -> Res.drawable.ic_alarm_comment
+
     AlarmDetailCode.CREDIT_EARNED -> Res.drawable.ic_alarm_point
+
     AlarmDetailCode.VOTE_RESULT,
     AlarmDetailCode.POLICY_CHANGE,
     AlarmDetailCode.PROMOTION,
@@ -154,6 +158,7 @@ private fun AlarmDetailCode.contentIconRes(): DrawableResource = when (this) {
 
 private fun AlarmDetailCode.noticeIconRes(): DrawableResource = when (this) {
     AlarmDetailCode.DAILY_MESSAGE -> Res.drawable.ic_alarm_battle
+
     AlarmDetailCode.NEW_BATTLE,
     AlarmDetailCode.VOTE_RESULT,
     AlarmDetailCode.CREDIT_EARNED,
