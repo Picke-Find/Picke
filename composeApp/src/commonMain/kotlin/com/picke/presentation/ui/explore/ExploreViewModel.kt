@@ -7,6 +7,8 @@ import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
+import com.picke.presentation.ui.alarm.AlarmChangeBus
+import com.picke.presentation.ui.alarm.model.AlarmChange
 import com.picke.presentation.ui.explore.model.ExploreCategory
 import com.picke.presentation.ui.explore.model.ExploreMutation
 import com.picke.presentation.ui.explore.model.ExploreSort
@@ -30,7 +32,8 @@ import kotlinx.coroutines.launch
 
 class ExploreViewModel(
     private val searchBattlesUseCase: SearchBattlesUseCase,
-    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase
+    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
+    private val alarmChangeBus: AlarmChangeBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExploreUiState())
@@ -59,6 +62,7 @@ class ExploreViewModel(
 
     init {
         fetchAlarmStatus()
+        observeAlarmChanges()
     }
 
     fun onAction(action: ExploreUiAction) {
@@ -81,6 +85,19 @@ class ExploreViewModel(
 
     private fun sendEvent(event: ExploreUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observeAlarmChanges() {
+        viewModelScope.launch {
+            alarmChangeBus.changes.collect { change ->
+                when (change) {
+                    is AlarmChange.UnreadStatusUpdated -> {
+                        val mutation = ExploreMutation.AlarmStatusLoaded(change.hasUnread)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
+            }
+        }
     }
 
     private fun fetchAlarmStatus() {

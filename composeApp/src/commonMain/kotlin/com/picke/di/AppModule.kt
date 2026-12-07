@@ -71,6 +71,7 @@ import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
@@ -178,6 +179,7 @@ private val useCaseModule = module {
 }
 
 private val presentationModule = module {
+    single { AlarmChangeBus() }
     single { PerspectiveChangeBus() }
     viewModel {
         LoginViewModel(
@@ -190,19 +192,22 @@ private val presentationModule = module {
         HomeViewModel(
             homeUseCases = get(),
             getWeeklyBestPerspectivesUseCase = get(),
-            getUnreadAlarmStatusUseCase = get()
+            getUnreadAlarmStatusUseCase = get(),
+            alarmChangeBus = get()
         )
     }
     viewModel {
         ExploreViewModel(
             searchBattlesUseCase = get(),
-            getUnreadAlarmStatusUseCase = get()
+            getUnreadAlarmStatusUseCase = get(),
+            alarmChangeBus = get()
         )
     }
     viewModel {
         MyViewModel(
             getMyPageInfoUseCase = get(),
-            getUnreadAlarmStatusUseCase = get()
+            getUnreadAlarmStatusUseCase = get(),
+            alarmChangeBus = get()
         )
     }
     viewModel { PointViewModel(getPointHistoryUseCase = get()) }
@@ -221,7 +226,8 @@ private val presentationModule = module {
             getAlarmsUseCase = get(),
             getUnreadAlarmStatusUseCase = get(),
             readAlarmUseCase = get(),
-            readAllAlarmsUseCase = get()
+            readAllAlarmsUseCase = get(),
+            alarmChangeBus = get()
         )
     }
     viewModel {

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.mypage.usecase.GetMyPageInfoUseCase
+import com.picke.presentation.ui.alarm.AlarmChangeBus
+import com.picke.presentation.ui.alarm.model.AlarmChange
 import com.picke.presentation.ui.my.model.MyMutation
 import com.picke.presentation.ui.my.model.MyUiAction
 import com.picke.presentation.ui.my.model.MyUiEvent
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
 
 class MyViewModel(
     private val getMyPageInfoUseCase: GetMyPageInfoUseCase,
-    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase
+    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
+    private val alarmChangeBus: AlarmChangeBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MyUiState())
@@ -32,6 +35,7 @@ class MyViewModel(
     init {
         fetchMyPage()
         fetchAlarmStatus()
+        observeAlarmChanges()
     }
 
     fun onAction(action: MyUiAction) {
@@ -76,6 +80,19 @@ class MyViewModel(
                     _uiState.update { reduce(it, MyMutation.MyPageLoadFailed) }
                     sendEvent(MyUiEvent.ShowLoadFailedToast)
                 }
+        }
+    }
+
+    private fun observeAlarmChanges() {
+        viewModelScope.launch {
+            alarmChangeBus.changes.collect { change ->
+                when (change) {
+                    is AlarmChange.UnreadStatusUpdated -> {
+                        val mutation = MyMutation.AlarmStatusLoaded(change.hasUnread)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
+            }
         }
     }
 

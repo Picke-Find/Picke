@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
+import com.picke.presentation.ui.alarm.AlarmChangeBus
+import com.picke.presentation.ui.alarm.model.AlarmChange
 import com.picke.presentation.ui.home.model.HomeMutation
 import com.picke.presentation.ui.home.model.HomeUiAction
 import com.picke.presentation.ui.home.model.HomeUiEvent
@@ -26,7 +28,8 @@ private const val BEST_COMMENT_COUNT = 3
 class HomeViewModel(
     private val homeUseCases: HomeUseCases,
     private val getWeeklyBestPerspectivesUseCase: GetWeeklyBestPerspectivesUseCase,
-    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase
+    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
+    private val alarmChangeBus: AlarmChangeBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -38,6 +41,7 @@ class HomeViewModel(
     init {
         fetchHome()
         fetchAlarmStatus()
+        observeAlarmChanges()
     }
 
     fun onAction(action: HomeUiAction) {
@@ -81,6 +85,19 @@ class HomeViewModel(
                 newBattles = home.newBattles.map { it.toUiModel() }
             )
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun observeAlarmChanges() {
+        viewModelScope.launch {
+            alarmChangeBus.changes.collect { change ->
+                when (change) {
+                    is AlarmChange.UnreadStatusUpdated -> {
+                        val mutation = HomeMutation.AlarmStatusLoaded(change.hasUnread)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
+            }
         }
     }
 

@@ -10,6 +10,7 @@ import com.picke.domain.feature.alarm.usecase.ReadAllAlarmsUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.alarm.model.AlarmCategory
+import com.picke.presentation.ui.alarm.model.AlarmChange
 import com.picke.presentation.ui.alarm.model.AlarmMutation
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiAction
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,7 +36,8 @@ class AlarmViewModel(
     private val getAlarmsUseCase: GetAlarmsUseCase,
     private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
     private val readAlarmUseCase: ReadAlarmUseCase,
-    private val readAllAlarmsUseCase: ReadAllAlarmsUseCase
+    private val readAllAlarmsUseCase: ReadAllAlarmsUseCase,
+    private val alarmChangeBus: AlarmChangeBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AlarmUiState())
@@ -60,6 +63,7 @@ class AlarmViewModel(
 
     init {
         fetchAlarmStatus()
+        observeUnreadStatus()
     }
 
     fun onAction(action: AlarmUiAction) {
@@ -82,6 +86,17 @@ class AlarmViewModel(
 
     private fun sendEvent(event: AlarmUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observeUnreadStatus() {
+        viewModelScope.launch {
+            _uiState
+                .mapNotNull { it.hasUnread }
+                .distinctUntilChanged()
+                .collect { hasUnread ->
+                    alarmChangeBus.send(AlarmChange.UnreadStatusUpdated(hasUnread))
+                }
+        }
     }
 
     private fun fetchAlarmStatus() {
@@ -129,6 +144,7 @@ class AlarmViewModel(
                             item
                         }
                     }
+                    fetchAlarmStatus()
                 }
         }
     }
