@@ -34,4 +34,7 @@ internal class AlarmApi(
 
     suspend fun readAlarm(notificationId: Long): BaseResponse<String> =
         httpClient.patch("api/v1/notifications/$notificationId/read").body()
+
+    suspend fun readAllAlarms(): BaseResponse<AlarmUnreadDto> =
+        httpClient.patch("api/v1/notifications/read-all").body()
 }

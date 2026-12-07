@@ -14,4 +14,6 @@ sealed interface AlarmUiEvent {
         val category: AlarmCategory,
         val notificationId: Long
     ) : AlarmUiEvent
+
+    data object ShowActionFailedToast : AlarmUiEvent
 }

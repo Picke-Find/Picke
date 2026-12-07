@@ -1,6 +1,7 @@
 package com.picke.presentation.ui.alarm
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +29,7 @@ import com.picke.presentation.ui.alarm.model.AlarmUiAction
 import com.picke.presentation.ui.alarm.model.AlarmUiEvent
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
 import com.picke.presentation.ui.alarm.model.AlarmUiState
+import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTopAppBar
@@ -42,8 +45,11 @@ import com.picke.resources.alarm_category_content
 import com.picke.resources.alarm_category_event
 import com.picke.resources.alarm_category_notice
 import com.picke.resources.alarm_empty
+import com.picke.resources.alarm_read_all
+import com.picke.resources.toast_action_failed
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -60,6 +66,8 @@ fun AlarmScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val alarms = viewModel.alarms.collectAsLazyPagingItems()
 
+    val toastState = LocalPickeToastState.current
+
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
@@ -74,6 +82,8 @@ fun AlarmScreen(
                 is AlarmUiEvent.NavigateToNoticeEventDetail -> {
                     onNavigateToNoticeEventDetail(event.category, event.notificationId)
                 }
+
+                AlarmUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -106,7 +116,21 @@ private fun AlarmContent(
             backgroundColor = backgroundColor,
             title = PickeTopAppBarTitle.Center(stringResource(Res.string.alarm)),
             onBackClick = { onAction(AlarmUiAction.BackClick) },
-            titleColor = PickeTheme.colors.textSubtler
+            titleColor = PickeTheme.colors.textSubtler,
+            actions = {
+                Text(
+                    text = stringResource(Res.string.alarm_read_all),
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = null,
+                            indication = null,
+                            onClick = { onAction(AlarmUiAction.ReadAllClick) }
+                        )
+                        .padding(end = SpacingTokens.s16),
+                    color = PickeTheme.colors.colorTextMuted,
+                    style = PickeTheme.typography.bodySmRegular
+                )
+            }
         )
 
         AlarmCategorySection(

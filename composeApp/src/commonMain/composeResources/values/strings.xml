@@ -237,6 +237,7 @@
     <string name="alarm_category_content">콘텐츠</string>
     <string name="alarm_category_notice">공지사항</string>
     <string name="alarm_category_event">이벤트</string>
+    <string name="alarm_read_all">모두 읽음</string>
     <string name="alarm_empty">아직 도착한 알림이 없습니다</string>
 
     <!-- 이용권 -->

@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
+import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.alarm.usecase.ReadAlarmUseCase
+import com.picke.domain.feature.alarm.usecase.ReadAllAlarmsUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.alarm.model.AlarmCategory
+import com.picke.presentation.ui.alarm.model.AlarmMutation
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiAction
 import com.picke.presentation.ui.alarm.model.AlarmUiEvent
@@ -29,7 +32,9 @@ import kotlinx.coroutines.launch
 
 class AlarmViewModel(
     private val getAlarmsUseCase: GetAlarmsUseCase,
-    private val readAlarmUseCase: ReadAlarmUseCase
+    private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
+    private val readAlarmUseCase: ReadAlarmUseCase,
+    private val readAllAlarmsUseCase: ReadAllAlarmsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AlarmUiState())
@@ -53,6 +58,10 @@ class AlarmViewModel(
         .distinctUntilChanged()
         .flatMapLatest { category -> pagingLists.get(category) }
 
+    init {
+        fetchAlarmStatus()
+    }
+
     fun onAction(action: AlarmUiAction) {
         val previousState = _uiState.value
         _uiState.update { reduce(it, action) }
@@ -65,12 +74,41 @@ class AlarmViewModel(
 
             AlarmUiAction.BackClick -> sendEvent(AlarmUiEvent.NavigateBack)
 
+            AlarmUiAction.ReadAllClick -> readAllAlarms(state)
+
             is AlarmUiAction.AlarmClick -> openAlarm(action.item)
         }
     }
 
     private fun sendEvent(event: AlarmUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun fetchAlarmStatus() {
+        viewModelScope.launch {
+            getUnreadAlarmStatusUseCase()
+                .onSuccess { hasUnread ->
+                    _uiState.update { reduce(it, AlarmMutation.AlarmStatusLoaded(hasUnread)) }
+                }
+        }
+    }
+
+    private fun readAllAlarms(state: AlarmUiState) {
+        if (!state.isReadAllEnabled) return
+        val markAsRead = pagingLists.updateItems { item -> item.copy(isRead = true) }
+
+        viewModelScope.launch {
+            readAllAlarmsUseCase()
+                .onSuccess {
+                    _uiState.update { reduce(it, AlarmMutation.AllAlarmsRead) }
+                }
+                .onFailure {
+                    pagingLists.cancelUpdate(markAsRead)
+                    val mutation = AlarmMutation.AllAlarmsReadFailed(state.hasUnread)
+                    _uiState.update { reduce(it, mutation) }
+                    sendEvent(AlarmUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 
     private fun openAlarm(item: AlarmUiModel) {

@@ -25,6 +25,7 @@ import com.picke.domain.feature.alarm.usecase.GetAlarmDetailUseCase
 import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.alarm.usecase.ReadAlarmUseCase
+import com.picke.domain.feature.alarm.usecase.ReadAllAlarmsUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.LogoutUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
@@ -77,9 +78,9 @@ import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
 import com.picke.presentation.ui.login.LoginViewModel
 import com.picke.presentation.ui.my.MyViewModel
+import com.picke.presentation.ui.my.battleproposal.BattleProposalViewModel
 import com.picke.presentation.ui.my.contenthistory.ContentHistoryViewModel
 import com.picke.presentation.ui.my.discussionhistory.DiscussionHistoryViewModel
-import com.picke.presentation.ui.my.battleproposal.BattleProposalViewModel
 import com.picke.presentation.ui.my.noticeevent.NoticeEventViewModel
 import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.NoticeEventDetailViewModel
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
@@ -152,6 +153,7 @@ private val useCaseModule = module {
     factory { GetAlarmDetailUseCase(get()) }
     factory { GetUnreadAlarmStatusUseCase(get()) }
     factory { ReadAlarmUseCase(get()) }
+    factory { ReadAllAlarmsUseCase(get()) }
     factory { SearchBattlesUseCase(get()) }
     factory { GetMyPageInfoUseCase(get()) }
     factory { GetPointHistoryUseCase(get()) }
@@ -217,7 +219,9 @@ private val presentationModule = module {
     viewModel {
         AlarmViewModel(
             getAlarmsUseCase = get(),
-            readAlarmUseCase = get()
+            getUnreadAlarmStatusUseCase = get(),
+            readAlarmUseCase = get(),
+            readAllAlarmsUseCase = get()
         )
     }
     viewModel {
