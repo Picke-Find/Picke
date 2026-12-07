@@ -4,6 +4,8 @@ sealed interface MyUiAction {
 
     sealed interface SideEffectOnly : MyUiAction
 
+    data object AlarmClick : SideEffectOnly
+
     data object SettingClick : SideEffectOnly
 
     data object PointClick : SideEffectOnly

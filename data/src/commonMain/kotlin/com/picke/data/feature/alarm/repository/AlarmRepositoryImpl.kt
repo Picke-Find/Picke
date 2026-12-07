@@ -10,7 +10,6 @@ import com.picke.domain.feature.alarm.model.AlarmDetailBoard
 import com.picke.domain.feature.alarm.model.AlarmItemBoard
 import com.picke.domain.feature.alarm.repository.AlarmRepository
 
-private const val ALARM_NOT_MIGRATED = "알림 화면을 옮길 때 구현"
 private const val FIRST_PAGE = 0
 
 internal class AlarmRepositoryImpl(
@@ -49,5 +48,8 @@ internal class AlarmRepositoryImpl(
             .toUnitResult("알림을 읽음으로 바꾸지 못했습니다.")
     }
 
-    override suspend fun readAllAlarms(): Result<Unit> = TODO(ALARM_NOT_MIGRATED)
+    override suspend fun readAllAlarms(): Result<Unit> = apiCall {
+        alarmApi.readAllAlarms()
+            .toUnitResult("알림을 모두 읽음으로 바꾸지 못했습니다.")
+    }
 }

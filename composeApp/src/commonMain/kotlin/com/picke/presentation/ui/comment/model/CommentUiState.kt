@@ -7,6 +7,8 @@ data class CommentUiState(
     val isRefreshing: Boolean = false,
     val isRequesting: Boolean = false,
     val perspective: PerspectiveUiModel? = null,
+    val scrollTargetCommentId: Long? = null,
+    val scrollTargetSearchedPageCount: Int = 0,
     val editTarget: CommentEditTarget? = null,
     val dialog: CommentDialog? = null
 ) {

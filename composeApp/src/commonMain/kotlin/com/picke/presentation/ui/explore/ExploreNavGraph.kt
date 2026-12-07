@@ -7,6 +7,7 @@ import com.picke.presentation.navigation.TabScreen
 
 fun NavGraphBuilder.exploreGraph(
     onNavigateToBattle: (Long) -> Unit,
+    onNavigateToAlarm: () -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
     composable(BottomNavItem.Explore.route) { backStackEntry ->
@@ -16,6 +17,7 @@ fun NavGraphBuilder.exploreGraph(
         ) { contentModifier ->
             ExploreScreen(
                 onNavigateToBattle = onNavigateToBattle,
+                onNavigateToAlarm = onNavigateToAlarm,
                 modifier = contentModifier
             )
         }

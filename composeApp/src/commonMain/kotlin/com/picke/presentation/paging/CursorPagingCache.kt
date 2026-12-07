@@ -42,8 +42,15 @@ class CursorPagingCache<K, T : Any>(
         editItems { item -> item.takeUnless(isRemoved) }
     }
 
-    fun updateItems(update: (T) -> T) {
+    fun updateItems(update: (T) -> T): (T) -> T {
         editItems(update)
+        return update
+    }
+
+    fun cancelUpdate(update: (T) -> T) {
+        entries.values.forEach { entry ->
+            entry.edits.update { edits -> edits.filterNot { it === update } }
+        }
     }
 
     private fun editItems(edit: (T) -> T?) {

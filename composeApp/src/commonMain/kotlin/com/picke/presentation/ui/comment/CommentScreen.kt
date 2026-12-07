@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
@@ -179,6 +180,7 @@ private fun CommentContent(
                     CommentListSection(
                         comments = comments,
                         isRefreshing = uiState.isRefreshing,
+                        scrollTargetCommentId = uiState.scrollTargetCommentId,
                         onRefresh = { onAction(CommentUiAction.Refresh) },
                         onLikeClick = { item ->
                             val action = CommentUiAction.CommentLikeClick(
@@ -196,6 +198,9 @@ private fun CommentContent(
                         },
                         onReportClick = { commentId ->
                             onAction(CommentUiAction.CommentReportClick(commentId))
+                        },
+                        onScrollTargetConsumed = {
+                            onAction(CommentUiAction.ScrollTargetConsume)
                         },
                         modifier = Modifier.weight(1f)
                     )
@@ -233,13 +238,31 @@ private fun CommentContent(
 private fun CommentListSection(
     comments: LazyPagingItems<CommentUiModel>,
     isRefreshing: Boolean,
+    scrollTargetCommentId: Long?,
     onRefresh: () -> Unit,
     onLikeClick: (CommentUiModel) -> Unit,
     onEditClick: (CommentUiModel) -> Unit,
     onDeleteClick: (Long) -> Unit,
     onReportClick: (Long) -> Unit,
+    onScrollTargetConsumed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(scrollTargetCommentId, comments.itemCount) {
+        if (scrollTargetCommentId == null || comments.itemCount == 0) return@LaunchedEffect
+
+        val index =
+            comments.itemSnapshotList.items.indexOfFirst { it.commentId == scrollTargetCommentId }
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            onScrollTargetConsumed()
+        } else {
+            val lastIndex = comments.itemCount - 1
+            comments[lastIndex]
+        }
+    }
+
     PickePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
@@ -247,6 +270,7 @@ private fun CommentListSection(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(top = SpacingTokens.s20)
         ) {
             pagingItems(

@@ -21,6 +21,7 @@ import com.picke.domain.feature.perspective.usecase.ReportPerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.paging.CursorPage
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.comment.model.CommentDialog
@@ -64,7 +65,11 @@ class CommentViewModel(
     private val perspectiveId: Long =
         checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_PERSPECTIVE_ID))
 
-    private val _uiState = MutableStateFlow(CommentUiState())
+    private val scrollTargetCommentId: Long? =
+        savedStateHandle.get<String>(AppRoute.ARG_COMMENT_ID)?.toLongOrNull()
+
+    private val _uiState =
+        MutableStateFlow(CommentUiState(scrollTargetCommentId = scrollTargetCommentId))
     val uiState: StateFlow<CommentUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<CommentUiEvent>(Channel.BUFFERED)
@@ -73,11 +78,13 @@ class CommentViewModel(
     val inputFieldState = TextFieldState()
 
     private val pagingLists = CursorPagingCache(viewModelScope) { _: Unit, cursor, size ->
-        loadCommentsUseCase(
+        val result = loadCommentsUseCase(
             perspectiveId = perspectiveId,
             cursor = cursor,
             size = size
         ).map { page -> page.toCursorPage { it.toUiModel() } }
+        searchScrollTarget(result.getOrNull())
+        result
     }
 
     val comments: Flow<PagingData<CommentUiModel>> = pagingLists.get(Unit)
@@ -144,6 +151,15 @@ class CommentViewModel(
                     sendEvent(CommentUiEvent.ShowLoadFailedToast)
                 }
         }
+    }
+
+    private fun searchScrollTarget(page: CursorPage<CommentUiModel>?) {
+        val targetCommentId = _uiState.value.scrollTargetCommentId ?: return
+        val mutation = CommentMutation.ScrollTargetSearched(
+            isFound = page?.items.orEmpty().any { it.commentId == targetCommentId },
+            isLastPage = page?.nextCursor == null
+        )
+        _uiState.update { reduce(it, mutation) }
     }
 
     private fun refresh(state: CommentUiState) {

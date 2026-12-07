@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun MyScreen(
+    onNavigateToAlarm: () -> Unit,
     onNavigateToSetting: () -> Unit,
     onNavigateToPoint: () -> Unit,
     onNavigateToPhilosopherType: () -> Unit,
@@ -64,6 +65,8 @@ fun MyScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                MyUiEvent.NavigateToAlarm -> onNavigateToAlarm()
+
                 MyUiEvent.NavigateToSetting -> onNavigateToSetting()
 
                 MyUiEvent.NavigateToPoint -> onNavigateToPoint()
@@ -112,7 +115,7 @@ private fun MyContent(
             actions = {
                 PickeAlarmButton(
                     hasNewNotice = uiState.hasNewNotice,
-                    onClick = {}
+                    onClick = { onAction(MyUiAction.AlarmClick) }
                 )
                 PickeTopAppBarAction(
                     icon = Res.drawable.ic_setting,

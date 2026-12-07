@@ -231,6 +231,15 @@
     <string name="notice_event_tab_event">이벤트</string>
     <string name="notice_event_detail_list_button">목록</string>
 
+    <!-- 알림 -->
+    <string name="alarm">알림</string>
+    <string name="alarm_category_all">전체</string>
+    <string name="alarm_category_content">콘텐츠</string>
+    <string name="alarm_category_notice">공지사항</string>
+    <string name="alarm_category_event">이벤트</string>
+    <string name="alarm_read_all">모두 읽음</string>
+    <string name="alarm_empty">아직 도착한 알림이 없습니다</string>
+
     <!-- 이용권 -->
     <string name="ticket_title">클래스 이용권</string>
     <string name="ticket_in_use">사용 중인 이용권</string>

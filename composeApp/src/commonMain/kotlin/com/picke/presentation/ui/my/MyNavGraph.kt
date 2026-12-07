@@ -33,6 +33,7 @@ fun NavGraphBuilder.myGraph(
             onTabClick = onTabClick
         ) { contentModifier ->
             MyScreen(
+                onNavigateToAlarm = { navController.navigate(AppRoute.Alarm.route) },
                 onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
                 onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
                 onNavigateToPhilosopherType = { navController.navigate(AppRoute.PhilosopherType.route) },
