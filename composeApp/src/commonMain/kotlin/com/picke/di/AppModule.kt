@@ -26,6 +26,8 @@ import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
 import com.picke.domain.feature.alarm.usecase.ReadAlarmUseCase
 import com.picke.domain.feature.alarm.usecase.ReadAllAlarmsUseCase
+import com.picke.domain.feature.attendance.usecase.CheckAttendanceUseCase
+import com.picke.domain.feature.attendance.usecase.GetWeeklyAttendanceUseCase
 import com.picke.domain.feature.auth.usecase.LoginUseCase
 import com.picke.domain.feature.auth.usecase.LogoutUseCase
 import com.picke.domain.feature.auth.usecase.RefreshAccessTokenUseCase
@@ -175,6 +177,8 @@ private val useCaseModule = module {
     factory { GetPhilosopherTypeShareKeyUseCase(get()) }
     factory { GetSharedPhilosopherTypeUseCase(get()) }
     factory { SubmitBattleProposalUseCase(get()) }
+    factory { GetWeeklyAttendanceUseCase(get()) }
+    factory { CheckAttendanceUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -193,6 +197,8 @@ private val presentationModule = module {
             homeUseCases = get(),
             getWeeklyBestPerspectivesUseCase = get(),
             getUnreadAlarmStatusUseCase = get(),
+            getWeeklyAttendanceUseCase = get(),
+            checkAttendanceUseCase = get(),
             alarmChangeBus = get()
         )
     }

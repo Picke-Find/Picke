@@ -7,6 +7,8 @@ import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.explore.model.ExploreUiModel
+import com.picke.presentation.ui.home.model.AttendanceDayUiModel
+import com.picke.presentation.ui.home.model.AttendanceUiModel
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
@@ -258,6 +260,54 @@ object DummyData {
             tags = listOf("경제"),
             audioMinutesText = "6",
             viewCountText = "432"
+        )
+    )
+
+    val dummyAttendance = AttendanceUiModel(
+        consecutiveDays = 4,
+        isStreakAchieved = false,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Reward
+        )
+    )
+
+    val dummyAttendanceMissed = AttendanceUiModel(
+        consecutiveDays = 1,
+        isStreakAchieved = false,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Missed,
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming
+        )
+    )
+
+    val dummyAttendanceAchieved = AttendanceUiModel(
+        consecutiveDays = 7,
+        isStreakAchieved = true,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5)
         )
     )
 

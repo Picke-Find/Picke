@@ -8,6 +8,8 @@ internal fun reduce(state: HomeUiState, action: HomeUiAction): HomeUiState = whe
     is HomeUiAction.SideEffectOnly -> state
 
     HomeUiAction.Refresh -> if (state.isRefreshing) state else state.copy(isRefreshing = true)
+
+    HomeUiAction.AttendanceSheetDismiss -> state.copy(attendance = null)
 }
 
 internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = when (mutation) {
@@ -26,4 +28,6 @@ internal fun reduce(state: HomeUiState, mutation: HomeMutation): HomeUiState = w
     HomeMutation.HomeLoadFailed -> state.copy(isLoading = false, isRefreshing = false)
 
     is HomeMutation.AlarmStatusLoaded -> state.copy(hasNewNotice = mutation.hasNewNotice)
+
+    is HomeMutation.AttendanceLoaded -> state.copy(attendance = mutation.attendance)
 }

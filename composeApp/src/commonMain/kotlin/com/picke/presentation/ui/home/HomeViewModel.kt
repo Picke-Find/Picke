@@ -3,6 +3,8 @@ package com.picke.presentation.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.alarm.usecase.GetUnreadAlarmStatusUseCase
+import com.picke.domain.feature.attendance.usecase.CheckAttendanceUseCase
+import com.picke.domain.feature.attendance.usecase.GetWeeklyAttendanceUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
 import com.picke.domain.feature.perspective.usecase.GetWeeklyBestPerspectivesUseCase
 import com.picke.presentation.ui.alarm.AlarmChangeBus
@@ -29,6 +31,8 @@ class HomeViewModel(
     private val homeUseCases: HomeUseCases,
     private val getWeeklyBestPerspectivesUseCase: GetWeeklyBestPerspectivesUseCase,
     private val getUnreadAlarmStatusUseCase: GetUnreadAlarmStatusUseCase,
+    private val getWeeklyAttendanceUseCase: GetWeeklyAttendanceUseCase,
+    private val checkAttendanceUseCase: CheckAttendanceUseCase,
     private val alarmChangeBus: AlarmChangeBus
 ) : ViewModel() {
 
@@ -41,6 +45,7 @@ class HomeViewModel(
     init {
         fetchHome()
         fetchAlarmStatus()
+        fetchAttendance()
         observeAlarmChanges()
     }
 
@@ -52,6 +57,8 @@ class HomeViewModel(
 
     private fun handleSideEffect(state: HomeUiState, action: HomeUiAction) {
         when (action) {
+            is HomeUiAction.StateOnly -> Unit
+
             HomeUiAction.AlarmClick -> sendEvent(HomeUiEvent.NavigateToAlarm)
 
             HomeUiAction.Refresh -> refresh(state)
@@ -107,6 +114,16 @@ class HomeViewModel(
                 .onSuccess { hasUnread ->
                     _uiState.update { reduce(it, HomeMutation.AlarmStatusLoaded(hasUnread)) }
                 }
+        }
+    }
+
+    private fun fetchAttendance() {
+        viewModelScope.launch {
+            if (checkAttendanceUseCase().isFailure) return@launch
+
+            val attendanceUiModel =
+                getWeeklyAttendanceUseCase().getOrNull()?.toUiModel() ?: return@launch
+            _uiState.update { reduce(it, HomeMutation.AttendanceLoaded(attendanceUiModel)) }
         }
     }
 

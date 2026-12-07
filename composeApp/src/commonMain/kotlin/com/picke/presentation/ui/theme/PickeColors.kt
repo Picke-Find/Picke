@@ -127,6 +127,7 @@ class PickeColors {
     val gray900: Color = BrandColorTokens.gray900
     val beige50: Color = BrandColorTokens.beige50
     val beige100: Color = BrandColorTokens.beige100
+    val beige200: Color = BrandColorTokens.beige200
     val beige300: Color = BrandColorTokens.beige300
     val beige400: Color = BrandColorTokens.beige400
     val beige500: Color = BrandColorTokens.beige500
