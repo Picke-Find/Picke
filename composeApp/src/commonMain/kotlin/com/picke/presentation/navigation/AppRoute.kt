@@ -4,6 +4,8 @@ sealed class AppRoute(val route: String) {
 
     object Login : AppRoute("login_screen")
 
+    object Alarm : AppRoute("alarm_screen")
+
     object Setting : AppRoute("setting_screen")
 
     object SettingAlarm : AppRoute("setting_alarm_screen")

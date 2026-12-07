@@ -58,6 +58,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ExploreScreen(
     onNavigateToBattle: (Long) -> Unit,
+    onNavigateToAlarm: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = koinViewModel()
 ) {
@@ -67,6 +68,8 @@ fun ExploreScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                ExploreUiEvent.NavigateToAlarm -> onNavigateToAlarm()
+
                 is ExploreUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
             }
         }
@@ -100,7 +103,7 @@ private fun ExploreContent(
             actions = {
                 PickeAlarmButton(
                     hasNewNotice = uiState.hasNewNotice,
-                    onClick = {}
+                    onClick = { onAction(ExploreUiAction.AlarmClick) }
                 )
             }
         )

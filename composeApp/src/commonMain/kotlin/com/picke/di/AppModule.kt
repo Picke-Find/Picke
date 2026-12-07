@@ -70,6 +70,7 @@ import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -213,6 +214,7 @@ private val presentationModule = module {
     }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
+    viewModel { AlarmViewModel(getAlarmsUseCase = get()) }
     viewModel {
         NoticeEventViewModel(
             savedStateHandle = get(),

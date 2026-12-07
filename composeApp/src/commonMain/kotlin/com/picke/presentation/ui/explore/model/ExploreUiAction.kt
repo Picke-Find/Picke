@@ -6,6 +6,8 @@ sealed interface ExploreUiAction {
 
     sealed interface SideEffectOnly : ExploreUiAction
 
+    data object AlarmClick : SideEffectOnly
+
     data class CategorySelect(val category: ExploreCategory) : StateOnly
 
     data class SortSelect(val sort: ExploreSort) : StateOnly

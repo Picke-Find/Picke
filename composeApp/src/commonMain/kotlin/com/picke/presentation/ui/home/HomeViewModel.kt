@@ -48,6 +48,8 @@ class HomeViewModel(
 
     private fun handleSideEffect(state: HomeUiState, action: HomeUiAction) {
         when (action) {
+            HomeUiAction.AlarmClick -> sendEvent(HomeUiEvent.NavigateToAlarm)
+
             HomeUiAction.Refresh -> refresh(state)
 
             is HomeUiAction.BattleClick -> sendEvent(HomeUiEvent.NavigateToBattle(action.battleId))

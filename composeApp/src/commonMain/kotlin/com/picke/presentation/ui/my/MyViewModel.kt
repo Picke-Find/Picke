@@ -42,6 +42,8 @@ class MyViewModel(
 
     private fun handleSideEffect(state: MyUiState, action: MyUiAction) {
         when (action) {
+            MyUiAction.AlarmClick -> sendEvent(MyUiEvent.NavigateToAlarm)
+
             MyUiAction.SettingClick -> sendEvent(MyUiEvent.NavigateToSetting)
 
             MyUiAction.PointClick -> sendEvent(MyUiEvent.NavigateToPoint)

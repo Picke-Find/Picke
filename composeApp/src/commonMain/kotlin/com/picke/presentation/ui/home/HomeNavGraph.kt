@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 fun NavGraphBuilder.homeGraph(
     onNavigateToBattle: (Long) -> Unit,
+    onNavigateToAlarm: () -> Unit,
     onTabClick: (BottomNavItem) -> Unit,
     tabReselectEvents: Flow<Unit>
 ) {
@@ -18,6 +19,7 @@ fun NavGraphBuilder.homeGraph(
         ) { contentModifier ->
             HomeScreen(
                 onNavigateToBattle = onNavigateToBattle,
+                onNavigateToAlarm = onNavigateToAlarm,
                 modifier = contentModifier,
                 tabReselectEvents = tabReselectEvents
             )

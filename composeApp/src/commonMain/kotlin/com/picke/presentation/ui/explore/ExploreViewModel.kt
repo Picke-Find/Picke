@@ -71,6 +71,8 @@ class ExploreViewModel(
         when (action) {
             is ExploreUiAction.StateOnly -> Unit
 
+            ExploreUiAction.AlarmClick -> sendEvent(ExploreUiEvent.NavigateToAlarm)
+
             ExploreUiAction.Refresh -> refresh(state)
 
             is ExploreUiAction.BattleClick -> sendEvent(ExploreUiEvent.NavigateToBattle(action.battleId))

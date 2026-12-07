@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
@@ -27,6 +28,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val onNavigateToBattle: (Long) -> Unit = { battleId ->
         navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
     }
+
+    val onNavigateToAlarm: () -> Unit = { navController.navigate(AppRoute.Alarm.route) }
 
     val onTabClick: (BottomNavItem) -> Unit = { item ->
         val currentEntry = navController.currentBackStackEntry
@@ -62,12 +65,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         homeGraph(
             onNavigateToBattle = onNavigateToBattle,
+            onNavigateToAlarm = onNavigateToAlarm,
             onTabClick = onTabClick,
             tabReselectEvents = homeTabReselectEvents
         )
 
         exploreGraph(
             onNavigateToBattle = onNavigateToBattle,
+            onNavigateToAlarm = onNavigateToAlarm,
             onTabClick = onTabClick
         )
 
@@ -75,6 +80,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             navController = navController,
             onTabClick = onTabClick
         )
+
+        alarmGraph(navController = navController)
 
         battleGraph(navController = navController)
 

@@ -101,6 +101,7 @@ private const val PAGE_TOTAL_ALPHA = 0.6f
 @Composable
 fun HomeScreen(
     onNavigateToBattle: (Long) -> Unit,
+    onNavigateToAlarm: () -> Unit,
     modifier: Modifier = Modifier,
     tabReselectEvents: Flow<Unit> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel()
@@ -112,6 +113,8 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                HomeUiEvent.NavigateToAlarm -> onNavigateToAlarm()
+
                 is HomeUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
 
                 HomeUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
@@ -155,7 +158,7 @@ private fun HomeContent(
             actions = {
                 PickeAlarmButton(
                     hasNewNotice = uiState.hasNewNotice,
-                    onClick = {}
+                    onClick = { onAction(HomeUiAction.AlarmClick) }
                 )
             }
         )
