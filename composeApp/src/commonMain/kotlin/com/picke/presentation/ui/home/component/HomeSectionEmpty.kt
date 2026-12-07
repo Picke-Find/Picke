@@ -16,11 +16,6 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 
-private object HomeSectionEmptyDimens {
-    val width = 220.dp
-    val height = 274.dp
-}
-
 @Composable
 fun HomeSectionEmpty(
     message: String,
@@ -28,7 +23,6 @@ fun HomeSectionEmpty(
 ) {
     Box(
         modifier = modifier
-            .size(width = HomeSectionEmptyDimens.width, height = HomeSectionEmptyDimens.height)
             .border(
                 width = ComponentNumberTokens.borderWidthRegular,
                 color = PickeTheme.colors.borderBeigeDefault,
@@ -50,6 +44,12 @@ fun HomeSectionEmpty(
 @Composable
 private fun HomeSectionEmptyPreview() {
     PickeTheme {
-        HomeSectionEmpty(message = "지금 뜨는 배틀이 아직 없어요")
+        HomeSectionEmpty(
+            message = "지금 뜨는 배틀이 아직 없어요",
+            modifier = Modifier.size(
+                width = 220.dp,
+                height = 274.dp
+            )
+        )
     }
 }
