@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.picke.presentation.ui.component.PickeBottomSheetDragHandle
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.my.setting.policy.PolicyViewerHost
 import com.picke.presentation.ui.my.setting.policy.model.PolicyDocument
@@ -58,8 +59,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private object TermsOfServiceBottomSheetDimens {
     val sheetCornerRadius = 20.dp
-    val dragHandleWidth = 40.dp
-    val dragHandleHeight = 4.dp
     val logoSize = 58.dp
     val itemCornerRadius = 8.dp
     val checkboxSize = 24.dp
@@ -90,7 +89,11 @@ fun TermsOfServiceBottomSheet(
                 topEnd = TermsOfServiceBottomSheetDimens.sheetCornerRadius
             ),
             containerColor = PickeTheme.colors.surfaceBeigeDefault,
-            dragHandle = { TermsSheetDragHandle() }
+            dragHandle = {
+                PickeBottomSheetDragHandle(
+                    modifier = Modifier.padding(top = SpacingTokens.s12, bottom = SpacingTokens.s8)
+                )
+            }
         ) {
             Column(
                 modifier = Modifier
@@ -164,28 +167,6 @@ fun TermsOfServiceBottomSheet(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TermsSheetDragHandle(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = SpacingTokens.s12, bottom = SpacingTokens.s8),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(
-                    width = TermsOfServiceBottomSheetDimens.dragHandleWidth,
-                    height = TermsOfServiceBottomSheetDimens.dragHandleHeight
-                )
-                .background(
-                    color = PickeTheme.colors.gray100,
-                    shape = RoundedCornerShape(RadiusTokens.default)
-                )
-        )
     }
 }
 
