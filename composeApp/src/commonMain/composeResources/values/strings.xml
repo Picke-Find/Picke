@@ -112,6 +112,13 @@
     <string name="vote_point_shortage_message">컨텐츠를 시청하기 위한 포인트가 부족해요!</string>
     <string name="vote_point_shortage_button">무료충전 하러 가기</string>
 
+    <!-- 오늘의 배틀 -->
+    <string name="today_battle_duration_minutes">%1$d분</string>
+    <string name="today_battle_duration_minutes_seconds">%1$d분 %2$d초</string>
+    <string name="today_battle_option_stance">“%1$s”</string>
+    <string name="today_battle_enter">배틀 입장하기</string>
+    <string name="today_battle_empty">아직 빠른 배틀이 선정되지 않았어요\n조금만 기다려주세요!</string>
+
     <!-- 공유 다이얼로그 -->
     <string name="share_dialog_title">공유하기</string>
     <string name="share_dialog_close">닫기</string>

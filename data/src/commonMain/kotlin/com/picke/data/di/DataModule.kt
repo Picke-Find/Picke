@@ -31,6 +31,8 @@ import com.picke.data.feature.scenario.datasource.ScenarioApi
 import com.picke.data.feature.scenario.repository.ScenarioRepositoryImpl
 import com.picke.data.feature.share.datasource.ShareApi
 import com.picke.data.feature.share.repository.ShareRepositoryImpl
+import com.picke.data.feature.todaybattle.datasource.TodayBattleApi
+import com.picke.data.feature.todaybattle.repository.TodayBattleRepositoryImpl
 import com.picke.data.feature.vote.datasource.VoteApi
 import com.picke.data.feature.vote.repository.VoteRepositoryImpl
 import com.picke.domain.common.local.LocalPreferencesRepository
@@ -48,6 +50,7 @@ import com.picke.domain.feature.mypage.repository.MyPageRepository
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 import com.picke.domain.feature.scenario.repository.ScenarioRepository
 import com.picke.domain.feature.share.repository.ShareRepository
+import com.picke.domain.feature.todaybattle.repository.TodayBattleRepository
 import com.picke.domain.feature.vote.repository.VoteRepository
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
@@ -83,6 +86,7 @@ fun dataModule(
     single { ClassroomApi(get()) }
     single { BattleProposalApi(get()) }
     single { AttendanceApi(get()) }
+    single { TodayBattleApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -107,4 +111,5 @@ fun dataModule(
     single<ClassroomRepository> { ClassroomRepositoryImpl(get()) }
     single<BattleProposalRepository> { BattleProposalRepositoryImpl(get()) }
     single<AttendanceRepository> { AttendanceRepositoryImpl(get()) }
+    single<TodayBattleRepository> { TodayBattleRepositoryImpl(get()) }
 }

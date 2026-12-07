@@ -68,6 +68,7 @@ import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.domain.feature.share.usecase.GetSharedPhilosopherTypeUseCase
+import com.picke.domain.feature.todaybattle.usecase.FetchTodayBattlesUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
@@ -99,6 +100,7 @@ import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.PerspectiveViewModel
 import com.picke.presentation.ui.scenario.ScenarioViewModel
 import com.picke.presentation.ui.sharedphilosophertype.SharedPhilosopherTypeViewModel
+import com.picke.presentation.ui.todaybattle.TodayBattleViewModel
 import com.picke.presentation.ui.vote.VoteViewModel
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.util.logDebug
@@ -179,6 +181,7 @@ private val useCaseModule = module {
     factory { SubmitBattleProposalUseCase(get()) }
     factory { GetWeeklyAttendanceUseCase(get()) }
     factory { CheckAttendanceUseCase(get()) }
+    factory { FetchTodayBattlesUseCase(get()) }
     factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
 }
 
@@ -340,6 +343,7 @@ private val presentationModule = module {
             perspectiveChangeBus = get()
         )
     }
+    viewModel { TodayBattleViewModel(fetchTodayBattlesUseCase = get()) }
 }
 
 fun appModules(): List<Module> {

@@ -6,19 +6,26 @@ data class TodayBattleBoard(
 )
 
 data class TodayBattleItem(
-    val battleId: String,
+    val battleId: Long,
     val title: String,
     val summary: String,
-    val thumbnailUrl: String,
+    val thumbnailUrl: String?,
     val viewCount: Int,
     val participantsCount: Long,
     val audioDuration: Int,
-    val tags: List<String>,
-    val options: List<TodayBattleOption>
+    val tags: List<TodayBattleTag>,
+    val options: List<TodayBattleOption>,
+    val commentCount: Long
+)
+
+data class TodayBattleTag(
+    val tagId: Long,
+    val name: String,
+    val type: String
 )
 
 data class TodayBattleOption(
-    val optionId: String,
+    val optionId: Long,
     val title: String,
     val representative: String,
     val stance: String,

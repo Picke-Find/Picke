@@ -39,6 +39,8 @@ import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioScriptUiModel
+import com.picke.presentation.ui.todaybattle.model.TodayBattleOptionUiModel
+import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 
@@ -350,6 +352,29 @@ object DummyData {
                 title = "성악설",
                 representative = "순자",
                 imageUrl = null
+            )
+        )
+    )
+
+    val dummyTodayBattle = TodayBattleUiModel(
+        battleId = 1L,
+        title = "안락사 도입, 당신의 생각은?",
+        summary = "인간에게 품위 있는 죽음을 선택할 권리가 있을까요?",
+        thumbnailUrl = null,
+        audioDuration = 270,
+        tags = listOf("과학"),
+        options = listOf(
+            TodayBattleOptionUiModel(
+                optionId = 1L,
+                title = "찬성한다",
+                representative = "피터 싱어",
+                stance = "고통을 끝낼 권리는 본인에게 있다"
+            ),
+            TodayBattleOptionUiModel(
+                optionId = 2L,
+                title = "반대한다",
+                representative = "칸트",
+                stance = "생명은 수단이 될 수 없다"
             )
         )
     )
