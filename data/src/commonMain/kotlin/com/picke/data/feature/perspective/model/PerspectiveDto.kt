@@ -93,6 +93,7 @@ data class WeeklyBestPerspectiveItemDto(
     val battleId: Long,
     val battleTitle: String,
     val content: String,
+    val option: PerspectiveOptionDto,
     val likeCount: Long,
     val participated: Boolean
 )
@@ -195,6 +196,10 @@ private fun WeeklyBestPerspectiveItemDto.toDomainModel(): WeeklyBestPerspectiveI
         battleId = battleId,
         battleTitle = battleTitle,
         content = content,
+        optionId = option.optionId,
+        optionLabel = option.label,
+        optionTitle = option.title,
+        optionStance = option.stance,
         likeCount = likeCount,
         participated = participated
     )

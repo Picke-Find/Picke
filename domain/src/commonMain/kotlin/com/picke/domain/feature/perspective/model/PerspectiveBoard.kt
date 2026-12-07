@@ -70,6 +70,10 @@ data class WeeklyBestPerspectiveItemBoard(
     val battleId: Long,
     val battleTitle: String,
     val content: String,
+    val optionId: Long,
+    val optionLabel: String?,
+    val optionTitle: String,
+    val optionStance: String?,
     val likeCount: Long,
     val participated: Boolean
 )

@@ -229,11 +229,13 @@ object DummyData {
         HomeBestCommentUiModel(
             battleId = 5L,
             battleTitle = "결과가 좋으면 수단은 상관없는가?",
+            optionTitle = "수단도 중요하다",
             content = "결과만 보면 누구나 수단을 정당화할 수 있어서 위험하다고 생각해요."
         ),
         HomeBestCommentUiModel(
             battleId = 6L,
             battleTitle = "인간은 본래 선한가?",
+            optionTitle = "본래 선하다",
             content = "환경이 사람을 만든다고 봐요."
         )
     )
