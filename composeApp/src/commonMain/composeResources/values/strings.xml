@@ -62,6 +62,7 @@
     <string name="home_editor_pick">EDITOR PICK</string>
     <string name="home_editor_pick_page_total">/%1$d</string>
     <string name="home_trending_empty">지금 뜨는 배틀이 아직 없어요</string>
+    <string name="home_best_comment_empty">Best 댓글이 아직 없어요</string>
     <string name="home_best_battle_versus">%1$s VS %2$s</string>
     <string name="home_best_battle_tag">#%1$s</string>
     <string name="home_audio_minutes">%1$s분</string>

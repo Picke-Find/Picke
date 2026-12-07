@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -65,6 +66,7 @@ import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.home_best_comment_empty
 import com.picke.resources.home_editor_pick
 import com.picke.resources.home_editor_pick_page_total
 import com.picke.resources.home_empty
@@ -86,6 +88,9 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private object HomeScreenDimens {
     val pageCounterCornerRadius = 12.dp
+    val trendingEmptyWidth = 220.dp
+    val trendingEmptyHeight = 274.dp
+    val bestCommentEmptyHeight = 99.dp
 }
 
 private const val EDITOR_PICK_AUTO_SCROLL_MILLIS = 3000
@@ -230,14 +235,12 @@ private fun HomeBodySection(
             Spacer(modifier = Modifier.height(SpacingTokens.s32))
         }
 
-        if (bestComments.isNotEmpty()) {
-            BestCommentSection(
-                items = bestComments,
-                onItemClick = onBattleClick
-            )
-            Spacer(modifier = Modifier.height(SpacingTokens.s32))
-        }
+        BestCommentSection(
+            items = bestComments,
+            onItemClick = onBattleClick
+        )
 
+        Spacer(modifier = Modifier.height(SpacingTokens.s32))
         if (newBattles.isNotEmpty()) {
             NewBattleSection(
                 items = newBattles,
@@ -370,7 +373,12 @@ private fun TrendingBattleSection(
         } else {
             HomeSectionEmpty(
                 message = stringResource(Res.string.home_trending_empty),
-                modifier = Modifier.padding(horizontal = SpacingTokens.s16)
+                modifier = Modifier
+                    .padding(horizontal = SpacingTokens.s16)
+                    .size(
+                        width = HomeScreenDimens.trendingEmptyWidth,
+                        height = HomeScreenDimens.trendingEmptyHeight
+                    )
             )
         }
     }
@@ -415,18 +423,28 @@ private fun BestCommentSection(
             highlightText = stringResource(Res.string.home_highlight_comment)
         )
 
-        items.forEachIndexed { index, item ->
-            HomeBestCommentItem(
-                item = item,
-                onClick = { onItemClick(item.battleId) }
-            )
-            if (index < items.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = SpacingTokens.s16),
-                    thickness = ComponentNumberTokens.borderWidthRegular,
-                    color = PickeTheme.colors.cardBaseBorderDefault
+        if (items.isNotEmpty()) {
+            items.forEachIndexed { index, item ->
+                HomeBestCommentItem(
+                    item = item,
+                    onClick = { onItemClick(item.battleId) }
                 )
+                if (index < items.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = SpacingTokens.s16),
+                        thickness = ComponentNumberTokens.borderWidthRegular,
+                        color = PickeTheme.colors.cardBaseBorderDefault
+                    )
+                }
             }
+        } else {
+            HomeSectionEmpty(
+                message = stringResource(Res.string.home_best_comment_empty),
+                modifier = Modifier
+                    .padding(horizontal = SpacingTokens.s16)
+                    .fillMaxWidth()
+                    .height(HomeScreenDimens.bestCommentEmptyHeight)
+            )
         }
     }
 }
@@ -480,7 +498,7 @@ private fun HomeLoadFailedSection(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true, heightDp = 2200)
+@Preview(name = "모든 섹션", showBackground = true, heightDp = 2200)
 @Composable
 private fun HomeContentPreview() {
     PickeTheme {
@@ -500,7 +518,26 @@ private fun HomeContentPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "일부 빈 목록", showBackground = true, heightDp = 2200)
+@Composable
+private fun HomeContentPartlyEmptyPreview() {
+    PickeTheme {
+        HomeContent(
+            uiState = HomeUiState(
+                isLoading = false,
+                editorPicks = DummyData.dummyEditorPicks,
+                trendingBattles = emptyList(),
+                bestBattles = DummyData.dummyBestBattles,
+                bestComments = emptyList(),
+                newBattles = DummyData.dummyNewBattles
+            ),
+            onAction = {},
+            tabReselectEvents = emptyFlow()
+        )
+    }
+}
+
+@Preview(name = "불러오기 실패", showBackground = true)
 @Composable
 private fun HomeContentLoadFailedPreview() {
     PickeTheme {
