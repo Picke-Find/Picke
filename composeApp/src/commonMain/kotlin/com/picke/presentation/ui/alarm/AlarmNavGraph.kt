@@ -8,6 +8,20 @@ import com.picke.presentation.navigation.AppRoute
 
 fun NavGraphBuilder.alarmGraph(navController: NavController) {
     composable(AppRoute.Alarm.route) {
-        AlarmScreen(onNavigateBack = dropUnlessResumed { navController.popBackStack() })
+        AlarmScreen(
+            onNavigateBack = dropUnlessResumed { navController.popBackStack() },
+            onNavigateToBattle = { battleId ->
+                navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
+            },
+            onNavigateToComment = { perspectiveId ->
+                navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
+            },
+            onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
+            onNavigateToNoticeEventDetail = { category, notificationId ->
+                val route =
+                    AppRoute.NoticeEventDetail.createRoute(category.apiValue, notificationId)
+                navController.navigate(route)
+            }
+        )
     }
 }

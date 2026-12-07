@@ -3,6 +3,7 @@ package com.picke.presentation.util
 import com.picke.domain.feature.scenario.model.SpeakerType
 import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
+import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.explore.model.ExploreUiModel
@@ -444,6 +445,7 @@ object DummyData {
             detailCode = AlarmDetailCode.NEW_BATTLE,
             title = "새로운 배틀이 시작되었어요!",
             body = "“AI가 만든 그림도 예술인가?”에 지금 참여해보세요!",
+            target = AlarmTarget.Battle(battleId = 100L),
             isRead = false,
             createdAt = "2026-03-01T10:00:00"
         ),
@@ -453,6 +455,7 @@ object DummyData {
             detailCode = AlarmDetailCode.NEW_COMMENT,
             title = "내 관점에 새 댓글이 달렸어요",
             body = "저도 비슷한 생각이에요. 다만 기준을 어디에 두느냐가 중요할 것 같아요.",
+            target = AlarmTarget.Comment(perspectiveId = 10L),
             isRead = true,
             createdAt = "2026-02-28T18:30:00"
         ),
@@ -462,6 +465,7 @@ object DummyData {
             detailCode = AlarmDetailCode.POLICY_CHANGE,
             title = "픽케 서비스 이용약관 개정 안내",
             body = null,
+            target = AlarmTarget.NoticeEventDetail,
             isRead = true,
             createdAt = "2026-02-14T09:00:00"
         )

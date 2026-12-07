@@ -9,4 +9,6 @@ sealed interface AlarmUiAction {
     data object BackClick : SideEffectOnly
 
     data class CategorySelect(val category: AlarmCategory) : StateOnly
+
+    data class AlarmClick(val item: AlarmUiModel) : SideEffectOnly
 }

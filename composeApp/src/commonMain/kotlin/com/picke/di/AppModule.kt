@@ -214,7 +214,12 @@ private val presentationModule = module {
     }
     viewModel { DiscussionHistoryViewModel(getDiscussionHistoryUseCase = get()) }
     viewModel { ContentHistoryViewModel(getContentHistoryUseCase = get()) }
-    viewModel { AlarmViewModel(getAlarmsUseCase = get()) }
+    viewModel {
+        AlarmViewModel(
+            getAlarmsUseCase = get(),
+            readAlarmUseCase = get()
+        )
+    }
     viewModel {
         NoticeEventViewModel(
             savedStateHandle = get(),

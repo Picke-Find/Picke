@@ -26,3 +26,16 @@ enum class AlarmDetailCode {
         fun from(value: String): AlarmDetailCode = entries.find { it.name == value } ?: UNKNOWN
     }
 }
+
+sealed interface AlarmTarget {
+
+    data class Battle(val battleId: Long) : AlarmTarget
+
+    data class Comment(val perspectiveId: Long) : AlarmTarget
+
+    data object Point : AlarmTarget
+
+    data object NoticeEventDetail : AlarmTarget
+
+    data object None : AlarmTarget
+}

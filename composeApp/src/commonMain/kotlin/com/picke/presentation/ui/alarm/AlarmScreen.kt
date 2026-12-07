@@ -50,6 +50,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AlarmScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToBattle: (Long) -> Unit,
+    onNavigateToComment: (Long) -> Unit,
+    onNavigateToPoint: () -> Unit,
+    onNavigateToNoticeEventDetail: (AlarmCategory, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AlarmViewModel = koinViewModel()
 ) {
@@ -60,6 +64,16 @@ fun AlarmScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 AlarmUiEvent.NavigateBack -> onNavigateBack()
+
+                is AlarmUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
+
+                is AlarmUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
+
+                AlarmUiEvent.NavigateToPoint -> onNavigateToPoint()
+
+                is AlarmUiEvent.NavigateToNoticeEventDetail -> {
+                    onNavigateToNoticeEventDetail(event.category, event.notificationId)
+                }
             }
         }
     }
@@ -102,6 +116,7 @@ private fun AlarmContent(
 
         AlarmListSection(
             alarms = alarms,
+            onAlarmClick = { item -> onAction(AlarmUiAction.AlarmClick(item)) },
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -134,6 +149,7 @@ private fun AlarmCategorySection(
 @Composable
 private fun AlarmListSection(
     alarms: LazyPagingItems<AlarmUiModel>,
+    onAlarmClick: (AlarmUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -153,7 +169,7 @@ private fun AlarmListSection(
         ) { item ->
             AlarmCard(
                 item = item,
-                onClick = {}
+                onClick = { onAlarmClick(item) }
             )
         }
     }

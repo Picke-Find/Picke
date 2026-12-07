@@ -8,17 +8,40 @@ data class AlarmUiModel(
     val detailCode: AlarmDetailCode,
     val title: String,
     val body: String?,
+    val target: AlarmTarget,
     val isRead: Boolean,
     val createdAt: String
 )
 
-fun AlarmItemBoard.toUiModel(): AlarmUiModel =
-    AlarmUiModel(
+fun AlarmItemBoard.toUiModel(): AlarmUiModel {
+    val alarmDetailCode = AlarmDetailCode.from(detailCode)
+
+    return AlarmUiModel(
         notificationId = notificationId,
         category = AlarmCategory.from(category),
-        detailCode = AlarmDetailCode.from(detailCode),
+        detailCode = alarmDetailCode,
         title = title,
         body = body,
+        target = target(alarmDetailCode),
         isRead = isRead,
         createdAt = createdAt
     )
+}
+
+private fun AlarmItemBoard.target(code: AlarmDetailCode): AlarmTarget = when (code) {
+    AlarmDetailCode.NEW_BATTLE -> referenceId?.let { AlarmTarget.Battle(it) } ?: AlarmTarget.None
+
+    AlarmDetailCode.COMMENT_LIKE,
+    AlarmDetailCode.NEW_COMMENT -> {
+        perspectiveId?.let { AlarmTarget.Comment(it) } ?: AlarmTarget.None
+    }
+
+    AlarmDetailCode.CREDIT_EARNED -> AlarmTarget.Point
+
+    AlarmDetailCode.POLICY_CHANGE,
+    AlarmDetailCode.PROMOTION -> AlarmTarget.NoticeEventDetail
+
+    AlarmDetailCode.VOTE_RESULT,
+    AlarmDetailCode.DAILY_MESSAGE,
+    AlarmDetailCode.UNKNOWN -> AlarmTarget.None
+}

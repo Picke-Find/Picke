@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
+import com.picke.domain.feature.alarm.usecase.ReadAlarmUseCase
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.alarm.model.AlarmCategory
+import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiAction
 import com.picke.presentation.ui.alarm.model.AlarmUiEvent
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
@@ -23,9 +25,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class AlarmViewModel(
-    private val getAlarmsUseCase: GetAlarmsUseCase
+    private val getAlarmsUseCase: GetAlarmsUseCase,
+    private val readAlarmUseCase: ReadAlarmUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AlarmUiState())
@@ -60,10 +64,48 @@ class AlarmViewModel(
             is AlarmUiAction.StateOnly -> Unit
 
             AlarmUiAction.BackClick -> sendEvent(AlarmUiEvent.NavigateBack)
+
+            is AlarmUiAction.AlarmClick -> openAlarm(action.item)
         }
     }
 
     private fun sendEvent(event: AlarmUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun openAlarm(item: AlarmUiModel) {
+        if (!item.isRead) readAlarm(item.notificationId)
+
+        val event = item.navigationEvent() ?: return
+        sendEvent(event)
+    }
+
+    private fun readAlarm(notificationId: Long) {
+        viewModelScope.launch {
+            readAlarmUseCase(notificationId)
+                .onSuccess {
+                    pagingLists.updateItems { item ->
+                        if (item.notificationId == notificationId) {
+                            item.copy(isRead = true)
+                        } else {
+                            item
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun AlarmUiModel.navigationEvent(): AlarmUiEvent? = when (target) {
+        is AlarmTarget.Battle -> AlarmUiEvent.NavigateToBattle(target.battleId)
+
+        is AlarmTarget.Comment -> AlarmUiEvent.NavigateToComment(target.perspectiveId)
+
+        AlarmTarget.Point -> AlarmUiEvent.NavigateToPoint
+
+        AlarmTarget.NoticeEventDetail -> {
+            AlarmUiEvent.NavigateToNoticeEventDetail(category, notificationId)
+        }
+
+        AlarmTarget.None -> null
     }
 }
