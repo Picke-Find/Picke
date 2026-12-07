@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.vote.component
+package com.picke.presentation.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -15,14 +15,14 @@ import com.picke.resources.Res
 import com.picke.resources.vote_versus
 import org.jetbrains.compose.resources.stringResource
 
-internal object VoteVersusBadgeDefaults {
+internal object PickeVersusBadgeDefaults {
     val size = 28.dp
 }
 
 @Composable
-fun VoteVersusBadge(modifier: Modifier = Modifier) {
+fun PickeVersusBadge(modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier.size(VoteVersusBadgeDefaults.size),
+        modifier = modifier.size(PickeVersusBadgeDefaults.size),
         shape = CircleShape,
         color = PickeTheme.colors.secondary200
     ) {
@@ -38,8 +38,8 @@ fun VoteVersusBadge(modifier: Modifier = Modifier) {
 
 @Preview(showBackground = true)
 @Composable
-private fun VoteVersusBadgePreview() {
+private fun PickeVersusBadgePreview() {
     PickeTheme {
-        VoteVersusBadge()
+        PickeVersusBadge()
     }
 }

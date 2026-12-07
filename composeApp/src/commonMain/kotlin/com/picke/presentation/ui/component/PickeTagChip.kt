@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.vote.component
+package com.picke.presentation.ui.component
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +15,7 @@ import com.picke.resources.vote_tag
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun VoteTagChip(
+fun PickeTagChip(
     name: String,
     modifier: Modifier = Modifier
 ) {
@@ -38,8 +38,8 @@ fun VoteTagChip(
 
 @Preview(showBackground = true)
 @Composable
-private fun VoteTagChipPreview() {
+private fun PickeTagChipPreview() {
     PickeTheme {
-        VoteTagChip(name = "철학")
+        PickeTagChip(name = "철학")
     }
 }
