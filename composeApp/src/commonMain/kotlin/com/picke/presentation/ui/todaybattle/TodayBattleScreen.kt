@@ -48,6 +48,7 @@ import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiState
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import com.picke.resources.today_battle_empty
 import com.picke.resources.today_battle_enter
@@ -66,6 +67,8 @@ private object TodayBattleScreenDimens {
 @Composable
 fun TodayBattleScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToScenario: (Long) -> Unit,
+    onNavigateToBattle: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayBattleViewModel = koinViewModel()
 ) {
@@ -78,7 +81,13 @@ fun TodayBattleScreen(
             when (event) {
                 TodayBattleUiEvent.NavigateBack -> onNavigateBack()
 
+                is TodayBattleUiEvent.NavigateToScenario -> onNavigateToScenario(event.battleId)
+
+                is TodayBattleUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
+
                 TodayBattleUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                TodayBattleUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -108,6 +117,12 @@ private fun TodayBattleContent(
             if (todayBattle != null) {
                 TodayBattleBody(
                     todayBattle = todayBattle,
+                    selectedOptionId = uiState.selectedOptionId,
+                    isEnterEnabled = uiState.isEnterEnabled,
+                    onOptionSelect = { optionId ->
+                        onAction(TodayBattleUiAction.OptionSelect(optionId))
+                    },
+                    onEnterClick = { onAction(TodayBattleUiAction.EnterClick) },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -170,6 +185,10 @@ private fun TodayBattleUnavailableSection(
 @Composable
 private fun TodayBattleBody(
     todayBattle: TodayBattleUiModel,
+    selectedOptionId: Long?,
+    isEnterEnabled: Boolean,
+    onOptionSelect: (Long) -> Unit,
+    onEnterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val containerColor = PickeTheme.colors.gray800
@@ -220,11 +239,18 @@ private fun TodayBattleBody(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                TodayBattleOptionSection(options = todayBattle.options)
+                TodayBattleOptionSection(
+                    options = todayBattle.options,
+                    selectedOptionId = selectedOptionId,
+                    onOptionSelect = onOptionSelect
+                )
             }
         }
 
-        TodayBattleBottomSection()
+        TodayBattleBottomSection(
+            isEnterEnabled = isEnterEnabled,
+            onEnterClick = onEnterClick
+        )
     }
 }
 
@@ -267,6 +293,8 @@ private fun TodayBattleInfoSection(
 @Composable
 private fun TodayBattleOptionSection(
     options: List<TodayBattleOptionUiModel>,
+    selectedOptionId: Long?,
+    onOptionSelect: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -277,8 +305,8 @@ private fun TodayBattleOptionSection(
             options.take(TODAY_BATTLE_OPTION_COUNT).forEach { option ->
                 TodayBattleOptionCard(
                     option = option,
-                    isSelected = false,
-                    onClick = {}
+                    isSelected = selectedOptionId == option.optionId,
+                    onClick = { onOptionSelect(option.optionId) }
                 )
             }
         }
@@ -288,7 +316,11 @@ private fun TodayBattleOptionSection(
 }
 
 @Composable
-private fun TodayBattleBottomSection(modifier: Modifier = Modifier) {
+private fun TodayBattleBottomSection(
+    isEnterEnabled: Boolean,
+    onEnterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier
             .navigationBarsPadding()
@@ -296,8 +328,8 @@ private fun TodayBattleBottomSection(modifier: Modifier = Modifier) {
     ) {
         PickeButton(
             text = stringResource(Res.string.today_battle_enter),
-            onClick = {},
-            enabled = false,
+            onClick = onEnterClick,
+            enabled = isEnterEnabled,
             disabledBackgroundColor = PickeTheme.colors.primary300
         )
     }
@@ -310,7 +342,8 @@ private fun TodayBattleContentPreview() {
         TodayBattleContent(
             uiState = TodayBattleUiState(
                 isLoading = false,
-                todayBattles = listOf(DummyData.dummyTodayBattle)
+                todayBattles = listOf(DummyData.dummyTodayBattle),
+                selectedOptionId = DummyData.dummyTodayBattle.options.first().optionId
             ),
             onAction = {}
         )

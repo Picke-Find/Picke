@@ -77,7 +77,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onTabClick = onTabClick
         )
 
-        todayBattleGraph(onNavigateBack = { navController.popBackStack() })
+        todayBattleGraph(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateToScenario = { battleId ->
+                navController.navigate(AppRoute.Scenario.createRoute(battleId)) {
+                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                }
+            },
+            onNavigateToBattle = { battleId ->
+                navController.navigate(AppRoute.BattleRouting.createRoute(battleId)) {
+                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                }
+            }
+        )
 
         myGraph(
             navController = navController,

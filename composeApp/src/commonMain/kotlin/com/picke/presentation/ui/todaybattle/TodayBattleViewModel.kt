@@ -2,7 +2,11 @@ package com.picke.presentation.ui.todaybattle
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.todaybattle.usecase.FetchTodayBattlesUseCase
+import com.picke.domain.feature.vote.usecase.SubmitVoteResult
+import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
+import com.picke.presentation.ui.battleentry.model.BattleStep
 import com.picke.presentation.ui.todaybattle.model.TodayBattleMutation
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiAction
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiEvent
@@ -18,7 +22,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TodayBattleViewModel(
-    private val fetchTodayBattlesUseCase: FetchTodayBattlesUseCase
+    private val fetchTodayBattlesUseCase: FetchTodayBattlesUseCase,
+    private val getBattleStatusUseCase: GetBattleStatusUseCase,
+    private val submitVoteUseCase: SubmitVoteUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TodayBattleUiState())
@@ -32,8 +38,18 @@ class TodayBattleViewModel(
     }
 
     fun onAction(action: TodayBattleUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: TodayBattleUiState, action: TodayBattleUiAction) {
         when (action) {
+            is TodayBattleUiAction.StateOnly -> Unit
+
             TodayBattleUiAction.BackClick -> sendEvent(TodayBattleUiEvent.NavigateBack)
+
+            TodayBattleUiAction.EnterClick -> enterBattle(state)
         }
     }
 
@@ -54,5 +70,47 @@ class TodayBattleViewModel(
                     sendEvent(TodayBattleUiEvent.ShowLoadFailedToast)
                 }
         }
+    }
+
+    private fun enterBattle(state: TodayBattleUiState) {
+        if (!state.isEnterEnabled) return
+
+        val battleId = state.todayBattles?.firstOrNull()?.battleId
+        val optionId = state.selectedOptionId
+        if (battleId == null || optionId == null) {
+            failRequest()
+            return
+        }
+
+        viewModelScope.launch {
+            getBattleStatusUseCase(battleId)
+                .onSuccess { battleStatus ->
+                    if (BattleStep.from(battleStatus.step) == BattleStep.NONE) {
+                        submitPreVote(battleId, optionId)
+                    } else {
+                        sendEvent(TodayBattleUiEvent.NavigateToBattle(battleId))
+                    }
+                }
+                .onFailure { failRequest() }
+        }
+    }
+
+    private suspend fun submitPreVote(battleId: Long, optionId: Long) {
+        submitVoteUseCase(
+            battleId = battleId,
+            optionId = optionId,
+            isPreVote = true
+        ).onSuccess { result ->
+            when (result) {
+                SubmitVoteResult.Success -> sendEvent(TodayBattleUiEvent.NavigateToScenario(battleId))
+
+                SubmitVoteResult.InsufficientPoints -> failRequest()
+            }
+        }.onFailure { failRequest() }
+    }
+
+    private fun failRequest() {
+        _uiState.update { reduce(it, TodayBattleMutation.RequestFailed) }
+        sendEvent(TodayBattleUiEvent.ShowActionFailedToast)
     }
 }

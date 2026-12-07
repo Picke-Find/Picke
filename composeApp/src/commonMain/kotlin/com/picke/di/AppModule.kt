@@ -343,7 +343,13 @@ private val presentationModule = module {
             perspectiveChangeBus = get()
         )
     }
-    viewModel { TodayBattleViewModel(fetchTodayBattlesUseCase = get()) }
+    viewModel {
+        TodayBattleViewModel(
+            fetchTodayBattlesUseCase = get(),
+            getBattleStatusUseCase = get(),
+            submitVoteUseCase = get()
+        )
+    }
 }
 
 fun appModules(): List<Module> {
