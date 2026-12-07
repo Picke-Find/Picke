@@ -152,7 +152,9 @@ class AlarmViewModel(
     private fun AlarmUiModel.navigationEvent(): AlarmUiEvent? = when (target) {
         is AlarmTarget.Battle -> AlarmUiEvent.NavigateToBattle(target.battleId)
 
-        is AlarmTarget.Comment -> AlarmUiEvent.NavigateToComment(target.perspectiveId)
+        is AlarmTarget.Comment -> {
+            AlarmUiEvent.NavigateToComment(target.perspectiveId, target.commentId)
+        }
 
         AlarmTarget.Point -> AlarmUiEvent.NavigateToPoint
 

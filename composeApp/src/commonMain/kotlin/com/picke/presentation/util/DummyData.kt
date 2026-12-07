@@ -455,7 +455,7 @@ object DummyData {
             detailCode = AlarmDetailCode.NEW_COMMENT,
             title = "내 관점에 새 댓글이 달렸어요",
             body = "저도 비슷한 생각이에요. 다만 기준을 어디에 두느냐가 중요할 것 같아요.",
-            target = AlarmTarget.Comment(perspectiveId = 10L),
+            target = AlarmTarget.Comment(perspectiveId = 10L, commentId = 100L),
             isRead = true,
             createdAt = "2026-02-28T18:30:00"
         ),

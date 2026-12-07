@@ -30,4 +30,9 @@ internal sealed interface CommentMutation {
     data class CommentDeleted(val commentId: Long) : RequestFinished
 
     data object CommentReported : RequestFinished
+
+    data class ScrollTargetSearched(
+        val isFound: Boolean,
+        val isLastPage: Boolean
+    ) : CommentMutation
 }

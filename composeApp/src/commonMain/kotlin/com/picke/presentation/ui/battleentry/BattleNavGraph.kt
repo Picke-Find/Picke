@@ -116,7 +116,14 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
 
     composable(
         route = AppRoute.Comment.route,
-        arguments = listOf(navArgument(AppRoute.ARG_PERSPECTIVE_ID) { type = NavType.LongType })
+        arguments = listOf(
+            navArgument(AppRoute.ARG_PERSPECTIVE_ID) { type = NavType.LongType },
+            navArgument(AppRoute.ARG_COMMENT_ID) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }
+        )
     ) {
         CommentScreen(onNavigateBack = dropUnlessResumed { navController.popBackStack() })
     }

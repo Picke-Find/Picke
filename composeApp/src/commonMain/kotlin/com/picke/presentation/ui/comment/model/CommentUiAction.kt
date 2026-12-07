@@ -43,4 +43,6 @@ sealed interface CommentUiAction {
     data object ReportConfirm : CommentUiAction
 
     data object DialogDismiss : StateOnly
+
+    data object ScrollTargetConsume : StateOnly
 }

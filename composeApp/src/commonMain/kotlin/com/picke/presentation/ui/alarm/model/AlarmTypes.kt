@@ -31,7 +31,10 @@ sealed interface AlarmTarget {
 
     data class Battle(val battleId: Long) : AlarmTarget
 
-    data class Comment(val perspectiveId: Long) : AlarmTarget
+    data class Comment(
+        val perspectiveId: Long,
+        val commentId: Long?
+    ) : AlarmTarget
 
     data object Point : AlarmTarget
 

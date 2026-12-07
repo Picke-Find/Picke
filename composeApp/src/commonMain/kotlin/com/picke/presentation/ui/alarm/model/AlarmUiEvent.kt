@@ -6,7 +6,10 @@ sealed interface AlarmUiEvent {
 
     data class NavigateToBattle(val battleId: Long) : AlarmUiEvent
 
-    data class NavigateToComment(val perspectiveId: Long) : AlarmUiEvent
+    data class NavigateToComment(
+        val perspectiveId: Long,
+        val commentId: Long?
+    ) : AlarmUiEvent
 
     data object NavigateToPoint : AlarmUiEvent
 

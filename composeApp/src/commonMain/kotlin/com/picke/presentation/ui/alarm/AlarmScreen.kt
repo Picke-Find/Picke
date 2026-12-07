@@ -57,7 +57,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AlarmScreen(
     onNavigateBack: () -> Unit,
     onNavigateToBattle: (Long) -> Unit,
-    onNavigateToComment: (Long) -> Unit,
+    onNavigateToComment: (Long, Long?) -> Unit,
     onNavigateToPoint: () -> Unit,
     onNavigateToNoticeEventDetail: (AlarmCategory, Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -75,7 +75,9 @@ fun AlarmScreen(
 
                 is AlarmUiEvent.NavigateToBattle -> onNavigateToBattle(event.battleId)
 
-                is AlarmUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
+                is AlarmUiEvent.NavigateToComment -> {
+                    onNavigateToComment(event.perspectiveId, event.commentId)
+                }
 
                 AlarmUiEvent.NavigateToPoint -> onNavigateToPoint()
 

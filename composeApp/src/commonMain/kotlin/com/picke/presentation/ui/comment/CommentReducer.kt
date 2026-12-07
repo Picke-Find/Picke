@@ -6,6 +6,8 @@ import com.picke.presentation.ui.comment.model.CommentMutation
 import com.picke.presentation.ui.comment.model.CommentUiAction
 import com.picke.presentation.ui.comment.model.CommentUiState
 
+private const val MAX_SCROLL_TARGET_SEARCH_PAGES = 5
+
 internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiState =
     when (action) {
         is CommentUiAction.SideEffectOnly -> state
@@ -51,6 +53,8 @@ internal fun reduce(state: CommentUiState, action: CommentUiAction): CommentUiSt
         }
 
         CommentUiAction.DialogDismiss -> state.copy(dialog = null)
+
+        CommentUiAction.ScrollTargetConsume -> state.copy(scrollTargetCommentId = null)
     }
 
 internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUiState {
@@ -117,6 +121,17 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
         }
 
         CommentMutation.CommentReported -> state
+
+        is CommentMutation.ScrollTargetSearched -> {
+            val searchedPageCount = state.scrollTargetSearchedPageCount + 1
+            val isSearchFinished =
+                mutation.isLastPage || searchedPageCount >= MAX_SCROLL_TARGET_SEARCH_PAGES
+            when {
+                mutation.isFound -> state
+                isSearchFinished -> state.copy(scrollTargetCommentId = null)
+                else -> state.copy(scrollTargetSearchedPageCount = searchedPageCount)
+            }
+        }
     }
     return if (mutation is CommentMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

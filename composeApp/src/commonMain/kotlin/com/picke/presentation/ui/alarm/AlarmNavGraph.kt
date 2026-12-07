@@ -13,8 +13,8 @@ fun NavGraphBuilder.alarmGraph(navController: NavController) {
             onNavigateToBattle = { battleId ->
                 navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
             },
-            onNavigateToComment = { perspectiveId ->
-                navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
+            onNavigateToComment = { perspectiveId, commentId ->
+                navController.navigate(AppRoute.Comment.createRoute(perspectiveId, commentId))
             },
             onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
             onNavigateToNoticeEventDetail = { category, notificationId ->

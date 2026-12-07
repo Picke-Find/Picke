@@ -63,13 +63,20 @@ sealed class AppRoute(val route: String) {
         fun createRoute(battleId: Long): String = "perspective_screen/$battleId"
     }
 
-    object Comment : AppRoute("comment_screen/{$ARG_PERSPECTIVE_ID}") {
-        fun createRoute(perspectiveId: Long): String = "comment_screen/$perspectiveId"
+    object Comment :
+        AppRoute("comment_screen/{$ARG_PERSPECTIVE_ID}?$ARG_COMMENT_ID={$ARG_COMMENT_ID}") {
+        fun createRoute(perspectiveId: Long, commentId: Long? = null): String =
+            if (commentId == null) {
+                "comment_screen/$perspectiveId"
+            } else {
+                "comment_screen/$perspectiveId?$ARG_COMMENT_ID=$commentId"
+            }
     }
 
     companion object {
         const val ARG_BATTLE_ID = "battleId"
         const val ARG_PERSPECTIVE_ID = "perspectiveId"
+        const val ARG_COMMENT_ID = "commentId"
         const val ARG_SHARE_KEY = "shareKey"
         const val ARG_NOTICE_EVENT_TAB = "noticeEventTab"
         const val ARG_NOTIFICATION_ID = "notificationId"

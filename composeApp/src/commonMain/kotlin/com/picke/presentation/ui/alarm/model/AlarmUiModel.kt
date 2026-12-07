@@ -33,7 +33,7 @@ private fun AlarmItemBoard.target(code: AlarmDetailCode): AlarmTarget = when (co
 
     AlarmDetailCode.COMMENT_LIKE,
     AlarmDetailCode.NEW_COMMENT -> {
-        perspectiveId?.let { AlarmTarget.Comment(it) } ?: AlarmTarget.None
+        perspectiveId?.let { AlarmTarget.Comment(it, referenceId) } ?: AlarmTarget.None
     }
 
     AlarmDetailCode.CREDIT_EARNED -> AlarmTarget.Point
