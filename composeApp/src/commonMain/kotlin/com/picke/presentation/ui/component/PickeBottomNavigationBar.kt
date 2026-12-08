@@ -45,7 +45,6 @@ fun PickeBottomNavigationBar(
                         modifier = Modifier.size(ComponentNumberTokens.iconLg)
                     )
                 },
-                enabled = item.isAvailable,
                 label = {
                     Text(
                         text = title,
@@ -57,9 +56,7 @@ fun PickeBottomNavigationBar(
                     selectedTextColor = selectedColor,
                     indicatorColor = Color.Transparent,
                     unselectedIconColor = unselectedColor,
-                    unselectedTextColor = unselectedColor,
-                    disabledIconColor = unselectedColor,
-                    disabledTextColor = unselectedColor
+                    unselectedTextColor = unselectedColor
                 )
             )
         }

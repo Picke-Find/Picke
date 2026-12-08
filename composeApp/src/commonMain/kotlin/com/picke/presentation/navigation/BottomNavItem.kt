@@ -17,42 +17,36 @@ import org.jetbrains.compose.resources.StringResource
 sealed class BottomNavItem(
     val route: AppRoute,
     val title: StringResource,
-    val icon: DrawableResource,
-    val isAvailable: Boolean
+    val icon: DrawableResource
 ) {
     object Home : BottomNavItem(
         route = AppRoute.Home,
         title = Res.string.bottom_nav_home,
-        icon = Res.drawable.ic_nav_home,
-        isAvailable = true
+        icon = Res.drawable.ic_nav_home
     )
 
     object Explore : BottomNavItem(
         route = AppRoute.Explore,
         title = Res.string.bottom_nav_explore,
-        icon = Res.drawable.ic_nav_explore,
-        isAvailable = true
+        icon = Res.drawable.ic_nav_explore
     )
 
     object TodayBattle : BottomNavItem(
         route = AppRoute.TodayBattle,
         title = Res.string.bottom_nav_today_battle,
-        icon = Res.drawable.ic_nav_battle,
-        isAvailable = true
+        icon = Res.drawable.ic_nav_battle
     )
 
     object Class : BottomNavItem(
         route = AppRoute.Class,
         title = Res.string.bottom_nav_class,
-        icon = Res.drawable.ic_nav_classroom,
-        isAvailable = true
+        icon = Res.drawable.ic_nav_classroom
     )
 
     object My : BottomNavItem(
         route = AppRoute.My,
         title = Res.string.bottom_nav_my,
-        icon = Res.drawable.ic_nav_my,
-        isAvailable = true
+        icon = Res.drawable.ic_nav_my
     )
 
     companion object {
