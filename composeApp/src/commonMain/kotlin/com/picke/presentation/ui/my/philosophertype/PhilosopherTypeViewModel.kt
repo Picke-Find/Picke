@@ -9,6 +9,8 @@ import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
 import com.picke.presentation.share.KakaoShareContent
+import com.picke.presentation.share.ShareResult
+import com.picke.presentation.share.share
 import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeLoadState
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeMutation
@@ -108,44 +110,20 @@ class PhilosopherTypeViewModel(
 
     private fun sharePhilosopherType(state: PhilosopherTypeUiState, channel: ShareChannel) {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isShared = shareToChannel(state, channel)
-            if (isShared) {
-                completeShare(channel)
-            } else {
-                sendEvent(PhilosopherTypeUiEvent.ShowActionFailedToast)
+            val shareResult = contentSharer.share(
+                channel = channel,
+                shareUrl = state.shareUrl,
+                kakaoShareContent = state.kakaoShareContent,
+                instagramImage = state.shareImage,
+                instagramBackground = InstagramStoryBackground.PHILOSOPHER_TYPE
+            )
+            when (shareResult) {
+                ShareResult.SHARED -> Unit
+
+                ShareResult.LINK_COPIED -> sendEvent(PhilosopherTypeUiEvent.ShowLinkCopiedToast)
+
+                ShareResult.FAILED -> sendEvent(PhilosopherTypeUiEvent.ShowActionFailedToast)
             }
-        }
-    }
-
-    private suspend fun shareToChannel(
-        state: PhilosopherTypeUiState,
-        channel: ShareChannel
-    ): Boolean {
-        val shareUrl = state.shareUrl
-        val shareImage = state.shareImage
-        val kakaoShareContent = state.kakaoShareContent
-
-        return when (channel) {
-            ShareChannel.KAKAO -> {
-                kakaoShareContent != null && contentSharer.shareToKakao(kakaoShareContent)
-            }
-
-            ShareChannel.INSTAGRAM -> {
-                shareImage != null && contentSharer.shareToInstagramStory(
-                    image = shareImage,
-                    background = InstagramStoryBackground.PHILOSOPHER_TYPE
-                )
-            }
-
-            ShareChannel.LINK -> shareUrl != null && contentSharer.copyLink(shareUrl)
-        }
-    }
-
-    private fun completeShare(channel: ShareChannel) {
-        when (channel) {
-            ShareChannel.KAKAO, ShareChannel.INSTAGRAM -> Unit
-
-            ShareChannel.LINK -> sendEvent(PhilosopherTypeUiEvent.ShowLinkCopiedToast)
         }
     }
 
