@@ -141,6 +141,7 @@ kotlin {
                 implementation(libs.coil.network.ktor3)
                 implementation(libs.androidx.paging.common)
                 implementation(libs.androidx.paging.compose)
+                implementation(libs.kotlinx.datetime)
             }
         }
         androidMain {
