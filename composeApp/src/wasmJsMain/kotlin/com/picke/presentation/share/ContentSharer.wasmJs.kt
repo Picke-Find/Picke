@@ -32,14 +32,24 @@ private class WebContentSharer : ContentSharer {
     }
 
     override suspend fun shareToKakao(content: KakaoShareContent): Boolean = try {
-        sendKakaoFeed(
-            appKey = AppConfig.KAKAO_JS_KEY,
-            title = content.title,
-            description = content.description,
-            imageUrl = content.imageUrl,
-            linkUrl = content.linkUrl,
-            buttonTitle = content.buttonTitle
-        )
+        val imageUrl = content.imageUrl
+        if (imageUrl == null) {
+            sendKakaoText(
+                appKey = AppConfig.KAKAO_JS_KEY,
+                text = content.text,
+                linkUrl = content.linkUrl,
+                buttonTitle = content.buttonTitle
+            )
+        } else {
+            sendKakaoFeed(
+                appKey = AppConfig.KAKAO_JS_KEY,
+                title = content.title,
+                description = content.description,
+                imageUrl = imageUrl,
+                linkUrl = content.linkUrl,
+                buttonTitle = content.buttonTitle
+            )
+        }
     } catch (_: JsException) {
         false
     }
@@ -73,6 +83,27 @@ private fun sendKakaoFeed(
         kakao.Share.sendDefault({
             objectType: "feed",
             content: { title: title, description: description, imageUrl: imageUrl, link: link },
+            buttons: [{ title: buttonTitle, link: link }]
+        });
+        return true;
+    })()"""
+)
+
+private fun sendKakaoText(
+    appKey: String,
+    text: String,
+    linkUrl: String,
+    buttonTitle: String
+): Boolean = js(
+    """(() => {
+        const kakao = window.Kakao;
+        if (!kakao || !appKey) return false;
+        if (!kakao.isInitialized()) kakao.init(appKey);
+        const link = { mobileWebUrl: linkUrl, webUrl: linkUrl };
+        kakao.Share.sendDefault({
+            objectType: "text",
+            text: text,
+            link: link,
             buttons: [{ title: buttonTitle, link: link }]
         });
         return true;

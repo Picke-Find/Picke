@@ -10,27 +10,26 @@ import org.jetbrains.compose.resources.getString
 data class KakaoShareContent(
     val title: String,
     val description: String,
-    val imageUrl: String,
+    val imageUrl: String?,
     val linkUrl: String,
     val buttonTitle: String
-)
+) {
+    val text: String
+        get() = "$title\n$description"
+}
 
 suspend fun createBattleKakaoShareContent(
     title: String,
     description: String,
     thumbnailUrl: String?,
     shareUrl: String
-): KakaoShareContent? {
-    val imageUrl = thumbnailUrl ?: return null
-
-    return KakaoShareContent(
-        title = getString(Res.string.share_kakao_battle_title, title),
-        description = description,
-        imageUrl = imageUrl,
-        linkUrl = shareUrl,
-        buttonTitle = getString(Res.string.share_kakao_battle_button)
-    )
-}
+): KakaoShareContent = KakaoShareContent(
+    title = getString(Res.string.share_kakao_battle_title, title),
+    description = description,
+    imageUrl = thumbnailUrl,
+    linkUrl = shareUrl,
+    buttonTitle = getString(Res.string.share_kakao_battle_button)
+)
 
 suspend fun createPhilosopherTypeKakaoShareContent(
     philosopherLabel: String,

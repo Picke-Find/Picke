@@ -18,6 +18,13 @@ interface KakaoShareBridge {
         buttonTitle: String,
         onComplete: (Boolean) -> Unit
     )
+
+    fun shareText(
+        text: String,
+        linkUrl: String,
+        buttonTitle: String,
+        onComplete: (Boolean) -> Unit
+    )
 }
 
 val LocalKakaoShareBridge = staticCompositionLocalOf<KakaoShareBridge?> { null }
