@@ -45,7 +45,7 @@ sealed class BottomNavItem(
         route = AppRoute.Class,
         title = Res.string.bottom_nav_class,
         icon = Res.drawable.ic_nav_classroom,
-        isAvailable = false
+        isAvailable = true
     )
 
     object My : BottomNavItem(

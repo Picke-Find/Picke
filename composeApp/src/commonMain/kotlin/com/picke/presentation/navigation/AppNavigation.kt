@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
+import com.picke.presentation.ui.classroom.classGraph
 import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
@@ -89,6 +90,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     popUpTo(AppRoute.TodayBattle) { inclusive = true }
                 }
             }
+        )
+
+        classGraph(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
+            onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) }
         )
 
         myGraph(

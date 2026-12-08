@@ -77,6 +77,7 @@ import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
+import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
@@ -271,6 +272,7 @@ private val presentationModule = module {
             withdrawUseCase = get()
         )
     }
+    viewModel { ClassViewModel(getMyClassTicketUseCase = get()) }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }
     viewModel {
         TicketRegisterViewModel(
