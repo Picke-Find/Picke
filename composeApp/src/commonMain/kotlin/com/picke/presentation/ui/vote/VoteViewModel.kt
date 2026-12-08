@@ -11,7 +11,6 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
-import com.picke.presentation.share.KakaoShareContent
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createBattleKakaoShareContent
@@ -105,10 +104,23 @@ class VoteViewModel(
     private fun fetchShareLink(state: VoteUiState) {
         if (!state.isShareLinkFetchNeeded) return
 
+        val battleDetail = state.battleDetail
+        if (battleDetail == null) {
+            _uiState.update { reduce(it, VoteMutation.RequestFailed) }
+            return
+        }
+        val description =
+            if (state.voteType == VoteType.PRE) battleDetail.summary else battleDetail.description
+
         viewModelScope.launch {
             getBattleShareLinkUseCase(battleId.toInt())
                 .onSuccess { shareLink ->
-                    val kakaoShareContent = createKakaoShareContent(state, shareLink.shareUrl)
+                    val kakaoShareContent = createBattleKakaoShareContent(
+                        title = battleDetail.title,
+                        description = description,
+                        thumbnailUrl = battleDetail.thumbnailUrl,
+                        shareUrl = shareLink.shareUrl
+                    )
                     _uiState.update {
                         reduce(
                             it,
@@ -170,22 +182,6 @@ class VoteViewModel(
                 ShareResult.FAILED -> sendEvent(VoteUiEvent.ShowActionFailedToast)
             }
         }
-    }
-
-    private suspend fun createKakaoShareContent(
-        state: VoteUiState,
-        shareUrl: String
-    ): KakaoShareContent? {
-        val battleDetail = state.battleDetail ?: return null
-        val description =
-            if (state.voteType == VoteType.PRE) battleDetail.summary else battleDetail.description
-
-        return createBattleKakaoShareContent(
-            title = battleDetail.title,
-            description = description,
-            thumbnailUrl = battleDetail.thumbnailUrl,
-            shareUrl = shareUrl
-        )
     }
 
     private fun VoteType.storyBackground(): InstagramStoryBackground = when (this) {
