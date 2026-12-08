@@ -25,7 +25,7 @@ suspend fun ContentSharer.share(
             )
         }
 
-        ShareChannel.LINK -> shareUrl != null && copyLink(shareUrl)
+        ShareChannel.LINK -> shareUrl != null && copyText(shareUrl)
     }
 
     return when {

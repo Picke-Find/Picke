@@ -117,10 +117,10 @@ private class AndroidContentSharer(
         return true
     }
 
-    override suspend fun copyLink(url: String): Boolean {
+    override suspend fun copyText(text: String): Boolean {
         val clipboardManager =
             context.getSystemService(ClipboardManager::class.java) ?: return false
-        clipboardManager.setPrimaryClip(ClipData.newPlainText(CLIP_LABEL, url))
+        clipboardManager.setPrimaryClip(ClipData.newPlainText(CLIP_LABEL, text))
         return true
     }
 

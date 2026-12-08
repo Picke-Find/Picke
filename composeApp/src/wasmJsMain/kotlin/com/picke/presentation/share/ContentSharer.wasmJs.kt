@@ -59,8 +59,8 @@ private class WebContentSharer : ContentSharer {
         background: InstagramStoryBackground
     ): Boolean = false
 
-    override suspend fun copyLink(url: String): Boolean = try {
-        writeClipboardText(url).await<JsAny?>()
+    override suspend fun copyText(text: String): Boolean = try {
+        writeClipboardText(text).await<JsAny?>()
         true
     } catch (_: JsException) {
         false

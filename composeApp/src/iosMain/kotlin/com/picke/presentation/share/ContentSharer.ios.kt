@@ -70,8 +70,8 @@ private class IosContentSharer(
         background: InstagramStoryBackground
     ): Boolean = false
 
-    override suspend fun copyLink(url: String): Boolean {
-        UIPasteboard.generalPasteboard.string = url
+    override suspend fun copyText(text: String): Boolean {
+        UIPasteboard.generalPasteboard.string = text
         return true
     }
 }
