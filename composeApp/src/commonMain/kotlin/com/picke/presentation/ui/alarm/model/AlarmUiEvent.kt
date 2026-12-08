@@ -11,6 +11,8 @@ sealed interface AlarmUiEvent {
         val commentId: Long?
     ) : AlarmUiEvent
 
+    data object NavigateToTodayBattle : AlarmUiEvent
+
     data object NavigateToPoint : AlarmUiEvent
 
     data class NavigateToNoticeEventDetail(

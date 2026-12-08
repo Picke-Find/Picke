@@ -156,6 +156,8 @@ class AlarmViewModel(
             AlarmUiEvent.NavigateToComment(target.perspectiveId, target.commentId)
         }
 
+        AlarmTarget.TodayBattle -> AlarmUiEvent.NavigateToTodayBattle
+
         AlarmTarget.Point -> AlarmUiEvent.NavigateToPoint
 
         AlarmTarget.NoticeEventDetail -> {

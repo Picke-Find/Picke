@@ -58,6 +58,7 @@ fun AlarmScreen(
     onNavigateBack: () -> Unit,
     onNavigateToBattle: (Long) -> Unit,
     onNavigateToComment: (Long, Long?) -> Unit,
+    onNavigateToTodayBattle: () -> Unit,
     onNavigateToPoint: () -> Unit,
     onNavigateToNoticeEventDetail: (AlarmCategory, Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -78,6 +79,8 @@ fun AlarmScreen(
                 is AlarmUiEvent.NavigateToComment -> {
                     onNavigateToComment(event.perspectiveId, event.commentId)
                 }
+
+                AlarmUiEvent.NavigateToTodayBattle -> onNavigateToTodayBattle()
 
                 AlarmUiEvent.NavigateToPoint -> onNavigateToPoint()
 

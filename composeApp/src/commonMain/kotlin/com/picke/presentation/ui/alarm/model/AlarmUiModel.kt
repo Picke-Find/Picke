@@ -36,12 +36,13 @@ private fun AlarmItemBoard.target(code: AlarmDetailCode): AlarmTarget = when (co
         perspectiveId?.let { AlarmTarget.Comment(it, referenceId) } ?: AlarmTarget.None
     }
 
+    AlarmDetailCode.DAILY_MESSAGE -> AlarmTarget.TodayBattle
+
     AlarmDetailCode.CREDIT_EARNED -> AlarmTarget.Point
 
     AlarmDetailCode.POLICY_CHANGE,
     AlarmDetailCode.PROMOTION -> AlarmTarget.NoticeEventDetail
 
     AlarmDetailCode.VOTE_RESULT,
-    AlarmDetailCode.DAILY_MESSAGE,
     AlarmDetailCode.UNKNOWN -> AlarmTarget.None
 }
