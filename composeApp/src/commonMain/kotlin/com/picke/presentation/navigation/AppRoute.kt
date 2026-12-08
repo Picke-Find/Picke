@@ -62,6 +62,9 @@ sealed interface AppRoute {
     data object TicketRegisterComplete : AppRoute
 
     @Serializable
+    data object MyClass : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable

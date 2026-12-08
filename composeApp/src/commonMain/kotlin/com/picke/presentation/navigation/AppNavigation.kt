@@ -95,7 +95,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         classGraph(
             onNavigateBack = { navController.popBackStack() },
             onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
-            onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) }
+            onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) },
+            onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
+            onTabClick = onTabClick
         )
 
         myGraph(

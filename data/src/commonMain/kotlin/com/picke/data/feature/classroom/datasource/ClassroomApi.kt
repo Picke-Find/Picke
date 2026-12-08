@@ -4,6 +4,7 @@ import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
+import com.picke.data.feature.classroom.model.MyClassResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -30,4 +31,7 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun getMyClasses(): BaseResponse<List<MyClassResponseDto>> =
+        httpClient.get("api/v1/classes").body()
 }

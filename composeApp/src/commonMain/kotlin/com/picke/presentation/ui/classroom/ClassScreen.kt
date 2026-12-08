@@ -73,6 +73,7 @@ fun ClassScreen(
     onNavigateBack: () -> Unit,
     onNavigateToTicket: () -> Unit,
     onNavigateToTicketRegister: () -> Unit,
+    onNavigateToMyClass: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassViewModel = koinViewModel()
 ) {
@@ -84,6 +85,8 @@ fun ClassScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassUiEvent.NavigateBack -> onNavigateBack()
+
+                ClassUiEvent.NavigateToMyClass -> onNavigateToMyClass()
 
                 ClassUiEvent.NavigateToTicket -> onNavigateToTicket()
 
@@ -148,6 +151,7 @@ private fun ClassContent(
                 ClassIntroSection()
 
                 ClassMenuSection(
+                    onMyClassClick = { onAction(ClassUiAction.MyClassClick) },
                     onCreateClick = { onAction(ClassUiAction.CreateClick) },
                     onTicketClick = { onAction(ClassUiAction.TicketClick) }
                 )
@@ -197,6 +201,7 @@ private fun ClassIntroSection(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ClassMenuSection(
+    onMyClassClick: () -> Unit,
     onCreateClick: () -> Unit,
     onTicketClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -223,7 +228,7 @@ private fun ClassMenuSection(
                 imageSize = ClassScreenDimens.myClassCardImageSize,
                 imageEndOverflow = ClassScreenDimens.myClassCardImageEndOverflow,
                 imageBottomOverflow = ClassScreenDimens.myClassCardImageBottomOverflow,
-                onClick = {},
+                onClick = onMyClassClick,
                 modifier = Modifier.weight(1f)
             )
         }

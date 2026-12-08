@@ -1,5 +1,6 @@
 package com.picke.data.feature.classroom.repository
 
+import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.model.toResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
@@ -47,7 +48,11 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getMyClasses(): Result<List<MyClassBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getMyClasses(): Result<List<MyClassBoard>> = apiCall {
+        classroomApi.getMyClasses()
+            .toResult("내 클래스 목록을 불러오지 못했습니다.")
+            .map { classes -> classes.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } } }
+    }
 
     override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> =
         TODO(CLASSROOM_NOT_MIGRATED)

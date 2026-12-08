@@ -5,6 +5,7 @@ import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
+import com.picke.presentation.ui.classroom.myclass.model.MyClassUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.explore.model.ExploreUiModel
 import com.picke.presentation.ui.home.model.AttendanceDayUiModel
@@ -43,6 +44,7 @@ import com.picke.presentation.ui.todaybattle.model.TodayBattleOptionUiModel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
+import kotlinx.datetime.LocalDateTime
 
 object DummyData {
 
@@ -571,5 +573,35 @@ object DummyData {
         title = "픽케 서비스 이용약관 개정 안내",
         body = "안녕하세요, 픽케입니다.\n\n2026년 3월 15일부터 서비스 이용약관이 일부 개정됩니다. 주요 변경 사항은 포인트 적립 기준과 배틀 제안 운영 정책입니다.\n\n자세한 내용은 마이 > 설정 > 이용약관에서 확인해 주세요.",
         createdAt = "2026-03-01T10:00:00"
+    )
+
+    val dummyMyClasses = listOf(
+        MyClassUiModel(
+            id = 1L,
+            title = "1학년 3반 사회 토론",
+            topic = "촉법소년 연령을 낮춰야 할까?",
+            isInProgress = true,
+            activeMemberCount = 32,
+            deadline = LocalDateTime(year = 2026, month = 11, day = 23, hour = 20, minute = 0),
+            isOperator = true
+        ),
+        MyClassUiModel(
+            id = 2L,
+            title = "윤리와 사상 토론 클래스",
+            topic = "인간은 본래 선한가?",
+            isInProgress = true,
+            activeMemberCount = 13,
+            deadline = LocalDateTime(year = 2026, month = 10, day = 11, hour = 23, minute = 59),
+            isOperator = false
+        ),
+        MyClassUiModel(
+            id = 3L,
+            title = "주간 독서토론 모임",
+            topic = "무지는 죄인가?",
+            isInProgress = false,
+            activeMemberCount = 4,
+            deadline = LocalDateTime(year = 2026, month = 9, day = 23, hour = 18, minute = 0),
+            isOperator = false
+        )
     )
 }

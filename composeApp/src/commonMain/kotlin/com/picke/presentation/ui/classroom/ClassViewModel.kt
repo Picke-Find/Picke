@@ -42,6 +42,8 @@ class ClassViewModel(
 
             ClassUiAction.BackClick -> sendEvent(ClassUiEvent.NavigateBack)
 
+            ClassUiAction.MyClassClick -> sendEvent(ClassUiEvent.NavigateToMyClass)
+
             ClassUiAction.CreateClick -> checkTicket(state)
 
             ClassUiAction.TicketClick -> sendEvent(ClassUiEvent.NavigateToTicket)

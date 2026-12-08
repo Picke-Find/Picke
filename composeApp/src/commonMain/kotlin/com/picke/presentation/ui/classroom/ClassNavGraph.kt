@@ -4,17 +4,35 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.navigation.BottomNavItem
+import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.classroom.myclass.MyClassScreen
 
 fun NavGraphBuilder.classGraph(
     onNavigateBack: () -> Unit,
     onNavigateToTicket: () -> Unit,
-    onNavigateToTicketRegister: () -> Unit
+    onNavigateToTicketRegister: () -> Unit,
+    onNavigateToMyClass: () -> Unit,
+    onTabClick: (BottomNavItem) -> Unit
 ) {
     composable<AppRoute.Class> {
         ClassScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToTicket = onNavigateToTicket,
-            onNavigateToTicketRegister = onNavigateToTicketRegister
+            onNavigateToTicketRegister = onNavigateToTicketRegister,
+            onNavigateToMyClass = onNavigateToMyClass
         )
+    }
+
+    composable<AppRoute.MyClass> { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            MyClassScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                modifier = contentModifier
+            )
+        }
     }
 }

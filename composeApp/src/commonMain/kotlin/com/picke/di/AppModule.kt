@@ -36,6 +36,7 @@ import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
@@ -78,6 +79,7 @@ import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassViewModel
+import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
@@ -169,6 +171,7 @@ private val useCaseModule = module {
     factory { GetNotificationSettingsUseCase(get()) }
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
+    factory { GetMyClassesUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
@@ -273,6 +276,7 @@ private val presentationModule = module {
         )
     }
     viewModel { ClassViewModel(getMyClassTicketUseCase = get()) }
+    viewModel { MyClassViewModel(getMyClassesUseCase = get()) }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }
     viewModel {
         TicketRegisterViewModel(

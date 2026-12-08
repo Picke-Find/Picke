@@ -322,6 +322,25 @@
     <string name="class_ticket_register">이용권 등록하기</string>
     <string name="class_create_dialog_no_ticket">등록된 이용권이 없습니다\n이용권 등록 먼저 해주세요!</string>
     <string name="class_create_dialog_expired">사용 중이던 이용권이 종료되었습니다\n새로운 이용권을 등록해주세요!</string>
+    <string name="class_deadline_until">%1$s까지</string>
+    <string-array name="day_of_week_names">
+        <item>월요일</item>
+        <item>화요일</item>
+        <item>수요일</item>
+        <item>목요일</item>
+        <item>금요일</item>
+        <item>토요일</item>
+        <item>일요일</item>
+    </string-array>
+
+    <!-- 내 클래스 -->
+    <string name="my_class_filter_all">전체</string>
+    <string name="my_class_status_in_progress">진행 중</string>
+    <string name="my_class_status_ended">종료</string>
+    <string name="my_class_member_count">멤버 %1$d명</string>
+    <string name="my_class_empty_all">아직 참여한 클래스가 없어요!</string>
+    <string name="my_class_empty_in_progress">진행 중인 클래스가 없어요!</string>
+    <string name="my_class_empty_ended">종료된 클래스가 없어요!</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
