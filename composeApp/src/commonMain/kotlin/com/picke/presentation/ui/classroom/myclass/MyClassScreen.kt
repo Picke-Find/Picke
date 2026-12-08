@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picke.presentation.ui.classroom.component.ClassManageSheet
 import com.picke.presentation.ui.classroom.myclass.component.MyClassCard
 import com.picke.presentation.ui.classroom.myclass.component.MyClassSkeleton
 import com.picke.presentation.ui.classroom.myclass.model.MyClassFilter
@@ -28,11 +29,15 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.class_delete
+import com.picke.resources.class_delete_confirm
 import com.picke.resources.my_class_title
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -59,6 +64,8 @@ fun MyClassScreen(
                 is MyClassUiEvent.NavigateToClassDetail -> onNavigateToClassDetail(event.classId)
 
                 MyClassUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                MyClassUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -79,6 +86,7 @@ private fun MyClassContent(
     val backgroundColor = PickeTheme.colors.backgroundBeige
 
     val filteredClasses = uiState.filteredClasses
+    val managingClass = uiState.managingClass
 
     Column(
         modifier = modifier
@@ -141,7 +149,7 @@ private fun MyClassContent(
                         MyClassCard(
                             item = item,
                             onClick = { onAction(MyClassUiAction.ClassClick(item.id)) },
-                            onMoreClick = {}
+                            onMoreClick = { onAction(MyClassUiAction.MoreClick(item.id)) }
                         )
                     }
                 }
@@ -153,6 +161,26 @@ private fun MyClassContent(
                 }
             }
         }
+    }
+
+    if (managingClass != null && !uiState.isDeleteDialogVisible) {
+        ClassManageSheet(
+            isOwner = managingClass.isOwner,
+            onEditClick = {},
+            onShareCodeClick = {},
+            onDeleteClick = { onAction(MyClassUiAction.ManageDeleteClick) },
+            onLeaveClick = {},
+            onDismiss = { onAction(MyClassUiAction.ManageSheetDismiss) }
+        )
+    }
+
+    if (uiState.isDeleteDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.class_delete_confirm),
+            onConfirm = { onAction(MyClassUiAction.DeleteConfirm) },
+            onDismiss = { onAction(MyClassUiAction.DeleteDialogDismiss) },
+            confirmText = stringResource(Res.string.class_delete)
+        )
     }
 }
 
@@ -184,6 +212,22 @@ private fun MyClassContentPreview() {
             uiState = MyClassUiState(
                 isLoading = false,
                 classes = DummyData.dummyMyClasses
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "삭제 확인", showBackground = true)
+@Composable
+private fun MyClassContentDeleteDialogPreview() {
+    PickeTheme {
+        MyClassContent(
+            uiState = MyClassUiState(
+                isLoading = false,
+                classes = DummyData.dummyMyClasses,
+                managingClassId = DummyData.dummyMyClasses.first().id,
+                isDeleteDialogVisible = true
             ),
             onAction = {}
         )

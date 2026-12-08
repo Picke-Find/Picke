@@ -2,7 +2,10 @@ package com.picke.presentation.ui.classroom.myclass
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
+import com.picke.presentation.ui.classroom.ClassChangeBus
+import com.picke.presentation.ui.classroom.model.ClassChange
 import com.picke.presentation.ui.classroom.myclass.model.MyClassMutation
 import com.picke.presentation.ui.classroom.myclass.model.MyClassUiAction
 import com.picke.presentation.ui.classroom.myclass.model.MyClassUiEvent
@@ -18,7 +21,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MyClassViewModel(
-    private val getMyClassesUseCase: GetMyClassesUseCase
+    private val getMyClassesUseCase: GetMyClassesUseCase,
+    private val deleteClassUseCase: DeleteClassUseCase,
+    private val classChangeBus: ClassChangeBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MyClassUiState())
@@ -28,26 +33,42 @@ class MyClassViewModel(
     val uiEvent: Flow<MyClassUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
+        observeClassChanges()
         fetchClasses()
     }
 
     fun onAction(action: MyClassUiAction) {
+        val previousState = _uiState.value
         _uiState.update { reduce(it, action) }
-        handleSideEffect(action)
+        handleSideEffect(previousState, action)
     }
 
-    private fun handleSideEffect(action: MyClassUiAction) {
+    private fun handleSideEffect(state: MyClassUiState, action: MyClassUiAction) {
         when (action) {
             is MyClassUiAction.StateOnly -> Unit
 
             MyClassUiAction.BackClick -> sendEvent(MyClassUiEvent.NavigateBack)
 
             is MyClassUiAction.ClassClick -> sendEvent(MyClassUiEvent.NavigateToClassDetail(action.classId))
+
+            MyClassUiAction.DeleteConfirm -> deleteClass(state)
         }
     }
 
     private fun sendEvent(event: MyClassUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observeClassChanges() {
+        viewModelScope.launch {
+            classChangeBus.changes.collect { change ->
+                when (change) {
+                    is ClassChange.Deleted -> {
+                        _uiState.update { reduce(it, MyClassMutation.ClassDeleted(change.classId)) }
+                    }
+                }
+            }
+        }
     }
 
     private fun fetchClasses() {
@@ -60,6 +81,22 @@ class MyClassViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, MyClassMutation.ClassesLoadFailed) }
                     sendEvent(MyClassUiEvent.ShowLoadFailedToast)
+                }
+        }
+    }
+
+    private fun deleteClass(state: MyClassUiState) {
+        if (state.isRequesting) return
+        val classId = state.managingClassId ?: return
+
+        viewModelScope.launch {
+            deleteClassUseCase(classId)
+                .onSuccess {
+                    _uiState.update { reduce(it, MyClassMutation.ClassDeleted(classId)) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, MyClassMutation.RequestFailed) }
+                    sendEvent(MyClassUiEvent.ShowActionFailedToast)
                 }
         }
     }

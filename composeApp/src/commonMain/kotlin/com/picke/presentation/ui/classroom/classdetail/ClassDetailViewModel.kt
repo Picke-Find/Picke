@@ -4,15 +4,18 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailMutation
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiAction
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiEvent
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiState
 import com.picke.presentation.ui.classroom.classdetail.model.toUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleType
+import com.picke.presentation.ui.classroom.model.ClassChange
 import com.picke.presentation.ui.classroom.model.toUiModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -27,7 +30,9 @@ import kotlinx.coroutines.launch
 class ClassDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val getClassDetailUseCase: GetClassDetailUseCase,
-    private val getClassBattleUseCase: GetClassBattleUseCase
+    private val getClassBattleUseCase: GetClassBattleUseCase,
+    private val deleteClassUseCase: DeleteClassUseCase,
+    private val classChangeBus: ClassChangeBus
 ) : ViewModel() {
 
     private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassDetail>().classId
@@ -43,15 +48,18 @@ class ClassDetailViewModel(
     }
 
     fun onAction(action: ClassDetailUiAction) {
+        val previousState = _uiState.value
         _uiState.update { reduce(it, action) }
-        handleSideEffect(action)
+        handleSideEffect(previousState, action)
     }
 
-    private fun handleSideEffect(action: ClassDetailUiAction) {
+    private fun handleSideEffect(state: ClassDetailUiState, action: ClassDetailUiAction) {
         when (action) {
             is ClassDetailUiAction.StateOnly -> Unit
 
             ClassDetailUiAction.BackClick -> sendEvent(ClassDetailUiEvent.NavigateBack)
+
+            ClassDetailUiAction.DeleteConfirm -> deleteClass(state)
         }
     }
 
@@ -78,6 +86,22 @@ class ClassDetailViewModel(
                 battle = classBattle.toUiModel(battleType)
             )
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun deleteClass(state: ClassDetailUiState) {
+        if (state.isRequesting) return
+
+        viewModelScope.launch {
+            deleteClassUseCase(classId)
+                .onSuccess {
+                    classChangeBus.send(ClassChange.Deleted(classId))
+                    sendEvent(ClassDetailUiEvent.NavigateBack)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassDetailMutation.RequestFailed) }
+                    sendEvent(ClassDetailUiEvent.ShowActionFailedToast)
+                }
         }
     }
 }

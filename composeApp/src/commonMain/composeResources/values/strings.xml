@@ -373,6 +373,19 @@
     <string name="class_join_dialog_class_deleted">더 이상 이용할 수 없는 클래스예요\n이 클래스는 삭제되어 입장할 수 없어요</string>
     <string name="class_join_dialog_already_joined">이미 참여 중인 클래스예요</string>
 
+    <!-- 클래스 관리 -->
+    <string name="class_manage_title">클래스 관리</string>
+    <string name="class_manage_edit">클래스 정보 수정</string>
+    <string name="class_manage_edit_description">클래스명, 기본 정보를 수정해요.</string>
+    <string name="class_manage_share">참여 코드 공유</string>
+    <string name="class_manage_share_description">클래스 참여 코드를 공유해요.</string>
+    <string name="class_manage_delete">클래스 삭제</string>
+    <string name="class_manage_delete_description">삭제 후에는 복구할 수 없어요.</string>
+    <string name="class_manage_leave">클래스 나가기</string>
+    <string name="class_manage_leave_description">나간 후에는 데이터를 복구할 수 없어요.</string>
+    <string name="class_delete_confirm">삭제 후에는 복구할 수 없어요.\n그럼에도 삭제하시겠습니까?</string>
+    <string name="class_delete">삭제하기</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>

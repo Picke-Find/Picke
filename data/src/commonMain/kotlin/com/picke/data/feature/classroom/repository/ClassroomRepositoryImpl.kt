@@ -2,6 +2,7 @@ package com.picke.data.feature.classroom.repository
 
 import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.model.toResult
+import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
@@ -82,7 +83,10 @@ internal class ClassroomRepositoryImpl(
         deadline: String?
     ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
 
-    override suspend fun deleteClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun deleteClass(classId: Long): Result<Unit> = apiCall {
+        classroomApi.deleteClass(classId)
+            .toUnitResult("클래스를 삭제하지 못했습니다.")
+    }
 
     override suspend fun getClassBattleRecommendations(
         difficulty: String,

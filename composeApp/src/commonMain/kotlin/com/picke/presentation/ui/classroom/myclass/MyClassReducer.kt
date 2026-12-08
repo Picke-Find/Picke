@@ -9,13 +9,37 @@ internal fun reduce(state: MyClassUiState, action: MyClassUiAction): MyClassUiSt
         is MyClassUiAction.SideEffectOnly -> state
 
         is MyClassUiAction.FilterSelect -> state.copy(selectedFilter = action.filter)
+
+        is MyClassUiAction.MoreClick -> state.copy(managingClassId = action.classId)
+
+        MyClassUiAction.ManageDeleteClick -> state.copy(isDeleteDialogVisible = true)
+
+        MyClassUiAction.ManageSheetDismiss -> state.copy(managingClassId = null)
+
+        MyClassUiAction.DeleteConfirm -> {
+            state.copy(
+                managingClassId = null,
+                isDeleteDialogVisible = false,
+                isRequesting = true
+            )
+        }
+
+        MyClassUiAction.DeleteDialogDismiss -> {
+            state.copy(managingClassId = null, isDeleteDialogVisible = false)
+        }
     }
 
-internal fun reduce(state: MyClassUiState, mutation: MyClassMutation): MyClassUiState =
-    when (mutation) {
+internal fun reduce(state: MyClassUiState, mutation: MyClassMutation): MyClassUiState {
+    val reduced = when (mutation) {
+        MyClassMutation.RequestFailed -> state
+
         is MyClassMutation.ClassesLoaded -> {
             state.copy(isLoading = false, classes = mutation.classes)
         }
 
         MyClassMutation.ClassesLoadFailed -> state.copy(isLoading = false, classes = null)
+
+        is MyClassMutation.ClassDeleted -> state.copy(classes = state.classes?.filterNot { it.id == mutation.classId })
     }
+    return if (mutation is MyClassMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}

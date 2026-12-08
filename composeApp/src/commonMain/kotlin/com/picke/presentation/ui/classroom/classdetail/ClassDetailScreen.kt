@@ -27,6 +27,7 @@ import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailInfoUiMo
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiAction
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiEvent
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiState
+import com.picke.presentation.ui.classroom.component.ClassManageSheet
 import com.picke.presentation.ui.classroom.component.rememberClassDeadlineText
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.component.LocalPickeToastState
@@ -35,7 +36,9 @@ import com.picke.presentation.ui.component.PickeBadgeColor
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
@@ -43,6 +46,8 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_deadline_until
+import com.picke.resources.class_delete
+import com.picke.resources.class_delete_confirm
 import com.picke.resources.class_detail_edit
 import com.picke.resources.class_detail_join_battle
 import com.picke.resources.class_detail_member
@@ -51,9 +56,12 @@ import com.picke.resources.class_detail_this_battle
 import com.picke.resources.class_detail_title
 import com.picke.resources.class_detail_view_result
 import com.picke.resources.class_setting_deadline_label
+import com.picke.resources.ic_more
+import com.picke.resources.more
 import com.picke.resources.my_class_status_ended
 import com.picke.resources.my_class_status_in_progress
 import com.picke.resources.my_class_view
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -76,6 +84,8 @@ fun ClassDetailScreen(
                 ClassDetailUiEvent.NavigateBack -> onNavigateBack()
 
                 ClassDetailUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                ClassDetailUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -107,7 +117,14 @@ private fun ClassDetailContent(
             title = PickeTopAppBarTitle.Center(stringResource(Res.string.class_detail_title)),
             onBackClick = { onAction(ClassDetailUiAction.BackClick) },
             titleColor = PickeTheme.colors.textSubtler
-        )
+        ) {
+            PickeTopAppBarAction(
+                icon = Res.drawable.ic_more,
+                contentDescription = stringResource(Res.string.more),
+                onClick = { onAction(ClassDetailUiAction.MoreClick) },
+                enabled = classInfo != null
+            )
+        }
 
         when {
             uiState.isLoading -> ClassDetailSkeleton(modifier = Modifier.weight(1f))
@@ -154,6 +171,26 @@ private fun ClassDetailContent(
                 )
             }
         }
+    }
+
+    if (uiState.isManageSheetVisible && classInfo != null) {
+        ClassManageSheet(
+            isOwner = classInfo.isOwner,
+            onEditClick = {},
+            onShareCodeClick = {},
+            onDeleteClick = { onAction(ClassDetailUiAction.ManageDeleteClick) },
+            onLeaveClick = {},
+            onDismiss = { onAction(ClassDetailUiAction.ManageSheetDismiss) }
+        )
+    }
+
+    if (uiState.isDeleteDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.class_delete_confirm),
+            onConfirm = { onAction(ClassDetailUiAction.DeleteConfirm) },
+            onDismiss = { onAction(ClassDetailUiAction.DeleteDialogDismiss) },
+            confirmText = stringResource(Res.string.class_delete)
+        )
     }
 }
 

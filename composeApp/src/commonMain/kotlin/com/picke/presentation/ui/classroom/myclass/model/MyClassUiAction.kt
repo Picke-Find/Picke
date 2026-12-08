@@ -11,4 +11,14 @@ sealed interface MyClassUiAction {
     data class FilterSelect(val filter: MyClassFilter) : StateOnly
 
     data class ClassClick(val classId: Long) : SideEffectOnly
+
+    data class MoreClick(val classId: Long) : StateOnly
+
+    data object ManageDeleteClick : StateOnly
+
+    data object ManageSheetDismiss : StateOnly
+
+    data object DeleteConfirm : MyClassUiAction
+
+    data object DeleteDialogDismiss : StateOnly
 }

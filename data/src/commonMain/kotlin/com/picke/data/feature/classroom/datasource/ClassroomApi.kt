@@ -11,6 +11,7 @@ import com.picke.data.feature.classroom.model.ClassTicketResponseDto
 import com.picke.data.feature.classroom.model.MyClassResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -41,6 +42,9 @@ internal class ClassroomApi(
 
     suspend fun getClassDetail(classId: Long): BaseResponse<ClassDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId").body()
+
+    suspend fun deleteClass(classId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId").body()
 
     suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId/battle").body()

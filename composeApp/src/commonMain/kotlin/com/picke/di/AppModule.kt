@@ -35,6 +35,7 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
@@ -82,6 +83,7 @@ import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
+import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
@@ -176,6 +178,7 @@ private val useCaseModule = module {
     factory { GetContentHistoryUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
     factory { UpdateNotificationSettingsUseCase(get()) }
+    factory { DeleteClassUseCase(get()) }
     factory { GetClassBattleUseCase(get()) }
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
@@ -201,6 +204,7 @@ private val useCaseModule = module {
 
 private val presentationModule = module {
     single { AlarmChangeBus() }
+    single { ClassChangeBus() }
     single { PerspectiveChangeBus() }
     viewModel {
         LoginViewModel(
@@ -286,12 +290,20 @@ private val presentationModule = module {
         )
     }
     viewModel { ClassViewModel(getMyClassTicketUseCase = get()) }
-    viewModel { MyClassViewModel(getMyClassesUseCase = get()) }
+    viewModel {
+        MyClassViewModel(
+            getMyClassesUseCase = get(),
+            deleteClassUseCase = get(),
+            classChangeBus = get()
+        )
+    }
     viewModel {
         ClassDetailViewModel(
             savedStateHandle = get(),
             getClassDetailUseCase = get(),
-            getClassBattleUseCase = get()
+            getClassBattleUseCase = get(),
+            deleteClassUseCase = get(),
+            classChangeBus = get()
         )
     }
     viewModel {

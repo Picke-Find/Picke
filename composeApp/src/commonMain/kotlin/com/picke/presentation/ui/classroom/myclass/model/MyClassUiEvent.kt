@@ -7,4 +7,6 @@ sealed interface MyClassUiEvent {
     data class NavigateToClassDetail(val classId: Long) : MyClassUiEvent
 
     data object ShowLoadFailedToast : MyClassUiEvent
+
+    data object ShowActionFailedToast : MyClassUiEvent
 }
