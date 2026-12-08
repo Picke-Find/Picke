@@ -343,11 +343,13 @@ private val presentationModule = module {
             perspectiveChangeBus = get()
         )
     }
-    viewModel {
+    viewModel { (contentSharer: ContentSharer) ->
         TodayBattleViewModel(
+            contentSharer = contentSharer,
             fetchTodayBattlesUseCase = get(),
             getBattleStatusUseCase = get(),
-            submitVoteUseCase = get()
+            submitVoteUseCase = get(),
+            getBattleShareLinkUseCase = get()
         )
     }
 }

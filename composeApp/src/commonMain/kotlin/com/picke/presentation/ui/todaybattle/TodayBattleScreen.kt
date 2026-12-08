@@ -22,20 +22,27 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.picke.presentation.share.ContentSharer
+import com.picke.presentation.share.rememberContentSharer
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTagChip
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarAction
 import com.picke.presentation.ui.component.PickeVersusBadge
 import com.picke.presentation.ui.component.PickeVersusBadgeSize
+import com.picke.presentation.ui.component.dialog.ShareDialog
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.ui.todaybattle.component.TodayBattleDurationChip
@@ -48,13 +55,17 @@ import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiState
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.ic_share
+import com.picke.resources.share_link_copied
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import com.picke.resources.today_battle_empty
 import com.picke.resources.today_battle_enter
+import com.picke.resources.top_app_bar_share
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private const val IMAGE_DIM_ALPHA = 0.2f
 private const val GRADIENT_SOLID_STOP = 0.445f
@@ -70,7 +81,8 @@ fun TodayBattleScreen(
     onNavigateToScenario: (Long) -> Unit,
     onNavigateToBattle: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TodayBattleViewModel = koinViewModel()
+    contentSharer: ContentSharer = rememberContentSharer(),
+    viewModel: TodayBattleViewModel = koinViewModel(parameters = { parametersOf(contentSharer) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -88,6 +100,8 @@ fun TodayBattleScreen(
                 TodayBattleUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 TodayBattleUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                TodayBattleUiEvent.ShowLinkCopiedToast -> toastState.show(getString(Res.string.share_link_copied))
             }
         }
     }
@@ -105,8 +119,16 @@ private fun TodayBattleContent(
     onAction: (TodayBattleUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val captureLayer = rememberGraphicsLayer()
+
     val todayBattles = uiState.todayBattles
     val todayBattle = todayBattles?.firstOrNull()
+
+    LaunchedEffect(uiState.isInstagramCaptureRequested) {
+        if (uiState.isInstagramCaptureRequested) {
+            onAction(TodayBattleUiAction.InstagramCaptureReceive(captureLayer.toImageBitmap()))
+        }
+    }
 
     if (uiState.isLoading || todayBattle != null) {
         Box(
@@ -117,6 +139,7 @@ private fun TodayBattleContent(
             if (todayBattle != null) {
                 TodayBattleBody(
                     todayBattle = todayBattle,
+                    captureLayer = captureLayer,
                     selectedOptionId = uiState.selectedOptionId,
                     isEnterEnabled = uiState.isEnterEnabled,
                     onOptionSelect = { optionId ->
@@ -133,7 +156,17 @@ private fun TodayBattleContent(
                 backgroundColor = Color.Transparent,
                 modifier = Modifier.statusBarsPadding(),
                 onBackClick = { onAction(TodayBattleUiAction.BackClick) },
-                backIconColor = PickeTheme.colors.colorIconInverse
+                backIconColor = PickeTheme.colors.colorIconInverse,
+                actions = {
+                    if (todayBattle != null) {
+                        PickeTopAppBarAction(
+                            icon = Res.drawable.ic_share,
+                            contentDescription = stringResource(Res.string.top_app_bar_share),
+                            onClick = { onAction(TodayBattleUiAction.ShareClick) },
+                            tint = PickeTheme.colors.colorIconInverse
+                        )
+                    }
+                }
             )
         }
     } else {
@@ -141,6 +174,14 @@ private fun TodayBattleContent(
             isLoadFailed = todayBattles == null,
             onBackClick = { onAction(TodayBattleUiAction.BackClick) },
             modifier = modifier
+        )
+    }
+
+    if (uiState.share.isDialogVisible) {
+        ShareDialog(
+            channels = uiState.share.channels,
+            onChannelClick = { channel -> onAction(TodayBattleUiAction.ShareChannelClick(channel)) },
+            onDismiss = { onAction(TodayBattleUiAction.ShareDismiss) }
         )
     }
 }
@@ -185,6 +226,7 @@ private fun TodayBattleUnavailableSection(
 @Composable
 private fun TodayBattleBody(
     todayBattle: TodayBattleUiModel,
+    captureLayer: GraphicsLayer,
     selectedOptionId: Long?,
     isEnterEnabled: Boolean,
     onOptionSelect: (Long) -> Unit,
@@ -199,6 +241,11 @@ private fun TodayBattleBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .background(containerColor)
+                .drawWithContent {
+                    captureLayer.record { this@drawWithContent.drawContent() }
+                    drawLayer(captureLayer)
+                }
         ) {
             AsyncImage(
                 model = todayBattle.thumbnailUrl,

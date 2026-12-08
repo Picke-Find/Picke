@@ -11,4 +11,6 @@ sealed interface TodayBattleUiEvent {
     data object ShowLoadFailedToast : TodayBattleUiEvent
 
     data object ShowActionFailedToast : TodayBattleUiEvent
+
+    data object ShowLinkCopiedToast : TodayBattleUiEvent
 }
