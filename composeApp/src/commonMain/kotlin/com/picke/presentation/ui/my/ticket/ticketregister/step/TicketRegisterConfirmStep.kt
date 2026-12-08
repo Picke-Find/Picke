@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.picke.presentation.ui.component.PickeHeadline
 import com.picke.presentation.ui.my.ticket.component.TicketBottomAction
 import com.picke.presentation.ui.my.ticket.component.TicketCard
-import com.picke.presentation.ui.my.ticket.component.TicketHeadline
 import com.picke.presentation.ui.my.ticket.ticketregister.component.TicketRegisterNoticeCard
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
 import com.picke.presentation.ui.theme.PickeTheme
@@ -33,7 +33,7 @@ internal fun TicketRegisterConfirmStep(
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s40)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)) {
-            TicketHeadline(
+            PickeHeadline(
                 title = stringResource(Res.string.ticket_register_confirm_headline),
                 description = stringResource(Res.string.ticket_register_confirm_description),
                 spacing = SpacingTokens.s8

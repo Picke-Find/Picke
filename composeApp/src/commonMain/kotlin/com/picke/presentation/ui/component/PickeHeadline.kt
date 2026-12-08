@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.ticket.component
+package com.picke.presentation.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +14,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 
 @Composable
-fun TicketHeadline(
+fun PickeHeadline(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
@@ -46,9 +46,9 @@ fun TicketHeadline(
 
 @Preview(name = "왼쪽 정렬", showBackground = true)
 @Composable
-private fun TicketHeadlinePreview() {
+private fun PickeHeadlinePreview() {
     PickeTheme {
-        TicketHeadline(
+        PickeHeadline(
             title = "클래스 이용권을 등록하세요",
             description = "이메일을 통해 리워드로 받은 코드를 입력해 주세요\n등록 전에 이용권 내용을 확인할 수 있어요"
         )
@@ -57,9 +57,9 @@ private fun TicketHeadlinePreview() {
 
 @Preview(name = "가운데 정렬", showBackground = true)
 @Composable
-private fun TicketHeadlineCenteredPreview() {
+private fun PickeHeadlineCenteredPreview() {
     PickeTheme {
-        TicketHeadline(
+        PickeHeadline(
             title = "이용권이 등록됐어요",
             description = "이제 우리만의 클래스를 열고\n사람들을 초대해보세요",
             isCentered = true

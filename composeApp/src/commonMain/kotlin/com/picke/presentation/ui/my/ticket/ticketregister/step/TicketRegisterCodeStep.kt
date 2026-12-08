@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.component.PickeButton
-import com.picke.presentation.ui.my.ticket.component.TicketHeadline
+import com.picke.presentation.ui.component.PickeHeadline
 import com.picke.presentation.ui.my.ticket.ticketregister.component.TicketCodeField
 import com.picke.presentation.ui.my.ticket.ticketregister.component.TicketCodeGuideItem
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketCodeGuide
@@ -36,7 +36,7 @@ internal fun TicketRegisterCodeStep(
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s40)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)) {
-            TicketHeadline(
+            PickeHeadline(
                 title = stringResource(Res.string.ticket_register_code_headline),
                 description = stringResource(Res.string.ticket_register_code_description)
             )
