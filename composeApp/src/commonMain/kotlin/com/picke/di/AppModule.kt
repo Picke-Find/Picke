@@ -41,6 +41,7 @@ import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
 import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
+import com.picke.domain.feature.classroom.usecase.LeaveClassUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
@@ -184,6 +185,7 @@ private val useCaseModule = module {
     factory { GetMyClassTicketUseCase(get()) }
     factory { GetMyClassesUseCase(get()) }
     factory { JoinClassUseCase(get()) }
+    factory { LeaveClassUseCase(get()) }
     factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
@@ -294,6 +296,7 @@ private val presentationModule = module {
         MyClassViewModel(
             getMyClassesUseCase = get(),
             deleteClassUseCase = get(),
+            leaveClassUseCase = get(),
             classChangeBus = get()
         )
     }
@@ -303,6 +306,7 @@ private val presentationModule = module {
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get(),
             deleteClassUseCase = get(),
+            leaveClassUseCase = get(),
             classChangeBus = get()
         )
     }

@@ -14,6 +14,10 @@ internal fun reduce(state: ClassDetailUiState, action: ClassDetailUiAction): Cla
             state.copy(isManageSheetVisible = false, isDeleteDialogVisible = true)
         }
 
+        ClassDetailUiAction.ManageLeaveClick -> {
+            state.copy(isManageSheetVisible = false, isLeaveDialogVisible = true)
+        }
+
         ClassDetailUiAction.ManageSheetDismiss -> state.copy(isManageSheetVisible = false)
 
         ClassDetailUiAction.DeleteConfirm -> {
@@ -21,6 +25,12 @@ internal fun reduce(state: ClassDetailUiState, action: ClassDetailUiAction): Cla
         }
 
         ClassDetailUiAction.DeleteDialogDismiss -> state.copy(isDeleteDialogVisible = false)
+
+        ClassDetailUiAction.LeaveConfirm -> {
+            state.copy(isLeaveDialogVisible = false, isRequesting = true)
+        }
+
+        ClassDetailUiAction.LeaveDialogDismiss -> state.copy(isLeaveDialogVisible = false)
     }
 
 internal fun reduce(state: ClassDetailUiState, mutation: ClassDetailMutation): ClassDetailUiState {

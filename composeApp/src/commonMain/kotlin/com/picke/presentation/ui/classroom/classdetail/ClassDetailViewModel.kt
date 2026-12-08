@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
+import com.picke.domain.feature.classroom.usecase.LeaveClassUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailMutation
@@ -32,6 +33,7 @@ class ClassDetailViewModel(
     private val getClassDetailUseCase: GetClassDetailUseCase,
     private val getClassBattleUseCase: GetClassBattleUseCase,
     private val deleteClassUseCase: DeleteClassUseCase,
+    private val leaveClassUseCase: LeaveClassUseCase,
     private val classChangeBus: ClassChangeBus
 ) : ViewModel() {
 
@@ -60,6 +62,8 @@ class ClassDetailViewModel(
             ClassDetailUiAction.BackClick -> sendEvent(ClassDetailUiEvent.NavigateBack)
 
             ClassDetailUiAction.DeleteConfirm -> deleteClass(state)
+
+            ClassDetailUiAction.LeaveConfirm -> leaveClass(state)
         }
     }
 
@@ -96,6 +100,22 @@ class ClassDetailViewModel(
             deleteClassUseCase(classId)
                 .onSuccess {
                     classChangeBus.send(ClassChange.Deleted(classId))
+                    sendEvent(ClassDetailUiEvent.NavigateBack)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassDetailMutation.RequestFailed) }
+                    sendEvent(ClassDetailUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun leaveClass(state: ClassDetailUiState) {
+        if (state.isRequesting) return
+
+        viewModelScope.launch {
+            leaveClassUseCase(classId)
+                .onSuccess {
+                    classChangeBus.send(ClassChange.Left(classId))
                     sendEvent(ClassDetailUiEvent.NavigateBack)
                 }
                 .onFailure {

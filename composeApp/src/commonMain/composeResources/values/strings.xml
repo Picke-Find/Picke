@@ -385,6 +385,8 @@
     <string name="class_manage_leave_description">나간 후에는 데이터를 복구할 수 없어요.</string>
     <string name="class_delete_confirm">삭제 후에는 복구할 수 없어요.\n그럼에도 삭제하시겠습니까?</string>
     <string name="class_delete">삭제하기</string>
+    <string name="class_leave_confirm">클래스에서 나가면 해당 클래스의 활동과 결과를 더 이상 확인할 수 없어요.</string>
+    <string name="class_leave">나가기</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>

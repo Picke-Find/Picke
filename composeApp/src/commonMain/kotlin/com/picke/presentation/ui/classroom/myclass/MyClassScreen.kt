@@ -36,6 +36,8 @@ import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_delete
 import com.picke.resources.class_delete_confirm
+import com.picke.resources.class_leave
+import com.picke.resources.class_leave_confirm
 import com.picke.resources.my_class_title
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
@@ -87,6 +89,7 @@ private fun MyClassContent(
 
     val filteredClasses = uiState.filteredClasses
     val managingClass = uiState.managingClass
+    val isDialogVisible = uiState.isDeleteDialogVisible || uiState.isLeaveDialogVisible
 
     Column(
         modifier = modifier
@@ -163,13 +166,13 @@ private fun MyClassContent(
         }
     }
 
-    if (managingClass != null && !uiState.isDeleteDialogVisible) {
+    if (managingClass != null && !isDialogVisible) {
         ClassManageSheet(
             isOwner = managingClass.isOwner,
             onEditClick = {},
             onShareCodeClick = {},
             onDeleteClick = { onAction(MyClassUiAction.ManageDeleteClick) },
-            onLeaveClick = {},
+            onLeaveClick = { onAction(MyClassUiAction.ManageLeaveClick) },
             onDismiss = { onAction(MyClassUiAction.ManageSheetDismiss) }
         )
     }
@@ -180,6 +183,15 @@ private fun MyClassContent(
             onConfirm = { onAction(MyClassUiAction.DeleteConfirm) },
             onDismiss = { onAction(MyClassUiAction.DeleteDialogDismiss) },
             confirmText = stringResource(Res.string.class_delete)
+        )
+    }
+
+    if (uiState.isLeaveDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.class_leave_confirm),
+            onConfirm = { onAction(MyClassUiAction.LeaveConfirm) },
+            onDismiss = { onAction(MyClassUiAction.LeaveDialogDismiss) },
+            confirmText = stringResource(Res.string.class_leave)
         )
     }
 }

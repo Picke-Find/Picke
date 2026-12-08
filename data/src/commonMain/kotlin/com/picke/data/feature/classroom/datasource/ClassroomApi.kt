@@ -59,4 +59,7 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun leaveClass(classId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId/members/me").body()
 }

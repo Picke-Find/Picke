@@ -134,7 +134,10 @@ internal class ClassroomRepositoryImpl(
         displayName: String
     ): Result<ClassMemberBoard> = TODO(CLASSROOM_NOT_MIGRATED)
 
-    override suspend fun leaveClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun leaveClass(classId: Long): Result<Unit> = apiCall {
+        classroomApi.leaveClass(classId)
+            .toUnitResult("클래스에서 나가지 못했습니다.")
+    }
 
     override suspend fun removeMember(classId: Long, memberId: Long): Result<Unit> =
         TODO(CLASSROOM_NOT_MIGRATED)

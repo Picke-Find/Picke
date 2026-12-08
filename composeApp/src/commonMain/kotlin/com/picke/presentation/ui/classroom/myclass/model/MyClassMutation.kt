@@ -11,4 +11,6 @@ internal sealed interface MyClassMutation {
     data object ClassesLoadFailed : MyClassMutation
 
     data class ClassDeleted(val classId: Long) : RequestFinished
+
+    data class ClassLeft(val classId: Long) : RequestFinished
 }

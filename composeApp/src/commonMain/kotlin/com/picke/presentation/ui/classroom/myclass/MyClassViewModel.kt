@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
+import com.picke.domain.feature.classroom.usecase.LeaveClassUseCase
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.model.ClassChange
 import com.picke.presentation.ui.classroom.myclass.model.MyClassMutation
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 class MyClassViewModel(
     private val getMyClassesUseCase: GetMyClassesUseCase,
     private val deleteClassUseCase: DeleteClassUseCase,
+    private val leaveClassUseCase: LeaveClassUseCase,
     private val classChangeBus: ClassChangeBus
 ) : ViewModel() {
 
@@ -52,6 +54,8 @@ class MyClassViewModel(
             is MyClassUiAction.ClassClick -> sendEvent(MyClassUiEvent.NavigateToClassDetail(action.classId))
 
             MyClassUiAction.DeleteConfirm -> deleteClass(state)
+
+            MyClassUiAction.LeaveConfirm -> leaveClass(state)
         }
     }
 
@@ -65,6 +69,10 @@ class MyClassViewModel(
                 when (change) {
                     is ClassChange.Deleted -> {
                         _uiState.update { reduce(it, MyClassMutation.ClassDeleted(change.classId)) }
+                    }
+
+                    is ClassChange.Left -> {
+                        _uiState.update { reduce(it, MyClassMutation.ClassLeft(change.classId)) }
                     }
                 }
             }
@@ -93,6 +101,22 @@ class MyClassViewModel(
             deleteClassUseCase(classId)
                 .onSuccess {
                     _uiState.update { reduce(it, MyClassMutation.ClassDeleted(classId)) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, MyClassMutation.RequestFailed) }
+                    sendEvent(MyClassUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun leaveClass(state: MyClassUiState) {
+        if (state.isRequesting) return
+        val classId = state.managingClassId ?: return
+
+        viewModelScope.launch {
+            leaveClassUseCase(classId)
+                .onSuccess {
+                    _uiState.update { reduce(it, MyClassMutation.ClassLeft(classId)) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, MyClassMutation.RequestFailed) }

@@ -14,6 +14,8 @@ internal fun reduce(state: MyClassUiState, action: MyClassUiAction): MyClassUiSt
 
         MyClassUiAction.ManageDeleteClick -> state.copy(isDeleteDialogVisible = true)
 
+        MyClassUiAction.ManageLeaveClick -> state.copy(isLeaveDialogVisible = true)
+
         MyClassUiAction.ManageSheetDismiss -> state.copy(managingClassId = null)
 
         MyClassUiAction.DeleteConfirm -> {
@@ -26,6 +28,18 @@ internal fun reduce(state: MyClassUiState, action: MyClassUiAction): MyClassUiSt
 
         MyClassUiAction.DeleteDialogDismiss -> {
             state.copy(managingClassId = null, isDeleteDialogVisible = false)
+        }
+
+        MyClassUiAction.LeaveConfirm -> {
+            state.copy(
+                managingClassId = null,
+                isLeaveDialogVisible = false,
+                isRequesting = true
+            )
+        }
+
+        MyClassUiAction.LeaveDialogDismiss -> {
+            state.copy(managingClassId = null, isLeaveDialogVisible = false)
         }
     }
 
@@ -40,6 +54,8 @@ internal fun reduce(state: MyClassUiState, mutation: MyClassMutation): MyClassUi
         MyClassMutation.ClassesLoadFailed -> state.copy(isLoading = false, classes = null)
 
         is MyClassMutation.ClassDeleted -> state.copy(classes = state.classes?.filterNot { it.id == mutation.classId })
+
+        is MyClassMutation.ClassLeft -> state.copy(classes = state.classes?.filterNot { it.id == mutation.classId })
     }
     return if (mutation is MyClassMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

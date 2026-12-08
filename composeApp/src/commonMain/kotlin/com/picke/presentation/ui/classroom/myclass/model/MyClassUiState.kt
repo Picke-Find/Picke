@@ -6,6 +6,7 @@ data class MyClassUiState(
     val classes: List<MyClassUiModel>? = null,
     val managingClassId: Long? = null,
     val isDeleteDialogVisible: Boolean = false,
+    val isLeaveDialogVisible: Boolean = false,
     val isRequesting: Boolean = false
 ) {
     val managingClass: MyClassUiModel?

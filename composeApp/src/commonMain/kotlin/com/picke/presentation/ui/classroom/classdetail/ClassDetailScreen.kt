@@ -55,6 +55,8 @@ import com.picke.resources.class_detail_member_count
 import com.picke.resources.class_detail_this_battle
 import com.picke.resources.class_detail_title
 import com.picke.resources.class_detail_view_result
+import com.picke.resources.class_leave
+import com.picke.resources.class_leave_confirm
 import com.picke.resources.class_setting_deadline_label
 import com.picke.resources.ic_more
 import com.picke.resources.more
@@ -179,7 +181,7 @@ private fun ClassDetailContent(
             onEditClick = {},
             onShareCodeClick = {},
             onDeleteClick = { onAction(ClassDetailUiAction.ManageDeleteClick) },
-            onLeaveClick = {},
+            onLeaveClick = { onAction(ClassDetailUiAction.ManageLeaveClick) },
             onDismiss = { onAction(ClassDetailUiAction.ManageSheetDismiss) }
         )
     }
@@ -190,6 +192,15 @@ private fun ClassDetailContent(
             onConfirm = { onAction(ClassDetailUiAction.DeleteConfirm) },
             onDismiss = { onAction(ClassDetailUiAction.DeleteDialogDismiss) },
             confirmText = stringResource(Res.string.class_delete)
+        )
+    }
+
+    if (uiState.isLeaveDialogVisible) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.class_leave_confirm),
+            onConfirm = { onAction(ClassDetailUiAction.LeaveConfirm) },
+            onDismiss = { onAction(ClassDetailUiAction.LeaveDialogDismiss) },
+            confirmText = stringResource(Res.string.class_leave)
         )
     }
 }

@@ -16,9 +16,15 @@ sealed interface MyClassUiAction {
 
     data object ManageDeleteClick : StateOnly
 
+    data object ManageLeaveClick : StateOnly
+
     data object ManageSheetDismiss : StateOnly
 
     data object DeleteConfirm : MyClassUiAction
 
     data object DeleteDialogDismiss : StateOnly
+
+    data object LeaveConfirm : MyClassUiAction
+
+    data object LeaveDialogDismiss : StateOnly
 }
