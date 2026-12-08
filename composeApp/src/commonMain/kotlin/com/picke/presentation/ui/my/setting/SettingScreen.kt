@@ -18,7 +18,6 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
-import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.my.component.MyPageMenuItem
 import com.picke.presentation.ui.my.setting.component.SettingLoadingOverlay
 import com.picke.presentation.ui.my.setting.model.SettingUiAction
@@ -121,8 +120,7 @@ private fun SettingContent(
             onConfirm = { onAction(SettingUiAction.LogoutConfirm) },
             onDismiss = { onAction(SettingUiAction.LogoutDismiss) },
             confirmText = stringResource(Res.string.setting_logout_dialog_confirm),
-            dismissText = stringResource(Res.string.setting_logout_dialog_dismiss),
-            style = PickeConfirmDialogStyle.BODY
+            dismissText = stringResource(Res.string.setting_logout_dialog_dismiss)
         )
     }
 }

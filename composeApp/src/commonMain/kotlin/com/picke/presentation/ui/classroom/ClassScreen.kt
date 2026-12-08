@@ -33,7 +33,6 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
-import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.resources.Res
@@ -175,7 +174,6 @@ private fun ClassContent(
             onDismiss = { onAction(ClassUiAction.TicketDialogRegisterClick) },
             confirmText = stringResource(Res.string.dialog_dismiss),
             dismissText = stringResource(Res.string.ticket_register_dialog_register),
-            style = PickeConfirmDialogStyle.BODY,
             onDismissRequest = { onAction(ClassUiAction.TicketDialogDismiss) }
         )
     }

@@ -38,6 +38,7 @@ import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.component.dialog.PickeReportDialog
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
@@ -222,7 +223,8 @@ private fun CommentContent(
             message = stringResource(deleteMessage),
             onConfirm = { onAction(CommentUiAction.DeleteConfirm) },
             onDismiss = { onAction(CommentUiAction.DialogDismiss) },
-            confirmText = stringResource(Res.string.comment_delete_confirm)
+            confirmText = stringResource(Res.string.comment_delete_confirm),
+            style = PickeConfirmDialogStyle.HEADING
         )
     }
 

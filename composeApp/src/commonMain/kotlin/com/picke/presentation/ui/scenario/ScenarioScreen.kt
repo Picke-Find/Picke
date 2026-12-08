@@ -35,6 +35,7 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.scenario.component.ScenarioChatBubble
 import com.picke.presentation.ui.scenario.component.ScenarioOptionSelector
 import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
@@ -188,6 +189,7 @@ private fun ScenarioContent(
             onDismiss = { onAction(ScenarioUiAction.FinalVoteConfirm) },
             confirmText = stringResource(Res.string.scenario_final_vote_dialog_confirm),
             dismissText = stringResource(Res.string.scenario_final_vote_dialog_dismiss),
+            style = PickeConfirmDialogStyle.HEADING,
             onDismissRequest = { onAction(ScenarioUiAction.FinalVoteDialogDismiss) }
         )
     }

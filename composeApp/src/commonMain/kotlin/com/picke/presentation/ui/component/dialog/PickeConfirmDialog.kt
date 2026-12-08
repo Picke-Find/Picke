@@ -69,7 +69,7 @@ fun PickeConfirmDialog(
     title: String? = null,
     confirmText: String = stringResource(Res.string.dialog_confirm),
     dismissText: String = stringResource(Res.string.dialog_dismiss),
-    style: PickeConfirmDialogStyle = PickeConfirmDialogStyle.HEADING,
+    style: PickeConfirmDialogStyle = PickeConfirmDialogStyle.BODY,
     onDismissRequest: () -> Unit = onDismiss
 ) {
     val appearance = style.appearance()
@@ -219,7 +219,8 @@ private fun PickeConfirmDialogPreview() {
             onConfirm = {},
             onDismiss = {},
             confirmText = "다시 듣기",
-            dismissText = "댓글 보러가기"
+            dismissText = "댓글 보러가기",
+            style = PickeConfirmDialogStyle.HEADING
         )
     }
 }
@@ -233,8 +234,7 @@ private fun PickeConfirmDialogBodyPreview() {
             onConfirm = {},
             onDismiss = {},
             confirmText = "네, 로그아웃합니다",
-            dismissText = "그대로 있을게요",
-            style = PickeConfirmDialogStyle.BODY
+            dismissText = "그대로 있을게요"
         )
     }
 }

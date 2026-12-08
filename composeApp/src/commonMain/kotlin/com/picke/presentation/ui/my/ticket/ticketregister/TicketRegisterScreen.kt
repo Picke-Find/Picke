@@ -19,7 +19,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
-import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
 import com.picke.presentation.ui.component.dialog.PickeSingleActionDialogStyle
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketRegisterDialog
@@ -140,8 +139,7 @@ private fun TicketRegisterContent(
                     onConfirm = { onAction(TicketRegisterUiAction.DialogBackClick) },
                     onDismiss = { onAction(TicketRegisterUiAction.DialogDismiss) },
                     confirmText = stringResource(Res.string.dialog_dismiss),
-                    dismissText = stringResource(Res.string.ticket_register_dialog_register),
-                    style = PickeConfirmDialogStyle.BODY
+                    dismissText = stringResource(Res.string.ticket_register_dialog_register)
                 )
             }
 
