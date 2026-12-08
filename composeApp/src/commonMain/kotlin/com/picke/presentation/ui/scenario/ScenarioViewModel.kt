@@ -3,6 +3,7 @@ package com.picke.presentation.ui.scenario
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.picke.config.AppConfig
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.presentation.audio.AudioPlayer
@@ -39,7 +40,7 @@ class ScenarioViewModel(
     private val scenarioUseCases: ScenarioUseCases
 ) : ViewModel() {
 
-    private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
+    private val battleId: Long = savedStateHandle.toRoute<AppRoute.Scenario>().battleId
 
     private val _uiState = MutableStateFlow(ScenarioUiState())
     val uiState: StateFlow<ScenarioUiState> = _uiState.asStateFlow()

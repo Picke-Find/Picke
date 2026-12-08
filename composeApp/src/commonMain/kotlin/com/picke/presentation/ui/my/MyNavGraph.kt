@@ -3,9 +3,7 @@ package com.picke.presentation.ui.my
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
@@ -27,36 +25,36 @@ fun NavGraphBuilder.myGraph(
     navController: NavController,
     onTabClick: (BottomNavItem) -> Unit
 ) {
-    composable(BottomNavItem.My.route) { backStackEntry ->
+    composable<AppRoute.My> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
         ) { contentModifier ->
             MyScreen(
-                onNavigateToAlarm = { navController.navigate(AppRoute.Alarm.route) },
-                onNavigateToSetting = { navController.navigate(AppRoute.Setting.route) },
-                onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
-                onNavigateToPhilosopherType = { navController.navigate(AppRoute.PhilosopherType.route) },
-                onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory.route) },
-                onNavigateToContentHistory = { navController.navigate(AppRoute.ContentHistory.route) },
-                onNavigateToNoticeEvent = { navController.navigate(AppRoute.NoticeEvent.createRoute()) },
-                onNavigateToTicket = { navController.navigate(AppRoute.Ticket.route) },
+                onNavigateToAlarm = { navController.navigate(AppRoute.Alarm) },
+                onNavigateToSetting = { navController.navigate(AppRoute.Setting) },
+                onNavigateToPoint = { navController.navigate(AppRoute.Point) },
+                onNavigateToPhilosopherType = { navController.navigate(AppRoute.PhilosopherType) },
+                onNavigateToDiscussionHistory = { navController.navigate(AppRoute.DiscussionHistory) },
+                onNavigateToContentHistory = { navController.navigate(AppRoute.ContentHistory) },
+                onNavigateToNoticeEvent = { navController.navigate(AppRoute.NoticeEvent()) },
+                onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
                 modifier = contentModifier
             )
         }
     }
 
-    composable(AppRoute.Setting.route) { backStackEntry ->
+    composable<AppRoute.Setting> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
         ) { contentModifier ->
             SettingScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-                onNavigateToSettingAlarm = { navController.navigate(AppRoute.SettingAlarm.route) },
-                onNavigateToWithdraw = { navController.navigate(AppRoute.Withdraw.route) },
+                onNavigateToSettingAlarm = { navController.navigate(AppRoute.SettingAlarm) },
+                onNavigateToWithdraw = { navController.navigate(AppRoute.Withdraw) },
                 onNavigateToLogin = {
-                    navController.navigate(AppRoute.Login.route) {
+                    navController.navigate(AppRoute.Login) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
@@ -65,7 +63,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.SettingAlarm.route) { backStackEntry ->
+    composable<AppRoute.SettingAlarm> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -77,20 +75,20 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.Point.route) { backStackEntry ->
+    composable<AppRoute.Point> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
         ) { contentModifier ->
             PointScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-                onNavigateToBattleProposal = { navController.navigate(AppRoute.BattleProposal.route) },
+                onNavigateToBattleProposal = { navController.navigate(AppRoute.BattleProposal) },
                 modifier = contentModifier
             )
         }
     }
 
-    composable(AppRoute.BattleProposal.route) { backStackEntry ->
+    composable<AppRoute.BattleProposal> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -103,7 +101,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.PhilosopherType.route) { backStackEntry ->
+    composable<AppRoute.PhilosopherType> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -115,7 +113,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.DiscussionHistory.route) { backStackEntry ->
+    composable<AppRoute.DiscussionHistory> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -123,14 +121,14 @@ fun NavGraphBuilder.myGraph(
             DiscussionHistoryScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToPerspective = { battleId ->
-                    navController.navigate(AppRoute.Perspective.createRoute(battleId))
+                    navController.navigate(AppRoute.Perspective(battleId))
                 },
                 modifier = contentModifier
             )
         }
     }
 
-    composable(AppRoute.ContentHistory.route) { backStackEntry ->
+    composable<AppRoute.ContentHistory> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -138,35 +136,35 @@ fun NavGraphBuilder.myGraph(
             ContentHistoryScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToComment = { perspectiveId ->
-                    navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
+                    navController.navigate(AppRoute.Comment(perspectiveId))
                 },
                 modifier = contentModifier
             )
         }
     }
 
-    composable(AppRoute.Ticket.route) { backStackEntry ->
+    composable<AppRoute.Ticket> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
         ) { contentModifier ->
             TicketScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
-                onNavigateToRegister = { navController.navigate(AppRoute.TicketRegister.route) },
+                onNavigateToRegister = { navController.navigate(AppRoute.TicketRegister) },
                 onReplaceWithRegister = {
-                    navController.navigate(AppRoute.TicketRegister.route) {
-                        popUpTo(AppRoute.Ticket.route) { inclusive = true }
+                    navController.navigate(AppRoute.TicketRegister) {
+                        popUpTo(AppRoute.Ticket) { inclusive = true }
                     }
                 },
                 onNavigateBackAfterLoadFailed = {
-                    navController.popBackStack(AppRoute.Ticket.route, inclusive = true)
+                    navController.popBackStack(AppRoute.Ticket, inclusive = true)
                 },
                 modifier = contentModifier
             )
         }
     }
 
-    composable(AppRoute.TicketRegister.route) { backStackEntry ->
+    composable<AppRoute.TicketRegister> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -174,13 +172,13 @@ fun NavGraphBuilder.myGraph(
             TicketRegisterScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToTicket = {
-                    navController.navigate(AppRoute.Ticket.route) {
-                        popUpTo(BottomNavItem.My.route)
+                    navController.navigate(AppRoute.Ticket) {
+                        popUpTo(AppRoute.My)
                     }
                 },
                 onNavigateToRegisterComplete = {
-                    navController.navigate(AppRoute.TicketRegisterComplete.route) {
-                        popUpTo(AppRoute.TicketRegister.route) { inclusive = true }
+                    navController.navigate(AppRoute.TicketRegisterComplete) {
+                        popUpTo(AppRoute.TicketRegister) { inclusive = true }
                     }
                 },
                 modifier = contentModifier
@@ -188,7 +186,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.TicketRegisterComplete.route) { backStackEntry ->
+    composable<AppRoute.TicketRegisterComplete> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -196,8 +194,8 @@ fun NavGraphBuilder.myGraph(
             TicketRegisterCompleteScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToTicket = {
-                    navController.navigate(AppRoute.Ticket.route) {
-                        popUpTo(BottomNavItem.My.route)
+                    navController.navigate(AppRoute.Ticket) {
+                        popUpTo(AppRoute.My)
                     }
                 },
                 modifier = contentModifier
@@ -205,16 +203,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(
-        route = AppRoute.NoticeEvent.route,
-        arguments = listOf(
-            navArgument(AppRoute.ARG_NOTICE_EVENT_TAB) {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
-            }
-        )
-    ) { backStackEntry ->
+    composable<AppRoute.NoticeEvent> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -222,7 +211,7 @@ fun NavGraphBuilder.myGraph(
             NoticeEventScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToNoticeEventDetail = { tab, notificationId ->
-                    val route = AppRoute.NoticeEventDetail.createRoute(tab.apiValue, notificationId)
+                    val route = AppRoute.NoticeEventDetail(tab.apiValue, notificationId)
                     navController.navigate(route)
                 },
                 modifier = contentModifier
@@ -230,13 +219,7 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(
-        route = AppRoute.NoticeEventDetail.route,
-        arguments = listOf(
-            navArgument(AppRoute.ARG_NOTICE_EVENT_TAB) { type = NavType.StringType },
-            navArgument(AppRoute.ARG_NOTIFICATION_ID) { type = NavType.LongType }
-        )
-    ) { backStackEntry ->
+    composable<AppRoute.NoticeEventDetail> { backStackEntry ->
         TabScreen(
             backStackEntry = backStackEntry,
             onTabClick = onTabClick
@@ -244,8 +227,8 @@ fun NavGraphBuilder.myGraph(
             NoticeEventDetailScreen(
                 onNavigateBack = dropUnlessResumed { navController.popBackStack() },
                 onNavigateToNoticeEvent = { tab ->
-                    navController.navigate(AppRoute.NoticeEvent.createRoute(tab.apiValue)) {
-                        popUpTo(AppRoute.NoticeEvent.route) { inclusive = true }
+                    navController.navigate(AppRoute.NoticeEvent(tab.apiValue)) {
+                        popUpTo<AppRoute.NoticeEvent> { inclusive = true }
                     }
                 },
                 modifier = contentModifier
@@ -253,11 +236,11 @@ fun NavGraphBuilder.myGraph(
         }
     }
 
-    composable(AppRoute.Withdraw.route) {
+    composable<AppRoute.Withdraw> {
         WithdrawScreen(
             onNavigateBack = dropUnlessResumed { navController.popBackStack() },
             onNavigateToLogin = {
-                navController.navigate(AppRoute.Login.route) {
+                navController.navigate(AppRoute.Login) {
                     popUpTo(0) { inclusive = true }
                 }
             }

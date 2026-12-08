@@ -20,7 +20,7 @@ private const val UNSELECTED_ALPHA = 0.4f
 
 @Composable
 fun PickeBottomNavigationBar(
-    selectedRoute: String?,
+    selectedTab: BottomNavItem?,
     onItemClick: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -36,7 +36,7 @@ fun PickeBottomNavigationBar(
             val title = stringResource(item.title)
 
             NavigationBarItem(
-                selected = selectedRoute == item.route,
+                selected = selectedTab == item,
                 onClick = { onItemClick(item) },
                 icon = {
                     Icon(
@@ -71,7 +71,7 @@ fun PickeBottomNavigationBar(
 private fun PickeBottomNavigationBarPreview() {
     PickeTheme {
         PickeBottomNavigationBar(
-            selectedRoute = BottomNavItem.Home.route,
+            selectedTab = BottomNavItem.Home,
             onItemClick = {}
         )
     }

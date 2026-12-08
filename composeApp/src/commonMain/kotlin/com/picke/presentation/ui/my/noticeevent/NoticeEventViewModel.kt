@@ -3,6 +3,7 @@ package com.picke.presentation.ui.my.noticeevent
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import com.picke.domain.feature.alarm.usecase.GetAlarmsUseCase
 import com.picke.presentation.navigation.AppRoute
@@ -32,9 +33,10 @@ class NoticeEventViewModel(
     private val getAlarmsUseCase: GetAlarmsUseCase
 ) : ViewModel() {
 
-    private val initialTab: NoticeEventTab = savedStateHandle.get<String>(AppRoute.ARG_NOTICE_EVENT_TAB)
-        ?.let(NoticeEventTab::from)
-        ?: NoticeEventTab.NOTICE
+    private val initialTab: NoticeEventTab =
+        savedStateHandle.toRoute<AppRoute.NoticeEvent>().noticeEventTab
+            ?.let(NoticeEventTab::from)
+            ?: NoticeEventTab.NOTICE
 
     private val _uiState = MutableStateFlow(NoticeEventUiState(selectedTab = initialTab))
     val uiState: StateFlow<NoticeEventUiState> = _uiState.asStateFlow()

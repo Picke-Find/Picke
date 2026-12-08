@@ -2,36 +2,38 @@ package com.picke.presentation.navigation
 
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import kotlin.reflect.KClass
 
-private val bottomBarTabByRoute = mapOf(
-    BottomNavItem.Home.route to BottomNavItem.Home,
-    BottomNavItem.Explore.route to BottomNavItem.Explore,
-    BottomNavItem.My.route to BottomNavItem.My,
-    AppRoute.Setting.route to BottomNavItem.My,
-    AppRoute.SettingAlarm.route to BottomNavItem.My,
-    AppRoute.Point.route to BottomNavItem.My,
-    AppRoute.BattleProposal.route to BottomNavItem.My,
-    AppRoute.PhilosopherType.route to BottomNavItem.My,
-    AppRoute.DiscussionHistory.route to BottomNavItem.My,
-    AppRoute.ContentHistory.route to BottomNavItem.My,
-    AppRoute.Ticket.route to BottomNavItem.My,
-    AppRoute.TicketRegister.route to BottomNavItem.My,
-    AppRoute.TicketRegisterComplete.route to BottomNavItem.My,
-    AppRoute.NoticeEvent.route to BottomNavItem.My,
-    AppRoute.NoticeEventDetail.route to BottomNavItem.My
+private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
+    AppRoute.Home::class to BottomNavItem.Home,
+    AppRoute.Explore::class to BottomNavItem.Explore,
+    AppRoute.My::class to BottomNavItem.My,
+    AppRoute.Setting::class to BottomNavItem.My,
+    AppRoute.SettingAlarm::class to BottomNavItem.My,
+    AppRoute.Point::class to BottomNavItem.My,
+    AppRoute.BattleProposal::class to BottomNavItem.My,
+    AppRoute.PhilosopherType::class to BottomNavItem.My,
+    AppRoute.DiscussionHistory::class to BottomNavItem.My,
+    AppRoute.ContentHistory::class to BottomNavItem.My,
+    AppRoute.Ticket::class to BottomNavItem.My,
+    AppRoute.TicketRegister::class to BottomNavItem.My,
+    AppRoute.TicketRegisterComplete::class to BottomNavItem.My,
+    AppRoute.NoticeEvent::class to BottomNavItem.My,
+    AppRoute.NoticeEventDetail::class to BottomNavItem.My
 )
 
 fun NavController.navigateToTab(item: BottomNavItem) {
     popUpToTabScreen()
     navigate(item.route) {
-        popUpTo(BottomNavItem.Home.route) { saveState = true }
+        popUpTo(AppRoute.Home) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
 }
 
 fun NavController.popUpToTabScreen(): Boolean {
-    if (runCatching { getBackStackEntry(BottomNavItem.Home.route) }.isFailure) return false
+    if (runCatching { getBackStackEntry(AppRoute.Home) }.isFailure) return false
 
     while (currentBackStackEntry?.bottomBarTab() == null) {
         if (!popBackStack()) return false
@@ -42,9 +44,11 @@ fun NavController.popUpToTabScreen(): Boolean {
 
 fun NavController.navigateToTabScreen() {
     if (!popUpToTabScreen()) {
-        navigate(BottomNavItem.Home.route) { popUpTo(0) }
+        navigate(AppRoute.Home) { popUpTo(0) }
     }
 }
 
 internal fun NavBackStackEntry.bottomBarTab(): BottomNavItem? =
-    bottomBarTabByRoute[destination.route]
+    bottomBarTabByRoute.entries
+        .firstOrNull { (route, _) -> destination.hasRoute(route) }
+        ?.value

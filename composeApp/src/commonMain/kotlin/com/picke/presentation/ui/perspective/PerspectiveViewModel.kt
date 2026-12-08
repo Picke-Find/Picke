@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import com.picke.domain.common.model.BattleTarget
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
@@ -59,7 +60,7 @@ class PerspectiveViewModel(
     private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
-    private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
+    private val battleId: Long = savedStateHandle.toRoute<AppRoute.Perspective>().battleId
     private val target: BattleTarget = BattleTarget.General(battleId)
 
     private val _uiState = MutableStateFlow(PerspectiveUiState())

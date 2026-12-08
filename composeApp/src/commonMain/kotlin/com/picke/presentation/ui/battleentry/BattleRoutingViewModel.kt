@@ -3,6 +3,7 @@ package com.picke.presentation.ui.battleentry
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.battleentry.model.BattleRoutingUiAction
@@ -18,7 +19,7 @@ class BattleRoutingViewModel(
     private val getBattleStatusUseCase: GetBattleStatusUseCase
 ) : ViewModel() {
 
-    private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
+    private val battleId: Long = savedStateHandle.toRoute<AppRoute.BattleRouting>().battleId
 
     private val _uiEvent = Channel<BattleRoutingUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<BattleRoutingUiEvent> = _uiEvent.receiveAsFlow()

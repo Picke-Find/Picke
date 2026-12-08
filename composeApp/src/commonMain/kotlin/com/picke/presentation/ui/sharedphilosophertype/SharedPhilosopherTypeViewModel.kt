@@ -3,6 +3,7 @@ package com.picke.presentation.ui.sharedphilosophertype
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.picke.domain.feature.share.usecase.GetSharedPhilosopherTypeUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.my.philosophertype.model.toUiModel
@@ -25,7 +26,7 @@ class SharedPhilosopherTypeViewModel(
 ) : ViewModel() {
 
     private val shareKey: String =
-        checkNotNull(savedStateHandle.get<String>(AppRoute.ARG_SHARE_KEY))
+        savedStateHandle.toRoute<AppRoute.SharedPhilosopherType>().shareKey
 
     private val _uiState = MutableStateFlow(SharedPhilosopherTypeUiState())
     val uiState: StateFlow<SharedPhilosopherTypeUiState> = _uiState.asStateFlow()
