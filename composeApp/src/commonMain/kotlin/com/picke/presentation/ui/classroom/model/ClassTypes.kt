@@ -15,3 +15,14 @@ enum class ClassRole {
         fun from(value: String): ClassRole = entries.find { it.name == value } ?: MEMBER
     }
 }
+
+enum class ClassBattleType {
+    TTS,
+    CUSTOM;
+
+    val isAiBattle: Boolean get() = this == CUSTOM
+
+    companion object {
+        fun from(value: String): ClassBattleType = entries.find { it.name == value } ?: TTS
+    }
+}

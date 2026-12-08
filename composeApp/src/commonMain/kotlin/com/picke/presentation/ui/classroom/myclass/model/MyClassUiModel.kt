@@ -12,7 +12,7 @@ data class MyClassUiModel(
     val isInProgress: Boolean,
     val activeMemberCount: Int,
     val deadline: LocalDateTime?,
-    val isOperator: Boolean
+    val isOwner: Boolean
 )
 
 fun MyClassBoard.toUiModel(): MyClassUiModel =
@@ -23,5 +23,5 @@ fun MyClassBoard.toUiModel(): MyClassUiModel =
         isInProgress = !closed,
         activeMemberCount = activeMemberCount,
         deadline = parseServerLocalDateTime(closeAt),
-        isOperator = ClassRole.from(myRole).isOwner
+        isOwner = ClassRole.from(myRole).isOwner
     )

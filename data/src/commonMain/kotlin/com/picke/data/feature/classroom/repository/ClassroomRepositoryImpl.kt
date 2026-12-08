@@ -54,11 +54,17 @@ internal class ClassroomRepositoryImpl(
             .map { classes -> classes.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } } }
     }
 
-    override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> = apiCall {
+        classroomApi.getClassDetail(classId)
+            .toResult("클래스 상세를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun getClassBattle(classId: Long): Result<ClassBattleDetailBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassBattle(classId: Long): Result<ClassBattleDetailBoard> = apiCall {
+        classroomApi.getClassBattle(classId)
+            .toResult("클래스 배틀을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun createClass(
         name: String,

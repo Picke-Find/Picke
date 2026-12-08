@@ -65,6 +65,9 @@ sealed interface AppRoute {
     data object MyClass : AppRoute
 
     @Serializable
+    data class ClassDetail(val classId: Long) : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable

@@ -41,6 +41,8 @@ class MyClassViewModel(
             is MyClassUiAction.StateOnly -> Unit
 
             MyClassUiAction.BackClick -> sendEvent(MyClassUiEvent.NavigateBack)
+
+            is MyClassUiAction.ClassClick -> sendEvent(MyClassUiEvent.NavigateToClassDetail(action.classId))
         }
     }
 

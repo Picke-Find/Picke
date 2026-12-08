@@ -323,6 +323,8 @@
     <string name="class_create_dialog_no_ticket">등록된 이용권이 없습니다\n이용권 등록 먼저 해주세요!</string>
     <string name="class_create_dialog_expired">사용 중이던 이용권이 종료되었습니다\n새로운 이용권을 등록해주세요!</string>
     <string name="class_deadline_until">%1$s까지</string>
+    <string name="class_setting_deadline_label">참여 마감일</string>
+    <string name="class_battle_duration">%1$d분</string>
     <string-array name="day_of_week_names">
         <item>월요일</item>
         <item>화요일</item>
@@ -341,6 +343,16 @@
     <string name="my_class_empty_all">아직 참여한 클래스가 없어요!</string>
     <string name="my_class_empty_in_progress">진행 중인 클래스가 없어요!</string>
     <string name="my_class_empty_ended">종료된 클래스가 없어요!</string>
+    <string name="my_class_view">보기</string>
+
+    <!-- 클래스 상세 -->
+    <string name="class_detail_title">클래스 상세</string>
+    <string name="class_detail_member">클래스 멤버</string>
+    <string name="class_detail_member_count">총 %1$d명이 참여하고 있어요</string>
+    <string name="class_detail_edit">수정</string>
+    <string name="class_detail_this_battle">이번 클래스 배틀</string>
+    <string name="class_detail_join_battle">배틀 참여</string>
+    <string name="class_detail_view_result">결과 보기</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>

@@ -1,6 +1,7 @@
 package com.picke.data.feature.classroom.model
 
 import com.picke.data.common.error.requireField
+import com.picke.domain.feature.classroom.model.ClassDetailBoard
 import com.picke.domain.feature.classroom.model.MyClassBoard
 import kotlinx.serialization.Serializable
 
@@ -21,6 +22,30 @@ data class MyClassResponseDto(
     val createdAt: String
 )
 
+@Serializable
+data class ClassDetailResponseDto(
+    val classId: Long,
+    val name: String,
+    val inviteCode: String,
+    val myRole: String,
+    val battle: ClassBattleInfoDto,
+    val battleType: String,
+    val memberCount: Int,
+    val activeMemberCount: Int,
+    val capacity: Int,
+    val deadline: String?,
+    val ticketExpiresAt: String?,
+    val closeAt: String?,
+    val closed: Boolean,
+    val commentRequired: Boolean,
+    val ownerParticipates: Boolean
+)
+
+@Serializable
+data class ClassBattleInfoDto(
+    val battleId: Long
+)
+
 fun MyClassResponseDto.toDomainModel(): MyClassBoard =
     MyClassBoard(
         classId = classId,
@@ -36,4 +61,23 @@ fun MyClassResponseDto.toDomainModel(): MyClassBoard =
         closeAt = closeAt.requireField("MyClassResponseDto.closeAt"),
         closed = closed,
         createdAt = createdAt
+    )
+
+fun ClassDetailResponseDto.toDomainModel(): ClassDetailBoard =
+    ClassDetailBoard(
+        classId = classId,
+        name = name,
+        inviteCode = inviteCode,
+        myRole = myRole,
+        battleId = battle.battleId,
+        battleType = battleType,
+        memberCount = memberCount,
+        activeMemberCount = activeMemberCount,
+        capacity = capacity,
+        deadline = deadline,
+        ticketExpiresAt = ticketExpiresAt.requireField("ClassDetailResponseDto.ticketExpiresAt"),
+        closeAt = closeAt.requireField("ClassDetailResponseDto.closeAt"),
+        closed = closed,
+        commentRequired = commentRequired,
+        ownerParticipates = ownerParticipates
     )

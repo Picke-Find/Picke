@@ -1,6 +1,8 @@
 package com.picke.data.feature.classroom.datasource
 
 import com.picke.data.common.model.BaseResponse
+import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -34,4 +36,10 @@ internal class ClassroomApi(
 
     suspend fun getMyClasses(): BaseResponse<List<MyClassResponseDto>> =
         httpClient.get("api/v1/classes").body()
+
+    suspend fun getClassDetail(classId: Long): BaseResponse<ClassDetailResponseDto> =
+        httpClient.get("api/v1/classes/$classId").body()
+
+    suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
+        httpClient.get("api/v1/classes/$classId/battle").body()
 }

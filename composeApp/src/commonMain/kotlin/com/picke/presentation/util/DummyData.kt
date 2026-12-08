@@ -5,6 +5,7 @@ import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
+import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.classroom.myclass.model.MyClassUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.explore.model.ExploreUiModel
@@ -583,7 +584,7 @@ object DummyData {
             isInProgress = true,
             activeMemberCount = 32,
             deadline = LocalDateTime(year = 2026, month = 11, day = 23, hour = 20, minute = 0),
-            isOperator = true
+            isOwner = true
         ),
         MyClassUiModel(
             id = 2L,
@@ -592,7 +593,7 @@ object DummyData {
             isInProgress = true,
             activeMemberCount = 13,
             deadline = LocalDateTime(year = 2026, month = 10, day = 11, hour = 23, minute = 59),
-            isOperator = false
+            isOwner = false
         ),
         MyClassUiModel(
             id = 3L,
@@ -601,7 +602,18 @@ object DummyData {
             isInProgress = false,
             activeMemberCount = 4,
             deadline = LocalDateTime(year = 2026, month = 9, day = 23, hour = 18, minute = 0),
-            isOperator = false
+            isOwner = false
+        )
+    )
+
+    val dummyClassBattles = listOf(
+        ClassBattleUiModel(
+            battleId = 101L,
+            tag = "사회",
+            title = "촉법소년 연령을 낮춰야 할까?",
+            description = "날로 잔혹해지는 청소년 범죄, 당신은 강력한 처벌을 원하십니까, 아니면 기회와 교정을 원하십니까?",
+            durationMinutes = 5,
+            thumbnailUrl = null
         )
     )
 }

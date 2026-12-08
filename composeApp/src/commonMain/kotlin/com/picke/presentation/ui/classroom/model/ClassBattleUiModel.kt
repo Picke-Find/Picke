@@ -1,0 +1,30 @@
+package com.picke.presentation.ui.classroom.model
+
+import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
+
+private const val SECONDS_PER_MINUTE = 60
+
+data class ClassBattleUiModel(
+    val battleId: Long,
+    val tag: String?,
+    val title: String,
+    val description: String,
+    val durationMinutes: Int?,
+    val thumbnailUrl: String?
+)
+
+fun ClassBattleDetailBoard.toUiModel(battleType: ClassBattleType): ClassBattleUiModel {
+    val battleInfo = battle.battleInfo
+    val roundedUpSeconds = battleInfo.audioDuration + SECONDS_PER_MINUTE - 1
+    val durationMinutes = roundedUpSeconds / SECONDS_PER_MINUTE
+    val hasDuration = !battleType.isAiBattle && durationMinutes > 0
+
+    return ClassBattleUiModel(
+        battleId = battleInfo.battleId.toLongOrNull() ?: 0L,
+        tag = battle.categoryTags.firstOrNull()?.name,
+        title = battleInfo.title,
+        description = battleInfo.summary,
+        durationMinutes = if (hasDuration) durationMinutes else null,
+        thumbnailUrl = battleInfo.thumbnailUrl
+    )
+}

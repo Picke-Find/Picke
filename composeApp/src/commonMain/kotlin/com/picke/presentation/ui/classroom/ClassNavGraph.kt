@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.myclass.MyClassScreen
 
 fun NavGraphBuilder.classGraph(
@@ -13,6 +14,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToTicket: () -> Unit,
     onNavigateToTicketRegister: () -> Unit,
     onNavigateToMyClass: () -> Unit,
+    onNavigateToClassDetail: (Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
     composable<AppRoute.Class> {
@@ -30,6 +32,19 @@ fun NavGraphBuilder.classGraph(
             onTabClick = onTabClick
         ) { contentModifier ->
             MyClassScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToClassDetail = onNavigateToClassDetail,
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable<AppRoute.ClassDetail> { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            ClassDetailScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 modifier = contentModifier
             )

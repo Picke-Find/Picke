@@ -9,4 +9,6 @@ sealed interface MyClassUiAction {
     data object BackClick : SideEffectOnly
 
     data class FilterSelect(val filter: MyClassFilter) : StateOnly
+
+    data class ClassClick(val classId: Long) : SideEffectOnly
 }

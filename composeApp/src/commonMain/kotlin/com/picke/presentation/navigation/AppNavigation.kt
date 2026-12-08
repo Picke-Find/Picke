@@ -97,6 +97,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
             onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) },
             onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
+            onNavigateToClassDetail = { classId ->
+                navController.navigate(AppRoute.ClassDetail(classId))
+            },
             onTabClick = onTabClick
         )
 

@@ -43,6 +43,7 @@ private const val MY_CLASS_SKELETON_COUNT = 3
 @Composable
 fun MyClassScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyClassViewModel = koinViewModel()
 ) {
@@ -54,6 +55,8 @@ fun MyClassScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 MyClassUiEvent.NavigateBack -> onNavigateBack()
+
+                is MyClassUiEvent.NavigateToClassDetail -> onNavigateToClassDetail(event.classId)
 
                 MyClassUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
@@ -93,7 +96,10 @@ private fun MyClassContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s20),
+            contentPadding = PaddingValues(
+                horizontal = SpacingTokens.s16,
+                vertical = SpacingTokens.s20
+            ),
             verticalArrangement = Arrangement.spacedBy(SpacingTokens.s12)
         ) {
             when {
@@ -101,7 +107,9 @@ private fun MyClassContent(
                     item {
                         MyClassFilterSection(
                             selectedFilter = uiState.selectedFilter,
-                            onFilterSelect = { filter -> onAction(MyClassUiAction.FilterSelect(filter)) }
+                            onFilterSelect = { filter ->
+                                onAction(MyClassUiAction.FilterSelect(filter))
+                            }
                         )
                     }
 
@@ -114,7 +122,9 @@ private fun MyClassContent(
                     item {
                         MyClassFilterSection(
                             selectedFilter = uiState.selectedFilter,
-                            onFilterSelect = { filter -> onAction(MyClassUiAction.FilterSelect(filter)) }
+                            onFilterSelect = { filter ->
+                                onAction(MyClassUiAction.FilterSelect(filter))
+                            }
                         )
                     }
 
@@ -130,7 +140,7 @@ private fun MyClassContent(
                     items(items = filteredClasses, key = { it.id }) { item ->
                         MyClassCard(
                             item = item,
-                            onClick = {},
+                            onClick = { onAction(MyClassUiAction.ClassClick(item.id)) },
                             onMoreClick = {}
                         )
                     }
