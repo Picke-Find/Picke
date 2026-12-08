@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
-import com.picke.presentation.ui.component.dialog.ShareChannel
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -43,15 +42,26 @@ private class IosContentSharer(
     override suspend fun shareToKakao(content: KakaoShareContent): Boolean {
         val bridge = kakaoShareBridge ?: return false
 
+        val imageUrl = content.imageUrl
+
         return suspendCancellableCoroutine { continuation ->
-            bridge.shareFeed(
-                title = content.title,
-                description = content.description,
-                imageUrl = content.imageUrl,
-                linkUrl = content.linkUrl,
-                buttonTitle = content.buttonTitle,
-                onComplete = { isShared -> continuation.resume(isShared) }
-            )
+            if (imageUrl == null) {
+                bridge.shareText(
+                    text = content.text,
+                    linkUrl = content.linkUrl,
+                    buttonTitle = content.buttonTitle,
+                    onComplete = { isShared -> continuation.resume(isShared) }
+                )
+            } else {
+                bridge.shareFeed(
+                    title = content.title,
+                    description = content.description,
+                    imageUrl = imageUrl,
+                    linkUrl = content.linkUrl,
+                    buttonTitle = content.buttonTitle,
+                    onComplete = { isShared -> continuation.resume(isShared) }
+                )
+            }
         }
     }
 

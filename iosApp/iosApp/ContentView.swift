@@ -66,4 +66,33 @@ final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
             UIApplication.shared.open(sharingURL) { isOpened in complete(isOpened) }
         }
     }
+
+    func shareText(
+        text: String,
+        linkUrl: String,
+        buttonTitle: String,
+        onComplete: @escaping (KotlinBoolean) -> Void
+    ) {
+        let complete: (Bool) -> Void = { isShared in
+            DispatchQueue.main.async { onComplete(KotlinBoolean(bool: isShared)) }
+        }
+        guard let shareURL = URL(string: linkUrl) else {
+            complete(false)
+            return
+        }
+
+        let link = Link(webUrl: shareURL, mobileWebUrl: shareURL)
+        let template = TextTemplate(
+            text: text,
+            link: link,
+            buttons: [Button(title: buttonTitle, link: link)]
+        )
+        ShareApi.shared.shareDefault(templatable: template) { sharingResult, _ in
+            guard let sharingURL = sharingResult?.url else {
+                complete(false)
+                return
+            }
+            UIApplication.shared.open(sharingURL) { isOpened in complete(isOpened) }
+        }
+    }
 }

@@ -5,6 +5,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.navigation.BottomNavItem
+import com.picke.presentation.navigation.navigateToTab
 
 fun NavGraphBuilder.alarmGraph(navController: NavController) {
     composable(AppRoute.Alarm.route) {
@@ -16,6 +18,7 @@ fun NavGraphBuilder.alarmGraph(navController: NavController) {
             onNavigateToComment = { perspectiveId, commentId ->
                 navController.navigate(AppRoute.Comment.createRoute(perspectiveId, commentId))
             },
+            onNavigateToTodayBattle = { navController.navigateToTab(BottomNavItem.TodayBattle) },
             onNavigateToPoint = { navController.navigate(AppRoute.Point.route) },
             onNavigateToNoticeEventDetail = { category, notificationId ->
                 val route =

@@ -38,7 +38,7 @@ sealed class BottomNavItem(
         route = "tab_battle",
         title = Res.string.bottom_nav_today_battle,
         icon = Res.drawable.ic_nav_battle,
-        isAvailable = false
+        isAvailable = true
     )
 
     object Class : BottomNavItem(

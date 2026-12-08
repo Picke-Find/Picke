@@ -2,7 +2,6 @@ package com.picke.presentation.share
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
-import com.picke.presentation.ui.component.dialog.ShareChannel
 
 interface ContentSharer {
 

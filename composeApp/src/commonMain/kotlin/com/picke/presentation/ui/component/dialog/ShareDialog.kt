@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
@@ -43,12 +44,6 @@ private object ShareDialogDimens {
     val closeIconPadding = 5.dp
     val itemMinWidth = 52.dp
     val itemIconSize = 42.dp
-}
-
-enum class ShareChannel {
-    KAKAO,
-    INSTAGRAM,
-    LINK
 }
 
 @Composable

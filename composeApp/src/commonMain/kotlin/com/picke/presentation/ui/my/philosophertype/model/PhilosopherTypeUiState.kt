@@ -1,19 +1,15 @@
 package com.picke.presentation.ui.my.philosophertype.model
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.picke.presentation.share.KakaoShareContent
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareUiState
 
 data class PhilosopherTypeUiState(
     val loadState: PhilosopherTypeLoadState = PhilosopherTypeLoadState.Loading,
     val isRequesting: Boolean = false,
-    val shareChannels: List<ShareChannel> = emptyList(),
-    val isShareDialogVisible: Boolean = false,
+    val share: ShareUiState = ShareUiState(),
     val isShareCaptureRequested: Boolean = false,
-    val shareImage: ImageBitmap? = null,
-    val shareUrl: String? = null,
-    val kakaoShareContent: KakaoShareContent? = null
+    val shareImage: ImageBitmap? = null
 ) {
     internal val isShareContentFetchNeeded: Boolean
-        get() = (shareUrl == null || kakaoShareContent == null) && !isRequesting
+        get() = (share.shareUrl == null || share.kakaoShareContent == null) && !isRequesting
 }

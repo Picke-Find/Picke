@@ -7,6 +7,8 @@ import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
 import com.picke.presentation.ui.explore.model.ExploreUiModel
+import com.picke.presentation.ui.home.model.AttendanceDayUiModel
+import com.picke.presentation.ui.home.model.AttendanceUiModel
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
@@ -37,6 +39,8 @@ import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioScriptUiModel
+import com.picke.presentation.ui.todaybattle.model.TodayBattleOptionUiModel
+import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 
@@ -261,6 +265,54 @@ object DummyData {
         )
     )
 
+    val dummyAttendance = AttendanceUiModel(
+        consecutiveDays = 4,
+        isStreakAchieved = false,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Reward
+        )
+    )
+
+    val dummyAttendanceMissed = AttendanceUiModel(
+        consecutiveDays = 1,
+        isStreakAchieved = false,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Missed,
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming,
+            AttendanceDayUiModel.Upcoming
+        )
+    )
+
+    val dummyAttendanceAchieved = AttendanceUiModel(
+        consecutiveDays = 7,
+        isStreakAchieved = true,
+        earnedPoints = 5,
+        streakRewardPoints = 7,
+        days = listOf(
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5),
+            AttendanceDayUiModel.Attended(points = 5)
+        )
+    )
+
     val dummyExploreBattles = listOf(
         ExploreUiModel(
             battleId = 9L,
@@ -300,6 +352,29 @@ object DummyData {
                 title = "성악설",
                 representative = "순자",
                 imageUrl = null
+            )
+        )
+    )
+
+    val dummyTodayBattle = TodayBattleUiModel(
+        battleId = 1L,
+        title = "안락사 도입, 당신의 생각은?",
+        summary = "인간에게 품위 있는 죽음을 선택할 권리가 있을까요?",
+        thumbnailUrl = null,
+        audioDuration = 270,
+        tags = listOf("과학"),
+        options = listOf(
+            TodayBattleOptionUiModel(
+                optionId = 1L,
+                title = "찬성한다",
+                representative = "피터 싱어",
+                stance = "고통을 끝낼 권리는 본인에게 있다"
+            ),
+            TodayBattleOptionUiModel(
+                optionId = 2L,
+                title = "반대한다",
+                representative = "칸트",
+                stance = "생명은 수단이 될 수 없다"
             )
         )
     )

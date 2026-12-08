@@ -52,6 +52,7 @@ import com.picke.presentation.ui.home.component.HomeSectionHeader
 import com.picke.presentation.ui.home.component.HomeSkeleton
 import com.picke.presentation.ui.home.component.NewBattleCard
 import com.picke.presentation.ui.home.component.TrendingBattleCard
+import com.picke.presentation.ui.home.component.attendance.AttendanceCheckBottomSheet
 import com.picke.presentation.ui.home.model.HomeBestBattleUiModel
 import com.picke.presentation.ui.home.model.HomeBestCommentUiModel
 import com.picke.presentation.ui.home.model.HomeEditorPickUiModel
@@ -202,6 +203,13 @@ private fun HomeContent(
                 else -> HomeLoadFailedSection(modifier = Modifier.fillMaxSize())
             }
         }
+    }
+
+    uiState.attendance?.let { attendance ->
+        AttendanceCheckBottomSheet(
+            attendance = attendance,
+            onDismiss = { onAction(HomeUiAction.AttendanceSheetDismiss) }
+        )
     }
 }
 

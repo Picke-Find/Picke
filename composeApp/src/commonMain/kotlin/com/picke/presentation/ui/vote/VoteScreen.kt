@@ -36,8 +36,10 @@ import com.picke.presentation.share.rememberContentSharer
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeEmptyState
+import com.picke.presentation.ui.component.PickeTagChip
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarAction
+import com.picke.presentation.ui.component.PickeVersusBadge
 import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
 import com.picke.presentation.ui.component.dialog.ShareDialog
 import com.picke.presentation.ui.component.shimmer
@@ -45,8 +47,6 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.ui.vote.component.VoteOptionCard
 import com.picke.presentation.ui.vote.component.VoteSkeleton
-import com.picke.presentation.ui.vote.component.VoteTagChip
-import com.picke.presentation.ui.vote.component.VoteVersusBadge
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
 import com.picke.presentation.ui.vote.model.VoteScreenStyle
@@ -173,9 +173,9 @@ private fun VoteContent(
         )
     }
 
-    if (uiState.isShareDialogVisible) {
+    if (uiState.share.isDialogVisible) {
         ShareDialog(
-            channels = uiState.shareChannels,
+            channels = uiState.share.channels,
             onChannelClick = { channel -> onAction(VoteUiAction.ShareChannelClick(channel)) },
             onDismiss = { onAction(VoteUiAction.ShareDismiss) }
         )
@@ -329,7 +329,7 @@ private fun VoteBattleInfoSection(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8)) {
                 battleDetail.tags.forEach { tag ->
-                    VoteTagChip(name = tag)
+                    PickeTagChip(name = tag)
                 }
             }
 
@@ -384,7 +384,7 @@ private fun VoteOptionSection(
             }
         }
 
-        VoteVersusBadge()
+        PickeVersusBadge()
     }
 }
 

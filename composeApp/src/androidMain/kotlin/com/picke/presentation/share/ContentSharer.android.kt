@@ -14,9 +14,10 @@ import androidx.core.content.FileProvider
 import com.kakao.sdk.share.ShareClient
 import com.kakao.sdk.template.model.Button
 import com.kakao.sdk.template.model.Content
+import com.kakao.sdk.template.model.DefaultTemplate
 import com.kakao.sdk.template.model.FeedTemplate
 import com.kakao.sdk.template.model.Link
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.kakao.sdk.template.model.TextTemplate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -67,15 +68,25 @@ private class AndroidContentSharer(
 
     override suspend fun shareToKakao(content: KakaoShareContent): Boolean {
         val link = Link(webUrl = content.linkUrl, mobileWebUrl = content.linkUrl)
-        val template = FeedTemplate(
-            content = Content(
-                title = content.title,
-                imageUrl = content.imageUrl,
+        val buttons = listOf(Button(title = content.buttonTitle, link = link))
+        val imageUrl = content.imageUrl
+        val template = if (imageUrl == null) {
+            TextTemplate(
+                text = content.text,
                 link = link,
-                description = content.description
-            ),
-            buttons = listOf(Button(title = content.buttonTitle, link = link))
-        )
+                buttons = buttons
+            )
+        } else {
+            FeedTemplate(
+                content = Content(
+                    title = content.title,
+                    imageUrl = imageUrl,
+                    link = link,
+                    description = content.description
+                ),
+                buttons = buttons
+            )
+        }
         val sharingIntent = createKakaoSharingIntent(template) ?: return false
         context.startActivity(sharingIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return true
@@ -113,7 +124,7 @@ private class AndroidContentSharer(
         return true
     }
 
-    private suspend fun createKakaoSharingIntent(template: FeedTemplate): Intent? =
+    private suspend fun createKakaoSharingIntent(template: DefaultTemplate): Intent? =
         suspendCancellableCoroutine { continuation ->
             ShareClient.instance.shareDefault(context, template) { result, _ ->
                 continuation.resume(result?.intent)

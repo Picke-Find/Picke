@@ -16,6 +16,7 @@ import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
 import com.picke.presentation.ui.my.myGraph
 import com.picke.presentation.ui.sharedphilosophertype.sharedPhilosopherTypeGraph
+import com.picke.presentation.ui.todaybattle.todayBattleGraph
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
@@ -74,6 +75,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToBattle = onNavigateToBattle,
             onNavigateToAlarm = onNavigateToAlarm,
             onTabClick = onTabClick
+        )
+
+        todayBattleGraph(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateToScenario = { battleId ->
+                navController.navigate(AppRoute.Scenario.createRoute(battleId)) {
+                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                }
+            },
+            onNavigateToBattle = { battleId ->
+                navController.navigate(AppRoute.BattleRouting.createRoute(battleId)) {
+                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                }
+            }
         )
 
         myGraph(

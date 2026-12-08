@@ -36,6 +36,8 @@ sealed interface AlarmTarget {
         val commentId: Long?
     ) : AlarmTarget
 
+    data object TodayBattle : AlarmTarget
+
     data object Point : AlarmTarget
 
     data object NoticeEventDetail : AlarmTarget

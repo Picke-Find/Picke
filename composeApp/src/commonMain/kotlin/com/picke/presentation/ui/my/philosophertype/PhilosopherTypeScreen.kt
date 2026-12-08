@@ -193,9 +193,9 @@ private fun PhilosopherTypeContent(
         }
     }
 
-    if (uiState.isShareDialogVisible) {
+    if (uiState.share.isDialogVisible) {
         ShareDialog(
-            channels = uiState.shareChannels,
+            channels = uiState.share.channels,
             onChannelClick = { channel ->
                 onAction(PhilosopherTypeUiAction.ShareChannelClick(channel))
             },

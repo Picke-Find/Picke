@@ -14,14 +14,18 @@ internal fun reduce(
     PhilosopherTypeUiAction.ShareClick -> {
         state.copy(
             isRequesting = state.isRequesting || state.isShareContentFetchNeeded,
-            isShareDialogVisible = true,
+            share = state.share.copy(isDialogVisible = true),
             isShareCaptureRequested = state.isShareContentFetchNeeded
         )
     }
 
-    is PhilosopherTypeUiAction.ShareChannelClick -> state.copy(isShareDialogVisible = false)
+    is PhilosopherTypeUiAction.ShareChannelClick -> {
+        state.copy(share = state.share.copy(isDialogVisible = false))
+    }
 
-    PhilosopherTypeUiAction.ShareDismiss -> state.copy(isShareDialogVisible = false)
+    PhilosopherTypeUiAction.ShareDismiss -> {
+        state.copy(share = state.share.copy(isDialogVisible = false))
+    }
 
     is PhilosopherTypeUiAction.ShareCaptureReceive -> {
         state.copy(isShareCaptureRequested = false, shareImage = action.image)
@@ -48,7 +52,11 @@ internal fun reduce(
         PhilosopherTypeMutation.PhilosopherTypeLoadFailed -> state.copy(loadState = PhilosopherTypeLoadState.LoadFailed)
 
         is PhilosopherTypeMutation.ShareContentLoaded -> {
-            state.copy(shareUrl = mutation.shareUrl, kakaoShareContent = mutation.kakaoShareContent)
+            val share = state.share.copy(
+                shareUrl = mutation.shareUrl,
+                kakaoShareContent = mutation.kakaoShareContent
+            )
+            state.copy(share = share)
         }
     }
     val isRequestFinished = mutation is PhilosopherTypeMutation.RequestFinished

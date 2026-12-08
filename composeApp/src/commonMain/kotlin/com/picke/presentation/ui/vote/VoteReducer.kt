@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.vote
 
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteUiAction
 import com.picke.presentation.ui.vote.model.VoteUiState
@@ -11,7 +11,7 @@ internal fun reduce(state: VoteUiState, action: VoteUiAction): VoteUiState = whe
     VoteUiAction.ShareClick -> {
         state.copy(
             isRequesting = state.isRequesting || state.isShareLinkFetchNeeded,
-            isShareDialogVisible = true
+            share = state.share.copy(isDialogVisible = true)
         )
     }
 
@@ -21,12 +21,12 @@ internal fun reduce(state: VoteUiState, action: VoteUiAction): VoteUiState = whe
 
     is VoteUiAction.ShareChannelClick -> {
         state.copy(
-            isShareDialogVisible = false,
+            share = state.share.copy(isDialogVisible = false),
             isInstagramCaptureRequested = action.channel == ShareChannel.INSTAGRAM
         )
     }
 
-    VoteUiAction.ShareDismiss -> state.copy(isShareDialogVisible = false)
+    VoteUiAction.ShareDismiss -> state.copy(share = state.share.copy(isDialogVisible = false))
 
     VoteUiAction.PointShortageConfirm -> state.copy(isPointShortageDialogVisible = false)
 
@@ -49,10 +49,11 @@ internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState {
         VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
 
         is VoteMutation.ShareLinkLoaded -> {
-            state.copy(
+            val share = state.share.copy(
                 shareUrl = mutation.shareUrl,
                 kakaoShareContent = mutation.kakaoShareContent
             )
+            state.copy(share = share)
         }
 
         VoteMutation.PointShortage -> state.copy(isPointShortageDialogVisible = true)
