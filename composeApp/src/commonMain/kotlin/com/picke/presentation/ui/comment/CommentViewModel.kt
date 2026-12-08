@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
@@ -62,11 +63,10 @@ class CommentViewModel(
     private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
-    private val perspectiveId: Long =
-        checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_PERSPECTIVE_ID))
+    private val route: AppRoute.Comment = savedStateHandle.toRoute()
 
-    private val scrollTargetCommentId: Long? =
-        savedStateHandle.get<String>(AppRoute.ARG_COMMENT_ID)?.toLongOrNull()
+    private val perspectiveId: Long = route.perspectiveId
+    private val scrollTargetCommentId: Long? = route.commentId
 
     private val _uiState =
         MutableStateFlow(CommentUiState(scrollTargetCommentId = scrollTargetCommentId))

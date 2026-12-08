@@ -1,84 +1,93 @@
 package com.picke.presentation.navigation
 
-sealed class AppRoute(val route: String) {
+import kotlinx.serialization.Serializable
 
-    object Login : AppRoute("login_screen")
+sealed interface AppRoute {
 
-    object Alarm : AppRoute("alarm_screen")
+    @Serializable
+    data object Login : AppRoute
 
-    object Setting : AppRoute("setting_screen")
+    @Serializable
+    data object Home : AppRoute
 
-    object SettingAlarm : AppRoute("setting_alarm_screen")
+    @Serializable
+    data object Explore : AppRoute
 
-    object Withdraw : AppRoute("withdraw_screen")
+    @Serializable
+    data object TodayBattle : AppRoute
 
-    object Point : AppRoute("point_screen")
+    @Serializable
+    data object Class : AppRoute
 
-    object BattleProposal : AppRoute("battle_proposal_screen")
+    @Serializable
+    data object My : AppRoute
 
-    object PhilosopherType : AppRoute("philosopher_type_screen")
+    @Serializable
+    data object Alarm : AppRoute
 
-    object SharedPhilosopherType : AppRoute("shared_philosopher_type_screen/{$ARG_SHARE_KEY}") {
-        fun createRoute(shareKey: String): String = "shared_philosopher_type_screen/$shareKey"
-    }
+    @Serializable
+    data object Setting : AppRoute
 
-    object DiscussionHistory : AppRoute("discussion_history_screen")
+    @Serializable
+    data object SettingAlarm : AppRoute
 
-    object ContentHistory : AppRoute("content_history_screen")
+    @Serializable
+    data object Withdraw : AppRoute
 
-    object Ticket : AppRoute("ticket_screen")
+    @Serializable
+    data object Point : AppRoute
 
-    object TicketRegister : AppRoute("ticket_register_screen")
+    @Serializable
+    data object BattleProposal : AppRoute
 
-    object TicketRegisterComplete : AppRoute("ticket_register_complete_screen")
+    @Serializable
+    data object PhilosopherType : AppRoute
 
-    object NoticeEvent : AppRoute("notice_event_screen?$ARG_NOTICE_EVENT_TAB={$ARG_NOTICE_EVENT_TAB}") {
-        fun createRoute(tab: String? = null): String =
-            if (tab == null) "notice_event_screen" else "notice_event_screen?$ARG_NOTICE_EVENT_TAB=$tab"
-    }
+    @Serializable
+    data class SharedPhilosopherType(val shareKey: String) : AppRoute
 
-    object NoticeEventDetail :
-        AppRoute("notice_event_detail_screen/{$ARG_NOTICE_EVENT_TAB}/{$ARG_NOTIFICATION_ID}") {
-        fun createRoute(tab: String, notificationId: Long): String =
-            "notice_event_detail_screen/$tab/$notificationId"
-    }
+    @Serializable
+    data object DiscussionHistory : AppRoute
 
-    object BattleRouting : AppRoute("battle_routing_screen/{$ARG_BATTLE_ID}") {
-        fun createRoute(battleId: Long): String = "battle_routing_screen/$battleId"
-    }
+    @Serializable
+    data object ContentHistory : AppRoute
 
-    object PreVote : AppRoute("pre_vote_screen/{$ARG_BATTLE_ID}") {
-        fun createRoute(battleId: Long): String = "pre_vote_screen/$battleId"
-    }
+    @Serializable
+    data object Ticket : AppRoute
 
-    object Scenario : AppRoute("scenario_screen/{$ARG_BATTLE_ID}") {
-        fun createRoute(battleId: Long): String = "scenario_screen/$battleId"
-    }
+    @Serializable
+    data object TicketRegister : AppRoute
 
-    object PostVote : AppRoute("post_vote_screen/{$ARG_BATTLE_ID}") {
-        fun createRoute(battleId: Long): String = "post_vote_screen/$battleId"
-    }
+    @Serializable
+    data object TicketRegisterComplete : AppRoute
 
-    object Perspective : AppRoute("perspective_screen/{$ARG_BATTLE_ID}") {
-        fun createRoute(battleId: Long): String = "perspective_screen/$battleId"
-    }
+    @Serializable
+    data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
-    object Comment :
-        AppRoute("comment_screen/{$ARG_PERSPECTIVE_ID}?$ARG_COMMENT_ID={$ARG_COMMENT_ID}") {
-        fun createRoute(perspectiveId: Long, commentId: Long? = null): String =
-            if (commentId == null) {
-                "comment_screen/$perspectiveId"
-            } else {
-                "comment_screen/$perspectiveId?$ARG_COMMENT_ID=$commentId"
-            }
-    }
+    @Serializable
+    data class NoticeEventDetail(
+        val noticeEventTab: String,
+        val notificationId: Long
+    ) : AppRoute
 
-    companion object {
-        const val ARG_BATTLE_ID = "battleId"
-        const val ARG_PERSPECTIVE_ID = "perspectiveId"
-        const val ARG_COMMENT_ID = "commentId"
-        const val ARG_SHARE_KEY = "shareKey"
-        const val ARG_NOTICE_EVENT_TAB = "noticeEventTab"
-        const val ARG_NOTIFICATION_ID = "notificationId"
-    }
+    @Serializable
+    data class BattleRouting(val battleId: Long) : AppRoute
+
+    @Serializable
+    data class PreVote(val battleId: Long) : AppRoute
+
+    @Serializable
+    data class Scenario(val battleId: Long) : AppRoute
+
+    @Serializable
+    data class PostVote(val battleId: Long) : AppRoute
+
+    @Serializable
+    data class Perspective(val battleId: Long) : AppRoute
+
+    @Serializable
+    data class Comment(
+        val perspectiveId: Long,
+        val commentId: Long? = null
+    ) : AppRoute
 }

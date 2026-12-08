@@ -3,11 +3,8 @@ package com.picke.presentation.ui.battleentry
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
 import com.picke.presentation.navigation.AppRoute
-import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.ui.comment.CommentScreen
 import com.picke.presentation.ui.perspective.PerspectiveScreen
 import com.picke.presentation.ui.scenario.ScenarioScreen
@@ -15,34 +12,28 @@ import com.picke.presentation.ui.vote.VoteScreen
 import com.picke.presentation.ui.vote.model.VoteType
 
 fun NavGraphBuilder.battleGraph(navController: NavController) {
-    composable(
-        route = AppRoute.BattleRouting.route,
-        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
-    ) {
+    composable<AppRoute.BattleRouting> {
         BattleRoutingScreen(
             onNavigateBack = dropUnlessResumed { navController.popBackStack() },
             onNavigateToPreVote = { battleId ->
-                navController.navigate(AppRoute.PreVote.createRoute(battleId)) {
-                    popUpTo(AppRoute.BattleRouting.route) { inclusive = true }
+                navController.navigate(AppRoute.PreVote(battleId)) {
+                    popUpTo<AppRoute.BattleRouting> { inclusive = true }
                 }
             },
             onNavigateToPerspective = { battleId ->
-                navController.navigate(AppRoute.Perspective.createRoute(battleId)) {
-                    popUpTo(AppRoute.BattleRouting.route) { inclusive = true }
+                navController.navigate(AppRoute.Perspective(battleId)) {
+                    popUpTo<AppRoute.BattleRouting> { inclusive = true }
                 }
             }
         )
     }
 
-    composable(
-        route = AppRoute.PreVote.route,
-        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
-    ) {
+    composable<AppRoute.PreVote> {
         VoteScreen(
             voteType = VoteType.PRE,
             onNavigateBack = dropUnlessResumed {
                 if (navController.previousBackStackEntry == null) {
-                    navController.navigate(BottomNavItem.Home.route) {
+                    navController.navigate(AppRoute.Home) {
                         popUpTo(0) { inclusive = true }
                     }
                 } else {
@@ -50,21 +41,18 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 }
             },
             onNavigateToNextStep = { battleId ->
-                navController.navigate(AppRoute.Scenario.createRoute(battleId)) {
-                    popUpTo(AppRoute.PreVote.route) { inclusive = true }
+                navController.navigate(AppRoute.Scenario(battleId)) {
+                    popUpTo<AppRoute.PreVote> { inclusive = true }
                 }
             }
         )
     }
 
-    composable(
-        route = AppRoute.Scenario.route,
-        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
-    ) {
+    composable<AppRoute.Scenario> {
         ScenarioScreen(
             onNavigateBack = dropUnlessResumed {
                 if (navController.previousBackStackEntry == null) {
-                    navController.navigate(BottomNavItem.Home.route) {
+                    navController.navigate(AppRoute.Home) {
                         popUpTo(0) { inclusive = true }
                     }
                 } else {
@@ -72,36 +60,30 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 }
             },
             onNavigateToNextStep = { battleId ->
-                navController.navigate(AppRoute.PostVote.createRoute(battleId)) {
-                    popUpTo(AppRoute.Scenario.route) { inclusive = true }
+                navController.navigate(AppRoute.PostVote(battleId)) {
+                    popUpTo<AppRoute.Scenario> { inclusive = true }
                 }
             }
         )
     }
 
-    composable(
-        route = AppRoute.PostVote.route,
-        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
-    ) {
+    composable<AppRoute.PostVote> {
         VoteScreen(
             voteType = VoteType.POST,
             onNavigateBack = dropUnlessResumed { navController.popBackStack() },
             onNavigateToNextStep = { battleId ->
-                navController.navigate(AppRoute.Perspective.createRoute(battleId)) {
-                    popUpTo(AppRoute.PostVote.route) { inclusive = true }
+                navController.navigate(AppRoute.Perspective(battleId)) {
+                    popUpTo<AppRoute.PostVote> { inclusive = true }
                 }
             }
         )
     }
 
-    composable(
-        route = AppRoute.Perspective.route,
-        arguments = listOf(navArgument(AppRoute.ARG_BATTLE_ID) { type = NavType.LongType })
-    ) {
+    composable<AppRoute.Perspective> {
         PerspectiveScreen(
             onNavigateBack = dropUnlessResumed {
                 if (navController.previousBackStackEntry == null) {
-                    navController.navigate(BottomNavItem.Home.route) {
+                    navController.navigate(AppRoute.Home) {
                         popUpTo(0) { inclusive = true }
                     }
                 } else {
@@ -109,22 +91,12 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 }
             },
             onNavigateToComment = { perspectiveId ->
-                navController.navigate(AppRoute.Comment.createRoute(perspectiveId))
+                navController.navigate(AppRoute.Comment(perspectiveId))
             }
         )
     }
 
-    composable(
-        route = AppRoute.Comment.route,
-        arguments = listOf(
-            navArgument(AppRoute.ARG_PERSPECTIVE_ID) { type = NavType.LongType },
-            navArgument(AppRoute.ARG_COMMENT_ID) {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
-            }
-        )
-    ) {
+    composable<AppRoute.Comment> {
         CommentScreen(onNavigateBack = dropUnlessResumed { navController.popBackStack() })
     }
 }

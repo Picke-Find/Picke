@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -27,10 +28,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val homeTabReselectEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
 
     val onNavigateToBattle: (Long) -> Unit = { battleId ->
-        navController.navigate(AppRoute.BattleRouting.createRoute(battleId))
+        navController.navigate(AppRoute.BattleRouting(battleId))
     }
 
-    val onNavigateToAlarm: () -> Unit = { navController.navigate(AppRoute.Alarm.route) }
+    val onNavigateToAlarm: () -> Unit = { navController.navigate(AppRoute.Alarm) }
 
     val onTabClick: (BottomNavItem) -> Unit = { item ->
         val currentEntry = navController.currentBackStackEntry
@@ -38,7 +39,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         when {
             item != currentTab -> navController.navigateToTab(item)
 
-            currentEntry.destination.route != item.route -> {
+            !currentEntry.destination.hasRoute(item.route::class) -> {
                 navController.popBackStack(item.route, inclusive = false)
             }
 
@@ -48,17 +49,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = AppRoute.Login.route,
+        startDestination = AppRoute.Login,
         modifier = modifier.fillMaxSize()
     ) {
-        composable(
-            route = AppRoute.Login.route,
+        composable<AppRoute.Login>(
             exitTransition = { fadeOut(animationSpec = tween(LOGIN_EXIT_FADE_MILLIS)) }
         ) {
             LoginScreen(
                 onNavigateToMain = {
-                    navController.navigate(BottomNavItem.Home.route) {
-                        popUpTo(AppRoute.Login.route) { inclusive = true }
+                    navController.navigate(AppRoute.Home) {
+                        popUpTo(AppRoute.Login) { inclusive = true }
                     }
                 }
             )
@@ -80,13 +80,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         todayBattleGraph(
             onNavigateBack = { navController.popBackStack() },
             onNavigateToScenario = { battleId ->
-                navController.navigate(AppRoute.Scenario.createRoute(battleId)) {
-                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                navController.navigate(AppRoute.Scenario(battleId)) {
+                    popUpTo(AppRoute.TodayBattle) { inclusive = true }
                 }
             },
             onNavigateToBattle = { battleId ->
-                navController.navigate(AppRoute.BattleRouting.createRoute(battleId)) {
-                    popUpTo(BottomNavItem.TodayBattle.route) { inclusive = true }
+                navController.navigate(AppRoute.BattleRouting(battleId)) {
+                    popUpTo(AppRoute.TodayBattle) { inclusive = true }
                 }
             }
         )

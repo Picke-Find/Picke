@@ -15,41 +15,41 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
 sealed class BottomNavItem(
-    val route: String,
+    val route: AppRoute,
     val title: StringResource,
     val icon: DrawableResource,
     val isAvailable: Boolean
 ) {
     object Home : BottomNavItem(
-        route = "tab_home",
+        route = AppRoute.Home,
         title = Res.string.bottom_nav_home,
         icon = Res.drawable.ic_nav_home,
         isAvailable = true
     )
 
     object Explore : BottomNavItem(
-        route = "tab_explore",
+        route = AppRoute.Explore,
         title = Res.string.bottom_nav_explore,
         icon = Res.drawable.ic_nav_explore,
         isAvailable = true
     )
 
     object TodayBattle : BottomNavItem(
-        route = "tab_battle",
+        route = AppRoute.TodayBattle,
         title = Res.string.bottom_nav_today_battle,
         icon = Res.drawable.ic_nav_battle,
         isAvailable = true
     )
 
     object Class : BottomNavItem(
-        route = "tab_class",
+        route = AppRoute.Class,
         title = Res.string.bottom_nav_class,
         icon = Res.drawable.ic_nav_classroom,
         isAvailable = false
     )
 
     object My : BottomNavItem(
-        route = "tab_my",
+        route = AppRoute.My,
         title = Res.string.bottom_nav_my,
         icon = Res.drawable.ic_nav_my,
         isAvailable = true

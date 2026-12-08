@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteResult
@@ -41,7 +42,10 @@ class VoteViewModel(
     private val getBattleShareLinkUseCase: GetBattleShareLinkUseCase
 ) : ViewModel() {
 
-    private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
+    private val battleId: Long = when (voteType) {
+        VoteType.PRE -> savedStateHandle.toRoute<AppRoute.PreVote>().battleId
+        VoteType.POST -> savedStateHandle.toRoute<AppRoute.PostVote>().battleId
+    }
 
     private val _uiState = MutableStateFlow(
         VoteUiState(

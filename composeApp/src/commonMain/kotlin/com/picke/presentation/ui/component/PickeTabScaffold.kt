@@ -23,7 +23,7 @@ fun PickeTabScaffold(
         modifier = modifier,
         bottomBar = {
             PickeBottomNavigationBar(
-                selectedRoute = selectedTab.route,
+                selectedTab = selectedTab,
                 onItemClick = onTabClick
             )
         },
