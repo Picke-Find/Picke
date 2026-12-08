@@ -8,6 +8,8 @@ sealed interface ClassUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data object JoinClick : SideEffectOnly
+
     data object MyClassClick : SideEffectOnly
 
     data object CreateClick : ClassUiAction

@@ -606,6 +606,8 @@ object DummyData {
         )
     )
 
+    const val dummyClassCode = "PK7M2Q"
+
     val dummyClassBattles = listOf(
         ClassBattleUiModel(
             battleId = 101L,

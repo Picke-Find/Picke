@@ -39,6 +39,8 @@ import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
+import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
+import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
@@ -82,6 +84,7 @@ import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
+import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -177,6 +180,8 @@ private val useCaseModule = module {
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
     factory { GetMyClassesUseCase(get()) }
+    factory { JoinClassUseCase(get()) }
+    factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
@@ -287,6 +292,12 @@ private val presentationModule = module {
             savedStateHandle = get(),
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get()
+        )
+    }
+    viewModel {
+        ClassJoinViewModel(
+            previewClassJoinUseCase = get(),
+            joinClassUseCase = get()
         )
     }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }

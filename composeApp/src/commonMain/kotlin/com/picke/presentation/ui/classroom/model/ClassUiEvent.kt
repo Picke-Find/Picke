@@ -4,6 +4,8 @@ sealed interface ClassUiEvent {
 
     data object NavigateBack : ClassUiEvent
 
+    data object NavigateToClassJoin : ClassUiEvent
+
     data object NavigateToMyClass : ClassUiEvent
 
     data object NavigateToTicket : ClassUiEvent

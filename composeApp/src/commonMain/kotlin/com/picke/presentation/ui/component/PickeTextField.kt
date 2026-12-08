@@ -31,6 +31,7 @@ fun PickeTextField(
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
     placeholder: String = "",
+    isError: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     contentPadding: PaddingValues = PaddingValues(
         horizontal = SpacingTokens.s8,
@@ -40,7 +41,11 @@ fun PickeTextField(
     val textColor = PickeTheme.colors.textDefault
     val placeholderColor = PickeTheme.colors.inputTextfieldTextDefault
     val backgroundColor = PickeTheme.colors.inputTextfieldBackgroundDefault
-    val borderColor = PickeTheme.colors.inputTextfieldBorderDefault
+    val borderColor = if (isError) {
+        PickeTheme.colors.borderErrorDefault
+    } else {
+        PickeTheme.colors.inputTextfieldBorderDefault
+    }
 
     val shape = RoundedCornerShape(RadiusTokens.default)
 

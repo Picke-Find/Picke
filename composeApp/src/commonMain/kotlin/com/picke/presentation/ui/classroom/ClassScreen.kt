@@ -73,6 +73,7 @@ fun ClassScreen(
     onNavigateBack: () -> Unit,
     onNavigateToTicket: () -> Unit,
     onNavigateToTicketRegister: () -> Unit,
+    onNavigateToClassJoin: () -> Unit,
     onNavigateToMyClass: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassViewModel = koinViewModel()
@@ -85,6 +86,8 @@ fun ClassScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassUiEvent.NavigateBack -> onNavigateBack()
+
+                ClassUiEvent.NavigateToClassJoin -> onNavigateToClassJoin()
 
                 ClassUiEvent.NavigateToMyClass -> onNavigateToMyClass()
 
@@ -151,6 +154,7 @@ private fun ClassContent(
                 ClassIntroSection()
 
                 ClassMenuSection(
+                    onJoinClick = { onAction(ClassUiAction.JoinClick) },
                     onMyClassClick = { onAction(ClassUiAction.MyClassClick) },
                     onCreateClick = { onAction(ClassUiAction.CreateClick) },
                     onTicketClick = { onAction(ClassUiAction.TicketClick) }
@@ -201,6 +205,7 @@ private fun ClassIntroSection(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ClassMenuSection(
+    onJoinClick: () -> Unit,
     onMyClassClick: () -> Unit,
     onCreateClick: () -> Unit,
     onTicketClick: () -> Unit,
@@ -218,7 +223,7 @@ private fun ClassMenuSection(
                 imageSize = ClassScreenDimens.joinCardImageSize,
                 imageEndOverflow = ClassScreenDimens.joinCardImageEndOverflow,
                 imageBottomOverflow = ClassScreenDimens.joinCardImageBottomOverflow,
-                onClick = {},
+                onClick = onJoinClick,
                 modifier = Modifier.weight(1f)
             )
             ClassShortcutCard(

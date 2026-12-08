@@ -96,6 +96,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateBack = { navController.popBackStack() },
             onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
             onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) },
+            onNavigateToClassJoin = { navController.navigate(AppRoute.ClassJoin) },
+            onNavigateToClassDetailAfterJoin = { classId ->
+                navController.navigate(AppRoute.ClassDetail(classId)) {
+                    popUpTo(AppRoute.ClassJoin) { inclusive = true }
+                }
+            },
             onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
             onNavigateToClassDetail = { classId ->
                 navController.navigate(AppRoute.ClassDetail(classId))

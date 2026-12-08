@@ -3,6 +3,8 @@ package com.picke.data.feature.classroom.datasource
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
+import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -42,4 +44,15 @@ internal class ClassroomApi(
 
     suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId/battle").body()
+
+    suspend fun previewClassJoin(inviteCode: String): BaseResponse<ClassJoinPreviewResponseDto> =
+        httpClient.get("api/v1/classes/join/preview") {
+            parameter("inviteCode", inviteCode)
+        }.body()
+
+    suspend fun joinClass(request: ClassJoinRequestDto): BaseResponse<ClassDetailResponseDto> =
+        httpClient.post("api/v1/classes/join") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 }
