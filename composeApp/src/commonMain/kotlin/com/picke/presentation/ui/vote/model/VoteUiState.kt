@@ -1,7 +1,6 @@
 package com.picke.presentation.ui.vote.model
 
-import com.picke.presentation.share.KakaoShareContent
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareUiState
 
 data class VoteUiState(
     val voteType: VoteType,
@@ -9,10 +8,7 @@ data class VoteUiState(
     val isRequesting: Boolean = false,
     val battleDetail: BattleDetailUiModel? = null,
     val selectedOptionId: Long? = null,
-    val shareChannels: List<ShareChannel> = emptyList(),
-    val shareUrl: String? = null,
-    val kakaoShareContent: KakaoShareContent? = null,
-    val isShareDialogVisible: Boolean = false,
+    val share: ShareUiState = ShareUiState(),
     val isInstagramCaptureRequested: Boolean = false,
     val isPointShortageDialogVisible: Boolean = false
 ) {
@@ -20,5 +16,5 @@ data class VoteUiState(
         get() = selectedOptionId != null && !isRequesting
 
     internal val isShareLinkFetchNeeded: Boolean
-        get() = shareUrl == null && !isRequesting
+        get() = share.shareUrl == null && !isRequesting
 }

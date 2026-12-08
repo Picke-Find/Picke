@@ -10,6 +10,7 @@ import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
 import com.picke.presentation.share.KakaoShareContent
 import com.picke.presentation.share.ShareResult
+import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeLoadState
@@ -41,7 +42,7 @@ class PhilosopherTypeViewModel(
 ) : ViewModel() {
 
     private val _uiState =
-        MutableStateFlow(PhilosopherTypeUiState(shareChannels = contentSharer.channels))
+        MutableStateFlow(PhilosopherTypeUiState(share = ShareUiState(channels = contentSharer.channels)))
     val uiState: StateFlow<PhilosopherTypeUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<PhilosopherTypeUiEvent>(Channel.BUFFERED)
@@ -112,8 +113,8 @@ class PhilosopherTypeViewModel(
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val shareResult = contentSharer.share(
                 channel = channel,
-                shareUrl = state.shareUrl,
-                kakaoShareContent = state.kakaoShareContent,
+                shareUrl = state.share.shareUrl,
+                kakaoShareContent = state.share.kakaoShareContent,
                 instagramImage = state.shareImage,
                 instagramBackground = InstagramStoryBackground.PHILOSOPHER_TYPE
             )

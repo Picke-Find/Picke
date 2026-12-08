@@ -13,6 +13,7 @@ import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
 import com.picke.presentation.share.KakaoShareContent
 import com.picke.presentation.share.ShareResult
+import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createBattleKakaoShareContent
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.component.dialog.ShareChannel
@@ -43,8 +44,12 @@ class VoteViewModel(
 
     private val battleId: Long = checkNotNull(savedStateHandle.get<Long>(AppRoute.ARG_BATTLE_ID))
 
-    private val _uiState =
-        MutableStateFlow(VoteUiState(voteType = voteType, shareChannels = contentSharer.channels))
+    private val _uiState = MutableStateFlow(
+        VoteUiState(
+            voteType = voteType,
+            share = ShareUiState(channels = contentSharer.channels)
+        )
+    )
     val uiState: StateFlow<VoteUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<VoteUiEvent>(Channel.BUFFERED)
@@ -72,7 +77,9 @@ class VoteViewModel(
 
             is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
 
-            is VoteUiAction.InstagramCaptureReceive -> shareBattle(state, ShareChannel.INSTAGRAM, action.image)
+            is VoteUiAction.InstagramCaptureReceive -> {
+                shareBattle(state, ShareChannel.INSTAGRAM, action.image)
+            }
         }
     }
 
@@ -129,7 +136,9 @@ class VoteViewModel(
                 when (result) {
                     SubmitVoteResult.Success -> sendEvent(VoteUiEvent.NavigateToNextStep(battleId))
 
-                    SubmitVoteResult.InsufficientPoints -> _uiState.update { reduce(it, VoteMutation.PointShortage) }
+                    SubmitVoteResult.InsufficientPoints -> {
+                        _uiState.update { reduce(it, VoteMutation.PointShortage) }
+                    }
                 }
             }.onFailure {
                 _uiState.update { reduce(it, VoteMutation.RequestFailed) }
@@ -148,8 +157,8 @@ class VoteViewModel(
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val shareResult = contentSharer.share(
                 channel = channel,
-                shareUrl = state.shareUrl,
-                kakaoShareContent = state.kakaoShareContent,
+                shareUrl = state.share.shareUrl,
+                kakaoShareContent = state.share.kakaoShareContent,
                 instagramImage = capturedImage,
                 instagramBackground = state.voteType.storyBackground()
             )

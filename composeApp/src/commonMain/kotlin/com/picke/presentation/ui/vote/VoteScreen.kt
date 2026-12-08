@@ -173,9 +173,9 @@ private fun VoteContent(
         )
     }
 
-    if (uiState.isShareDialogVisible) {
+    if (uiState.share.isDialogVisible) {
         ShareDialog(
-            channels = uiState.shareChannels,
+            channels = uiState.share.channels,
             onChannelClick = { channel -> onAction(VoteUiAction.ShareChannelClick(channel)) },
             onDismiss = { onAction(VoteUiAction.ShareDismiss) }
         )
