@@ -10,12 +10,12 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createBattleKakaoShareContent
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.battleentry.model.BattleStep
-import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleMutation
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiAction
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiEvent

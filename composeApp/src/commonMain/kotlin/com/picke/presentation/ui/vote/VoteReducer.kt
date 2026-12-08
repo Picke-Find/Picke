@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.vote
 
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteUiAction
 import com.picke.presentation.ui.vote.model.VoteUiState

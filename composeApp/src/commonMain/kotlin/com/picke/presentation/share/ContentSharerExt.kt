@@ -1,7 +1,6 @@
 package com.picke.presentation.share
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.picke.presentation.ui.component.dialog.ShareChannel
 
 enum class ShareResult {
     SHARED,

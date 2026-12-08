@@ -8,11 +8,11 @@ import com.picke.domain.feature.mypage.usecase.GetPhilosopherTypeUseCase
 import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createPhilosopherTypeKakaoShareContent
 import com.picke.presentation.share.share
-import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeLoadState
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeMutation
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeUiAction

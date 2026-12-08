@@ -11,11 +11,11 @@ import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.share.InstagramStoryBackground
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createBattleKakaoShareContent
 import com.picke.presentation.share.share
-import com.picke.presentation.ui.component.dialog.ShareChannel
 import com.picke.presentation.ui.vote.model.VoteMutation
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.ui.vote.model.VoteUiAction

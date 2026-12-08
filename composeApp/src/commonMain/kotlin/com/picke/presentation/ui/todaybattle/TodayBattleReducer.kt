@@ -1,6 +1,6 @@
 package com.picke.presentation.ui.todaybattle
 
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleMutation
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiAction
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiState

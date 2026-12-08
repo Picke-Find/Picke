@@ -1,7 +1,7 @@
 package com.picke.presentation.ui.todaybattle.model
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.picke.presentation.ui.component.dialog.ShareChannel
+import com.picke.presentation.share.ShareChannel
 
 sealed interface TodayBattleUiAction {
 

@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import com.picke.config.AppConfig
-import com.picke.presentation.ui.component.dialog.ShareChannel
 import kotlinx.coroutines.await
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
