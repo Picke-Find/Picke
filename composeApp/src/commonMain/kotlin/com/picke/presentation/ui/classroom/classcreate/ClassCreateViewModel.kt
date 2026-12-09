@@ -9,6 +9,7 @@ import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMethod
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMutation
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiAction
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiEvent
@@ -17,7 +18,6 @@ import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.classroom.model.toUiModel
 import com.picke.presentation.util.formatServerLocalDateTime
 import com.picke.presentation.util.parseServerLocalDateTime
-import kotlin.time.Clock
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +30,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 class ClassCreateViewModel(
     private val getMyClassTicketUseCase: GetMyClassTicketUseCase,
@@ -37,7 +38,8 @@ class ClassCreateViewModel(
     private val createClassUseCase: CreateClassUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ClassCreateUiState(deadline = currentMinute()))
+    private val _uiState =
+        MutableStateFlow(ClassCreateUiState(setting = ClassCreateSettingUiState(deadline = currentMinute())))
     val uiState: StateFlow<ClassCreateUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<ClassCreateUiEvent>(Channel.BUFFERED)
@@ -119,11 +121,13 @@ class ClassCreateViewModel(
     }
 
     private fun fetchRecommendedBattles(state: ClassCreateUiState) {
+        val condition = state.condition
+
         viewModelScope.launch {
             getClassBattleRecommendationsUseCase(
-                difficulty = state.selectedLevel.apiValue,
-                categories = state.selectedCategories.map { it.apiValue },
-                keyword = state.topic.trim().ifBlank { null }
+                difficulty = condition.selectedLevel.apiValue,
+                categories = condition.selectedCategories.map { it.apiValue },
+                keyword = condition.topic.trim().ifBlank { null }
             ).onSuccess { recommendations ->
                 val battles = recommendations.map { it.toUiModel() }
                 _uiState.update { reduce(it, ClassCreateMutation.BattlesLoaded(battles)) }
@@ -141,12 +145,13 @@ class ClassCreateViewModel(
     }
 
     private fun createClass(state: ClassCreateUiState) {
-        val deadline = if (state.isDeadlineEnabled) state.deadline else null
-        val ticketEndDate = state.ticketEndDate
+        val setting = state.setting
+        val deadline = if (setting.isDeadlineEnabled) setting.deadline else null
+        val ticketEndDate = setting.ticketEndDate
         val isDeadlinePassed = deadline != null && deadline < currentMinute()
         val isAfterTicketEnd =
             deadline != null && ticketEndDate != null && deadline.date > ticketEndDate
-        val isClassNameInvalid = state.className.isBlank()
+        val isClassNameInvalid = setting.className.isBlank()
         val isDeadlineOutOfRange = isDeadlinePassed || isAfterTicketEnd
 
         if (isClassNameInvalid || isDeadlineOutOfRange) {
@@ -160,12 +165,12 @@ class ClassCreateViewModel(
 
         viewModelScope.launch {
             createClassUseCase(
-                name = state.className.trim(),
-                battleId = state.selectedBattleId,
+                name = setting.className.trim(),
+                battleId = state.selection.selectedBattleId,
                 topicVersionId = null,
                 deadline = deadline?.let(::formatServerLocalDateTime),
-                commentRequired = state.isCommentRequired,
-                ownerParticipates = state.isOperatorParticipating
+                commentRequired = setting.isCommentRequired,
+                ownerParticipates = setting.isOperatorParticipating
             ).onSuccess { classDetail ->
                 sendEvent(ClassCreateUiEvent.NavigateToClassShare(classDetail.classId))
             }.onFailure { exception ->

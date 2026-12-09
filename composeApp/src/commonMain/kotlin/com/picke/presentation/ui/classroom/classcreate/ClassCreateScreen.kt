@@ -23,7 +23,10 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.picke.presentation.ui.classroom.classcreate.component.ClassMethodGuideSheet
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateConditionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSelectionUiState
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiAction
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiEvent
@@ -185,15 +188,13 @@ private fun ClassCreateContent(
 
                 ClassCreateStep.CONDITION -> {
                     ClassCreateConditionStep(
-                        topic = uiState.topic,
+                        state = uiState.condition,
                         onTopicChange = { topic ->
                             onAction(ClassCreateUiAction.TopicChange(topic))
                         },
-                        selectedLevel = uiState.selectedLevel,
                         onLevelSelect = { level ->
                             onAction(ClassCreateUiAction.LevelSelect(level))
                         },
-                        selectedCategories = uiState.selectedCategories,
                         onCategorySelect = { category ->
                             onAction(ClassCreateUiAction.CategorySelect(category))
                         }
@@ -202,41 +203,34 @@ private fun ClassCreateContent(
 
                 ClassCreateStep.SELECTION -> {
                     ClassCreateSelectionStep(
-                        conditions = uiState.conditionLabels(),
+                        state = uiState.selection,
+                        conditions = uiState.condition.labels(),
+                        isLoading = uiState.isSelectionLoading,
+                        isEmpty = uiState.isRecommendationEmpty,
                         onEditConditionClick = { onAction(ClassCreateUiAction.EditConditionClick) },
-                        battles = uiState.battles,
-                        selectedBattleId = uiState.selectedBattleId,
                         onBattleSelect = { battleId ->
                             onAction(ClassCreateUiAction.BattleSelect(battleId))
                         },
                         onBattlePreviewClick = { battleId ->
                             onAction(ClassCreateUiAction.BattlePreviewClick(battleId))
-                        },
-                        isLoading = uiState.isSelectionLoading,
-                        isEmpty = uiState.isRecommendationEmpty
+                        }
                     )
                 }
 
                 ClassCreateStep.SETTING -> {
                     ClassCreateSettingStep(
-                        className = uiState.className,
+                        state = uiState.setting,
+                        selectedBattle = uiState.selection.selectedBattle,
                         onClassNameChange = { name ->
                             onAction(ClassCreateUiAction.ClassNameChange(name))
                         },
-                        isClassNameInvalid = uiState.isClassNameInvalid,
-                        isDeadlineEnabled = uiState.isDeadlineEnabled,
                         onDeadlineToggle = { isEnabled ->
                             onAction(ClassCreateUiAction.DeadlineToggle(isEnabled))
                         },
-                        deadline = uiState.deadline,
                         onDeadlineClick = { onAction(ClassCreateUiAction.DeadlineFieldClick) },
-                        isDeadlineOutOfRange = uiState.isDeadlineOutOfRange,
-                        selectedBattle = uiState.selectedBattle,
-                        isCommentRequired = uiState.isCommentRequired,
                         onCommentRequiredToggle = { isRequired ->
                             onAction(ClassCreateUiAction.CommentRequiredToggle(isRequired))
                         },
-                        isOperatorParticipating = uiState.isOperatorParticipating,
                         onOperatorParticipationToggle = { isParticipating ->
                             onAction(ClassCreateUiAction.OperatorParticipationToggle(isParticipating))
                         }
@@ -253,9 +247,9 @@ private fun ClassCreateContent(
         )
     }
 
-    if (uiState.isDeadlineSheetVisible) {
+    if (uiState.setting.isDeadlineSheetVisible) {
         ClassDeadlineSheet(
-            deadline = uiState.deadline,
+            deadline = uiState.setting.deadline,
             onConfirm = { selected -> onAction(ClassCreateUiAction.DeadlineConfirm(selected)) },
             onDismiss = { onAction(ClassCreateUiAction.DeadlineSheetDismiss) }
         )
@@ -272,7 +266,7 @@ private fun ClassCreateContent(
 }
 
 @Composable
-private fun ClassCreateUiState.conditionLabels(): List<String> {
+private fun ClassCreateConditionUiState.labels(): List<String> {
     val topicLabels = listOf(topic.trim()).filter { it.isNotEmpty() }
     val levelLabel = stringResource(selectedLevel.labelRes)
     val categoryLabels = selectedCategories.map { stringResource(it.labelRes) }
@@ -318,7 +312,9 @@ private fun ClassCreateDialog.messageRes(): StringResource = when (this) {
 private fun ClassCreateContentPreview() {
     PickeTheme {
         ClassCreateContent(
-            uiState = ClassCreateUiState(deadline = DummyData.dummyClassDeadline),
+            uiState = ClassCreateUiState(
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
+            ),
             onAction = {}
         )
     }
@@ -331,7 +327,7 @@ private fun ClassCreateContentConditionPreview() {
         ClassCreateContent(
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.CONDITION,
-                deadline = DummyData.dummyClassDeadline
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
             ),
             onAction = {}
         )
@@ -347,9 +343,11 @@ private fun ClassCreateContentSelectionPreview() {
         ClassCreateContent(
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.SELECTION,
-                battles = battles,
-                selectedBattleId = battles.first().battleId,
-                deadline = DummyData.dummyClassDeadline
+                selection = ClassCreateSelectionUiState(
+                    battles = battles,
+                    selectedBattleId = battles.first().battleId
+                ),
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
             ),
             onAction = {}
         )
@@ -365,9 +363,11 @@ private fun ClassCreateContentSettingPreview() {
         ClassCreateContent(
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.SETTING,
-                battles = listOf(battle),
-                selectedBattleId = battle.battleId,
-                deadline = DummyData.dummyClassDeadline
+                selection = ClassCreateSelectionUiState(
+                    battles = listOf(battle),
+                    selectedBattleId = battle.battleId
+                ),
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
             ),
             onAction = {}
         )
@@ -381,7 +381,7 @@ private fun ClassCreateContentDialogPreview() {
         ClassCreateContent(
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.CONDITION,
-                deadline = DummyData.dummyClassDeadline,
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline),
                 dialog = ClassCreateDialog.BATTLE_SEARCH_FAILED
             ),
             onAction = {}

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.classroom.classcreate.component.ClassBattleCardSkeleton
 import com.picke.presentation.ui.classroom.classcreate.component.ClassSelectedConditionRow
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSelectionUiState
 import com.picke.presentation.ui.classroom.component.ClassBattleCard
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.component.PickeEmptyState
@@ -28,14 +29,13 @@ private const val SKELETON_COUNT = 3
 
 @Composable
 internal fun ClassCreateSelectionStep(
+    state: ClassCreateSelectionUiState,
     conditions: List<String>,
-    onEditConditionClick: () -> Unit,
-    battles: List<ClassBattleUiModel>,
-    selectedBattleId: Long?,
-    onBattleSelect: (Long) -> Unit,
-    onBattlePreviewClick: (Long) -> Unit,
     isLoading: Boolean,
     isEmpty: Boolean,
+    onEditConditionClick: () -> Unit,
+    onBattleSelect: (Long) -> Unit,
+    onBattlePreviewClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -46,8 +46,8 @@ internal fun ClassCreateSelectionStep(
 
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
         ClassCreateResultSection(
-            battles = battles,
-            selectedBattleId = selectedBattleId,
+            battles = state.battles,
+            selectedBattleId = state.selectedBattleId,
             onBattleSelect = onBattleSelect,
             onBattlePreviewClick = onBattlePreviewClick,
             isLoading = isLoading,
@@ -115,14 +115,16 @@ private fun ClassCreateSelectionStepPreview() {
 
     PickeTheme {
         ClassCreateSelectionStep(
+            state = ClassCreateSelectionUiState(
+                battles = listOf(battle, battle.copy(battleId = 102L)),
+                selectedBattleId = battle.battleId
+            ),
             conditions = listOf("촉법소년", "초급", "사회"),
-            onEditConditionClick = {},
-            battles = listOf(battle, battle.copy(battleId = 102L)),
-            selectedBattleId = battle.battleId,
-            onBattleSelect = {},
-            onBattlePreviewClick = {},
             isLoading = false,
             isEmpty = false,
+            onEditConditionClick = {},
+            onBattleSelect = {},
+            onBattlePreviewClick = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
     }
@@ -133,14 +135,13 @@ private fun ClassCreateSelectionStepPreview() {
 private fun ClassCreateSelectionStepLoadingPreview() {
     PickeTheme {
         ClassCreateSelectionStep(
+            state = ClassCreateSelectionUiState(),
             conditions = listOf("초급", "사회"),
-            onEditConditionClick = {},
-            battles = emptyList(),
-            selectedBattleId = null,
-            onBattleSelect = {},
-            onBattlePreviewClick = {},
             isLoading = true,
             isEmpty = false,
+            onEditConditionClick = {},
+            onBattleSelect = {},
+            onBattlePreviewClick = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
     }
@@ -151,14 +152,13 @@ private fun ClassCreateSelectionStepLoadingPreview() {
 private fun ClassCreateSelectionStepEmptyPreview() {
     PickeTheme {
         ClassCreateSelectionStep(
+            state = ClassCreateSelectionUiState(),
             conditions = listOf("초급", "사회"),
-            onEditConditionClick = {},
-            battles = emptyList(),
-            selectedBattleId = null,
-            onBattleSelect = {},
-            onBattlePreviewClick = {},
             isLoading = false,
             isEmpty = true,
+            onEditConditionClick = {},
+            onBattleSelect = {},
+            onBattlePreviewClick = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
     }

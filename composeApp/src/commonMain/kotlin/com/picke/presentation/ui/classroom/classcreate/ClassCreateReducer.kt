@@ -1,7 +1,10 @@
 package com.picke.presentation.ui.classroom.classcreate
 
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCategory
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateConditionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMutation
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSelectionUiState
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiAction
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiState
@@ -20,8 +23,7 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
             state.nextStep == ClassCreateStep.SELECTION -> {
                 state.copy(
                     step = ClassCreateStep.SELECTION,
-                    battles = emptyList(),
-                    selectedBattleId = null,
+                    selection = ClassCreateSelectionUiState(),
                     isRequesting = true
                 )
             }
@@ -35,8 +37,69 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
 
         is ClassCreateUiAction.GuideClick -> state.copy(guideMethod = action.method)
 
+        is ClassCreateUiAction.ConditionAction -> {
+            state.copy(condition = reduceCondition(state.condition, action))
+        }
+
+        ClassCreateUiAction.EditConditionClick -> state.copy(step = ClassCreateStep.CONDITION)
+
+        is ClassCreateUiAction.BattleSelect -> {
+            state.copy(selection = state.selection.copy(selectedBattleId = action.battleId))
+        }
+
+        is ClassCreateUiAction.SettingAction -> {
+            state.copy(setting = reduceSetting(state.setting, action))
+        }
+
+        ClassCreateUiAction.GuideSheetDismiss -> state.copy(guideMethod = null)
+
+        ClassCreateUiAction.DialogDismiss -> state.copy(dialog = null)
+    }
+
+internal fun reduce(state: ClassCreateUiState, mutation: ClassCreateMutation): ClassCreateUiState {
+    val reduced = when (mutation) {
+        is ClassCreateMutation.RequestFailed -> {
+            state.copy(
+                step = if (state.isSelectionEmpty) ClassCreateStep.CONDITION else state.step,
+                dialog = mutation.dialog
+            )
+        }
+
+        is ClassCreateMutation.TicketEndDateLoaded -> {
+            state.copy(setting = state.setting.copy(ticketEndDate = mutation.ticketEndDate))
+        }
+
+        is ClassCreateMutation.BattlesLoaded -> {
+            state.copy(selection = state.selection.copy(battles = mutation.battles))
+        }
+
+        is ClassCreateMutation.SettingInvalid -> {
+            val setting = state.setting.copy(
+                isClassNameInvalid = mutation.isClassNameInvalid,
+                isDeadlineOutOfRange = mutation.isDeadlineOutOfRange
+            )
+            state.copy(setting = setting)
+        }
+
+        is ClassCreateMutation.DeadlineReset -> {
+            val setting = state.setting.copy(
+                deadline = mutation.deadline,
+                isDeadlineOutOfRange = false
+            )
+            state.copy(setting = setting)
+        }
+    }
+
+    return if (mutation is ClassCreateMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}
+
+private fun reduceCondition(
+    state: ClassCreateConditionUiState,
+    action: ClassCreateUiAction.ConditionAction
+): ClassCreateConditionUiState =
+    when (action) {
         is ClassCreateUiAction.TopicChange -> {
-            state.copy(topic = action.topic.take(ClassCreateUiState.TOPIC_MAX_LENGTH))
+            state.copy(topic = action.topic.take(ClassCreateConditionUiState.TOPIC_MAX_LENGTH))
         }
 
         is ClassCreateUiAction.LevelSelect -> state.copy(selectedLevel = action.level)
@@ -44,11 +107,13 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
         is ClassCreateUiAction.CategorySelect -> {
             state.copy(selectedCategories = state.selectedCategories.toggle(action.category))
         }
+    }
 
-        ClassCreateUiAction.EditConditionClick -> state.copy(step = ClassCreateStep.CONDITION)
-
-        is ClassCreateUiAction.BattleSelect -> state.copy(selectedBattleId = action.battleId)
-
+private fun reduceSetting(
+    state: ClassCreateSettingUiState,
+    action: ClassCreateUiAction.SettingAction
+): ClassCreateSettingUiState =
+    when (action) {
         is ClassCreateUiAction.ClassNameChange -> {
             state.copy(className = action.name, isClassNameInvalid = false)
         }
@@ -69,8 +134,6 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
             state.copy(isOperatorParticipating = action.isParticipating)
         }
 
-        ClassCreateUiAction.GuideSheetDismiss -> state.copy(guideMethod = null)
-
         is ClassCreateUiAction.DeadlineConfirm -> {
             state.copy(
                 deadline = action.deadline,
@@ -80,37 +143,7 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
         }
 
         ClassCreateUiAction.DeadlineSheetDismiss -> state.copy(isDeadlineSheetVisible = false)
-
-        ClassCreateUiAction.DialogDismiss -> state.copy(dialog = null)
     }
-
-internal fun reduce(state: ClassCreateUiState, mutation: ClassCreateMutation): ClassCreateUiState {
-    val reduced = when (mutation) {
-        is ClassCreateMutation.RequestFailed -> {
-            state.copy(
-                step = if (state.isSelectionEmpty) ClassCreateStep.CONDITION else state.step,
-                dialog = mutation.dialog
-            )
-        }
-
-        is ClassCreateMutation.TicketEndDateLoaded -> state.copy(ticketEndDate = mutation.ticketEndDate)
-
-        is ClassCreateMutation.BattlesLoaded -> state.copy(battles = mutation.battles)
-
-        is ClassCreateMutation.SettingInvalid -> {
-            state.copy(
-                isClassNameInvalid = mutation.isClassNameInvalid,
-                isDeadlineOutOfRange = mutation.isDeadlineOutOfRange
-            )
-        }
-
-        is ClassCreateMutation.DeadlineReset -> {
-            state.copy(deadline = mutation.deadline, isDeadlineOutOfRange = false)
-        }
-    }
-
-    return if (mutation is ClassCreateMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
-}
 
 private fun List<ClassCategory>.toggle(category: ClassCategory): List<ClassCategory> =
     when {

@@ -10,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.classroom.classcreate.component.ClassCategoryGrid
 import com.picke.presentation.ui.classroom.classcreate.component.ClassLevelTab
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCategory
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateConditionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassLevel
 import com.picke.presentation.ui.classroom.component.ClassTitledBlock
 import com.picke.presentation.ui.component.PickeTextField
@@ -25,11 +26,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ClassCreateConditionStep(
-    topic: String,
+    state: ClassCreateConditionUiState,
     onTopicChange: (String) -> Unit,
-    selectedLevel: ClassLevel,
     onLevelSelect: (ClassLevel) -> Unit,
-    selectedCategories: List<ClassCategory>,
     onCategorySelect: (ClassCategory) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -45,7 +44,7 @@ internal fun ClassCreateConditionStep(
             titleStyle = titleStyle
         ) {
             PickeTextField(
-                value = topic,
+                value = state.topic,
                 onValueChange = onTopicChange,
                 minHeight = ComponentNumberTokens.inputTextfieldHeight,
                 textStyle = PickeTheme.typography.bodyXsMedium,
@@ -64,7 +63,7 @@ internal fun ClassCreateConditionStep(
         ) {
             ClassLevelTab(
                 labels = ClassLevel.entries.map { stringResource(it.labelRes) },
-                selectedIndex = selectedLevel.ordinal,
+                selectedIndex = state.selectedLevel.ordinal,
                 onSelect = { index -> onLevelSelect(ClassLevel.entries[index]) }
             )
         }
@@ -75,7 +74,7 @@ internal fun ClassCreateConditionStep(
             titleStyle = titleStyle
         ) {
             ClassCategoryGrid(
-                selectedCategories = selectedCategories,
+                selectedCategories = state.selectedCategories,
                 onCategorySelect = onCategorySelect
             )
         }
@@ -87,11 +86,11 @@ internal fun ClassCreateConditionStep(
 private fun ClassCreateConditionStepPreview() {
     PickeTheme {
         ClassCreateConditionStep(
-            topic = "",
+            state = ClassCreateConditionUiState(
+                selectedCategories = listOf(ClassCategory.PHILOSOPHY, ClassCategory.SCIENCE)
+            ),
             onTopicChange = {},
-            selectedLevel = ClassLevel.BEGINNER,
             onLevelSelect = {},
-            selectedCategories = listOf(ClassCategory.PHILOSOPHY, ClassCategory.SCIENCE),
             onCategorySelect = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.picke.presentation.ui.classroom.classcreate.component.ClassSettingToggle
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
 import com.picke.presentation.ui.classroom.component.ClassBattleCard
 import com.picke.presentation.ui.classroom.component.ClassDeadlineField
 import com.picke.presentation.ui.classroom.component.ClassSettingErrorText
@@ -40,18 +41,12 @@ private object ClassCreateSettingStepDimens {
 
 @Composable
 internal fun ClassCreateSettingStep(
-    className: String,
-    onClassNameChange: (String) -> Unit,
-    isClassNameInvalid: Boolean,
-    isDeadlineEnabled: Boolean,
-    onDeadlineToggle: (Boolean) -> Unit,
-    deadline: LocalDateTime,
-    onDeadlineClick: () -> Unit,
-    isDeadlineOutOfRange: Boolean,
+    state: ClassCreateSettingUiState,
     selectedBattle: ClassBattleUiModel?,
-    isCommentRequired: Boolean,
+    onClassNameChange: (String) -> Unit,
+    onDeadlineToggle: (Boolean) -> Unit,
+    onDeadlineClick: () -> Unit,
     onCommentRequiredToggle: (Boolean) -> Unit,
-    isOperatorParticipating: Boolean,
     onOperatorParticipationToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -60,17 +55,17 @@ internal fun ClassCreateSettingStep(
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)
     ) {
         ClassCreateNameSection(
-            className = className,
+            className = state.className,
             onClassNameChange = onClassNameChange,
-            isClassNameInvalid = isClassNameInvalid
+            isClassNameInvalid = state.isClassNameInvalid
         )
 
         ClassCreateDeadlineSection(
-            isDeadlineEnabled = isDeadlineEnabled,
+            isDeadlineEnabled = state.isDeadlineEnabled,
             onDeadlineToggle = onDeadlineToggle,
-            deadline = deadline,
+            deadline = state.deadline,
             onDeadlineClick = onDeadlineClick,
-            isDeadlineOutOfRange = isDeadlineOutOfRange
+            isDeadlineOutOfRange = state.isDeadlineOutOfRange
         )
 
         if (selectedBattle != null) {
@@ -80,9 +75,9 @@ internal fun ClassCreateSettingStep(
         }
 
         ClassCreateOptionSection(
-            isCommentRequired = isCommentRequired,
+            isCommentRequired = state.isCommentRequired,
             onCommentRequiredToggle = onCommentRequiredToggle,
-            isOperatorParticipating = isOperatorParticipating,
+            isOperatorParticipating = state.isOperatorParticipating,
             onOperatorParticipationToggle = onOperatorParticipationToggle
         )
     }
@@ -189,18 +184,12 @@ private fun ClassCreateOptionSection(
 private fun ClassCreateSettingStepPreview() {
     PickeTheme {
         ClassCreateSettingStep(
-            className = "",
-            onClassNameChange = {},
-            isClassNameInvalid = false,
-            isDeadlineEnabled = true,
-            onDeadlineToggle = {},
-            deadline = DummyData.dummyClassDeadline,
-            onDeadlineClick = {},
-            isDeadlineOutOfRange = false,
+            state = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline),
             selectedBattle = DummyData.dummyClassBattles.first(),
-            isCommentRequired = false,
+            onClassNameChange = {},
+            onDeadlineToggle = {},
+            onDeadlineClick = {},
             onCommentRequiredToggle = {},
-            isOperatorParticipating = false,
             onOperatorParticipationToggle = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
@@ -212,18 +201,18 @@ private fun ClassCreateSettingStepPreview() {
 private fun ClassCreateSettingStepDeadlineOffPreview() {
     PickeTheme {
         ClassCreateSettingStep(
-            className = "2학년 3반 1학기 토론",
-            onClassNameChange = {},
-            isClassNameInvalid = false,
-            isDeadlineEnabled = false,
-            onDeadlineToggle = {},
-            deadline = DummyData.dummyClassDeadline,
-            onDeadlineClick = {},
-            isDeadlineOutOfRange = false,
+            state = ClassCreateSettingUiState(
+                className = "2학년 3반 1학기 토론",
+                isDeadlineEnabled = false,
+                deadline = DummyData.dummyClassDeadline,
+                isCommentRequired = true,
+                isOperatorParticipating = true
+            ),
             selectedBattle = DummyData.dummyClassBattles.first(),
-            isCommentRequired = true,
+            onClassNameChange = {},
+            onDeadlineToggle = {},
+            onDeadlineClick = {},
             onCommentRequiredToggle = {},
-            isOperatorParticipating = true,
             onOperatorParticipationToggle = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
@@ -235,18 +224,17 @@ private fun ClassCreateSettingStepDeadlineOffPreview() {
 private fun ClassCreateSettingStepErrorPreview() {
     PickeTheme {
         ClassCreateSettingStep(
-            className = " ",
-            onClassNameChange = {},
-            isClassNameInvalid = true,
-            isDeadlineEnabled = true,
-            onDeadlineToggle = {},
-            deadline = DummyData.dummyClassDeadline,
-            onDeadlineClick = {},
-            isDeadlineOutOfRange = true,
+            state = ClassCreateSettingUiState(
+                className = " ",
+                isClassNameInvalid = true,
+                deadline = DummyData.dummyClassDeadline,
+                isDeadlineOutOfRange = true
+            ),
             selectedBattle = DummyData.dummyClassBattles.first(),
-            isCommentRequired = false,
+            onClassNameChange = {},
+            onDeadlineToggle = {},
+            onDeadlineClick = {},
             onCommentRequiredToggle = {},
-            isOperatorParticipating = false,
             onOperatorParticipationToggle = {},
             modifier = Modifier.padding(SpacingTokens.s16)
         )
