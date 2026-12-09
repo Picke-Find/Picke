@@ -58,6 +58,10 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+private object ClassEditScreenDimens {
+    val blockSpacing = 7.dp
+}
+
 @Composable
 fun ClassEditScreen(
     onNavigateBack: () -> Unit,
@@ -174,7 +178,7 @@ private fun ClassEditFormSection(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)
+        verticalArrangement = Arrangement.spacedBy(ClassEditScreenDimens.blockSpacing)
     ) {
         ClassTitledBlock(
             title = stringResource(Res.string.class_setting_name_label),
