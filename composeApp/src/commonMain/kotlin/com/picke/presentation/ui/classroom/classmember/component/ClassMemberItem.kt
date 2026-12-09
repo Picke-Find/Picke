@@ -1,0 +1,77 @@
+package com.picke.presentation.ui.classroom.classmember.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
+import com.picke.presentation.ui.component.PickeBadge
+import com.picke.presentation.ui.component.ProfileImage
+import com.picke.presentation.ui.theme.PickeTheme
+import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
+import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
+import com.picke.resources.Res
+import com.picke.resources.class_member_me
+import com.picke.resources.class_member_operator
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ClassMemberItem(
+    member: ClassMemberUiModel,
+    modifier: Modifier = Modifier
+) {
+    val badgeText = when {
+        member.isOperator -> stringResource(Res.string.class_member_operator)
+        member.isMe -> stringResource(Res.string.class_member_me)
+        else -> null
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = SpacingTokens.s16),
+        horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProfileImage(
+            imageUrl = member.imageUrl,
+            size = ComponentNumberTokens.avatarSm
+        )
+
+        Text(
+            text = member.name,
+            modifier = Modifier.weight(1f),
+            color = PickeTheme.colors.cardBaseTextTitle,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            style = PickeTheme.typography.bodyLgMedium
+        )
+
+        if (badgeText != null) {
+            PickeBadge(
+                text = badgeText,
+                horizontalPadding = SpacingTokens.s4
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ClassMemberItemPreview() {
+    PickeTheme {
+        Column(modifier = Modifier.padding(horizontal = SpacingTokens.s16)) {
+            DummyData.dummyClassMembers.forEach { member ->
+                ClassMemberItem(member = member)
+            }
+        }
+    }
+}

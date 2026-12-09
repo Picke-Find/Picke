@@ -2,14 +2,18 @@ package com.picke.presentation.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +26,10 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.resources.Res
+import com.picke.resources.ic_search
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun PickeTextField(
@@ -32,6 +40,7 @@ fun PickeTextField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     isError: Boolean = false,
+    leadingIcon: DrawableResource? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     contentPadding: PaddingValues = PaddingValues(
         horizontal = SpacingTokens.s8,
@@ -58,24 +67,38 @@ fun PickeTextField(
             .padding(contentPadding),
         contentAlignment = Alignment.CenterStart
     ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = textStyle.copy(color = textColor),
-            keyboardOptions = keyboardOptions,
-            singleLine = true,
-            cursorBrush = SolidColor(textColor)
-        ) { innerTextField ->
-            if (value.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    color = placeholderColor,
-                    style = textStyle
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    painter = painterResource(leadingIcon),
+                    contentDescription = null,
+                    modifier = Modifier.size(ComponentNumberTokens.iconMd),
+                    tint = textColor
                 )
             }
 
-            innerTextField()
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = textStyle.copy(color = textColor),
+                keyboardOptions = keyboardOptions,
+                singleLine = true,
+                cursorBrush = SolidColor(textColor)
+            ) { innerTextField ->
+                if (value.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        color = placeholderColor,
+                        style = textStyle
+                    )
+                }
+
+                innerTextField()
+            }
         }
     }
 }
@@ -103,6 +126,21 @@ private fun PickeTextFieldFilledPreview() {
             onValueChange = {},
             minHeight = ComponentNumberTokens.inputTextfieldHeight,
             textStyle = PickeTheme.typography.bodyLgMedium
+        )
+    }
+}
+
+@Preview(name = "앞 아이콘", showBackground = true)
+@Composable
+private fun PickeTextFieldLeadingIconPreview() {
+    PickeTheme {
+        PickeTextField(
+            value = "",
+            onValueChange = {},
+            minHeight = ComponentNumberTokens.inputTextfieldHeight,
+            textStyle = PickeTheme.typography.bodyXsMedium,
+            placeholder = "이름을 입력해주세요.",
+            leadingIcon = Res.drawable.ic_search
         )
     }
 }

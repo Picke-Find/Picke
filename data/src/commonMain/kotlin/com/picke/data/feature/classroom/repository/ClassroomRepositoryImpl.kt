@@ -126,8 +126,11 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getClassMembers(classId: Long): Result<List<ClassMemberBoard>> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassMembers(classId: Long): Result<List<ClassMemberBoard>> = apiCall {
+        classroomApi.getClassMembers(classId)
+            .toResult("클래스 멤버를 불러오지 못했습니다.")
+            .map { members -> members.map { it.toDomainModel() } }
+    }
 
     override suspend fun updateMyDisplayName(
         classId: Long,

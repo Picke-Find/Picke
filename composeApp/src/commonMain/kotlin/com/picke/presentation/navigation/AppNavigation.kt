@@ -106,6 +106,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToClassDetail = { classId ->
                 navController.navigate(AppRoute.ClassDetail(classId))
             },
+            onNavigateToClassMember = { classId ->
+                navController.navigate(AppRoute.ClassMember(classId))
+            },
             onNavigateToClassShare = { classId ->
                 navController.navigate(AppRoute.ClassShare(classId))
             },

@@ -5,6 +5,7 @@ import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
+import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.classroom.myclass.model.MyClassUiModel
@@ -608,6 +609,33 @@ object DummyData {
     )
 
     const val dummyClassCode = "PK7M2Q"
+
+    val dummyClassMembers = listOf(
+        ClassMemberUiModel(
+            memberId = 1L,
+            name = "김선생",
+            imageUrl = null,
+            isOperator = true,
+            isMe = false,
+            isParticipating = true
+        ),
+        ClassMemberUiModel(
+            memberId = 2L,
+            name = "생각하는 올빼미",
+            imageUrl = null,
+            isOperator = false,
+            isMe = true,
+            isParticipating = true
+        ),
+        ClassMemberUiModel(
+            memberId = 3L,
+            name = "논리적인 여우",
+            imageUrl = null,
+            isOperator = false,
+            isMe = false,
+            isParticipating = true
+        )
+    )
 
     val dummyClassBattles = listOf(
         ClassBattleUiModel(

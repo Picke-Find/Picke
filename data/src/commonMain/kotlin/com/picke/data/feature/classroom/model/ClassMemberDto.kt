@@ -2,6 +2,7 @@ package com.picke.data.feature.classroom.model
 
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.classroom.model.ClassJoinPreviewBoard
+import com.picke.domain.feature.classroom.model.ClassMemberBoard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -21,6 +22,17 @@ data class ClassJoinPreviewResponseDto(
     val closeAt: String?
 )
 
+@Serializable
+data class ClassMemberResponseDto(
+    val memberId: Long,
+    val displayName: String,
+    val role: String,
+    val characterUrl: String?,
+    val me: Boolean,
+    val joinedAt: String,
+    val participating: Boolean
+)
+
 fun ClassJoinPreviewResponseDto.toDomainModel(): ClassJoinPreviewBoard =
     ClassJoinPreviewBoard(
         inviteCode = inviteCode,
@@ -30,4 +42,15 @@ fun ClassJoinPreviewResponseDto.toDomainModel(): ClassJoinPreviewBoard =
         memberCount = memberCount,
         capacity = capacity,
         closeAt = closeAt.requireField("ClassJoinPreviewResponseDto.closeAt")
+    )
+
+fun ClassMemberResponseDto.toDomainModel(): ClassMemberBoard =
+    ClassMemberBoard(
+        memberId = memberId,
+        displayName = displayName,
+        role = role,
+        characterUrl = characterUrl,
+        me = me,
+        joinedAt = joinedAt,
+        participating = participating
     )

@@ -10,6 +10,7 @@ private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapO
     AppRoute.Explore::class to BottomNavItem.Explore,
     AppRoute.MyClass::class to BottomNavItem.Class,
     AppRoute.ClassDetail::class to BottomNavItem.Class,
+    AppRoute.ClassMember::class to BottomNavItem.Class,
     AppRoute.My::class to BottomNavItem.My,
     AppRoute.Setting::class to BottomNavItem.My,
     AppRoute.SettingAlarm::class to BottomNavItem.My,

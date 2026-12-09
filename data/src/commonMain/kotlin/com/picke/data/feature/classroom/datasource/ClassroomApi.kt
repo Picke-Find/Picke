@@ -5,6 +5,7 @@ import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -59,6 +60,9 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun getClassMembers(classId: Long): BaseResponse<List<ClassMemberResponseDto>> =
+        httpClient.get("api/v1/classes/$classId/members").body()
 
     suspend fun leaveClass(classId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/me").body()

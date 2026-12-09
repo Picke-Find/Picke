@@ -61,6 +61,10 @@ class ClassDetailViewModel(
 
             ClassDetailUiAction.BackClick -> sendEvent(ClassDetailUiEvent.NavigateBack)
 
+            ClassDetailUiAction.MemberClick -> {
+                sendEvent(ClassDetailUiEvent.NavigateToClassMember(classId))
+            }
+
             ClassDetailUiAction.ManageShareCodeClick -> {
                 sendEvent(ClassDetailUiEvent.NavigateToClassShare(classId))
             }

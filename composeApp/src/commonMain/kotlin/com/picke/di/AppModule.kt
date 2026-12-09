@@ -38,6 +38,7 @@ import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCa
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
 import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
@@ -88,6 +89,7 @@ import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
+import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
 import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
@@ -182,6 +184,7 @@ private val useCaseModule = module {
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { DeleteClassUseCase(get()) }
     factory { GetClassBattleUseCase(get()) }
+    factory { GetClassMembersUseCase(get()) }
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
     factory { GetMyClassesUseCase(get()) }
@@ -315,6 +318,13 @@ private val presentationModule = module {
         ClassJoinViewModel(
             previewClassJoinUseCase = get(),
             joinClassUseCase = get()
+        )
+    }
+    viewModel {
+        ClassMemberViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassMembersUseCase = get()
         )
     }
     viewModel { (contentSharer: ContentSharer) ->

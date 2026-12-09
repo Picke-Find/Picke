@@ -73,6 +73,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ClassDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassDetailViewModel = koinViewModel()
@@ -85,6 +86,8 @@ fun ClassDetailScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassDetailUiEvent.NavigateBack -> onNavigateBack()
+
+                is ClassDetailUiEvent.NavigateToClassMember -> onNavigateToClassMember(event.classId)
 
                 is ClassDetailUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
@@ -151,7 +154,7 @@ private fun ClassDetailContent(
                         activeMemberCount = classInfo.activeMemberCount,
                         deadline = classInfo.deadline,
                         isOwner = classInfo.isOwner,
-                        onMemberClick = {},
+                        onMemberClick = { onAction(ClassDetailUiAction.MemberClick) },
                         onDeadlineEditClick = {}
                     )
 
