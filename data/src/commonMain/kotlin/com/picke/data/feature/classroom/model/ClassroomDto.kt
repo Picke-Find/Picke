@@ -23,6 +23,12 @@ data class MyClassResponseDto(
 )
 
 @Serializable
+data class ClassUpdateRequestDto(
+    val name: String?,
+    val deadline: String?
+)
+
+@Serializable
 data class ClassDetailResponseDto(
     val classId: Long,
     val name: String,

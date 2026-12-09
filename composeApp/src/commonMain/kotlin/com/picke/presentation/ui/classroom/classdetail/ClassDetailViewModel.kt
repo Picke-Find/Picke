@@ -47,7 +47,7 @@ class ClassDetailViewModel(
 
     init {
         fetchClassDetail()
-        observeMemberRemoved()
+        observeClassChanges()
     }
 
     fun onAction(action: ClassDetailUiAction) {
@@ -66,6 +66,10 @@ class ClassDetailViewModel(
                 sendEvent(ClassDetailUiEvent.NavigateToClassMember(classId))
             }
 
+            ClassDetailUiAction.DeadlineEditClick, ClassDetailUiAction.ManageEditClick -> {
+                sendEvent(ClassDetailUiEvent.NavigateToClassEdit(classId))
+            }
+
             ClassDetailUiAction.ManageShareCodeClick -> {
                 sendEvent(ClassDetailUiEvent.NavigateToClassShare(classId))
             }
@@ -80,11 +84,26 @@ class ClassDetailViewModel(
         _uiEvent.trySend(event)
     }
 
-    private fun observeMemberRemoved() {
+    private fun observeClassChanges() {
         viewModelScope.launch {
             classChangeBus.changes.collect { change ->
-                if (change != ClassChange.MemberRemoved(classId)) return@collect
-                _uiState.update { reduce(it, ClassDetailMutation.MemberRemoved) }
+                if (change.classId != classId) return@collect
+
+                when (change) {
+                    is ClassChange.Deleted, is ClassChange.Left -> Unit
+
+                    is ClassChange.MemberRemoved -> {
+                        _uiState.update { reduce(it, ClassDetailMutation.MemberRemoved) }
+                    }
+
+                    is ClassChange.Updated -> {
+                        val mutation = ClassDetailMutation.ClassUpdated(
+                            title = change.title,
+                            deadline = change.deadline
+                        )
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
             }
         }
     }

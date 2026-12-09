@@ -51,6 +51,7 @@ private const val MY_CLASS_SKELETON_COUNT = 3
 fun MyClassScreen(
     onNavigateBack: () -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
+    onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyClassViewModel = koinViewModel()
@@ -65,6 +66,8 @@ fun MyClassScreen(
                 MyClassUiEvent.NavigateBack -> onNavigateBack()
 
                 is MyClassUiEvent.NavigateToClassDetail -> onNavigateToClassDetail(event.classId)
+
+                is MyClassUiEvent.NavigateToClassEdit -> onNavigateToClassEdit(event.classId)
 
                 is MyClassUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
@@ -172,7 +175,7 @@ private fun MyClassContent(
     if (managingClass != null && !isDialogVisible) {
         ClassManageSheet(
             isOwner = managingClass.isOwner,
-            onEditClick = {},
+            onEditClick = { onAction(MyClassUiAction.ManageEditClick) },
             onShareCodeClick = { onAction(MyClassUiAction.ManageShareCodeClick) },
             onDeleteClick = { onAction(MyClassUiAction.ManageDeleteClick) },
             onLeaveClick = { onAction(MyClassUiAction.ManageLeaveClick) },

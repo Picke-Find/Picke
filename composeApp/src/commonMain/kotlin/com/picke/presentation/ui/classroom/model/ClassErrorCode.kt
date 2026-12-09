@@ -1,6 +1,8 @@
 package com.picke.presentation.ui.classroom.model
 
 object ClassErrorCode {
+    const val CLASS_400_DEADLINE = "CLASS_400_DEADLINE"
+    const val CLASS_400_DEADLINE_EXT = "CLASS_400_DEADLINE_EXT"
     const val CLASS_403_REMOVED = "CLASS_403_REMOVED"
     const val CLASS_404_CODE = "CLASS_404_CODE"
     const val CLASS_409_CLOSED = "CLASS_409_CLOSED"

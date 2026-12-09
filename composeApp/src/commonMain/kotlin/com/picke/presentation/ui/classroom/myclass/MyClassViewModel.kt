@@ -53,6 +53,8 @@ class MyClassViewModel(
 
             is MyClassUiAction.ClassClick -> sendEvent(MyClassUiEvent.NavigateToClassDetail(action.classId))
 
+            MyClassUiAction.ManageEditClick -> navigateToClassEdit(state)
+
             MyClassUiAction.ManageShareCodeClick -> navigateToClassShare(state)
 
             MyClassUiAction.DeleteConfirm -> deleteClass(state)
@@ -80,6 +82,15 @@ class MyClassViewModel(
                     is ClassChange.MemberRemoved -> {
                         _uiState.update { reduce(it, MyClassMutation.MemberRemoved(change.classId)) }
                     }
+
+                    is ClassChange.Updated -> {
+                        val mutation = MyClassMutation.ClassUpdated(
+                            classId = change.classId,
+                            title = change.title,
+                            deadline = change.deadline
+                        )
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
             }
         }
@@ -97,6 +108,12 @@ class MyClassViewModel(
                     sendEvent(MyClassUiEvent.ShowLoadFailedToast)
                 }
         }
+    }
+
+    private fun navigateToClassEdit(state: MyClassUiState) {
+        val classId = state.managingClassId ?: return
+
+        sendEvent(MyClassUiEvent.NavigateToClassEdit(classId))
     }
 
     private fun navigateToClassShare(state: MyClassUiState) {

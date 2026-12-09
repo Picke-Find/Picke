@@ -8,6 +8,7 @@ import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
+import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
 import com.picke.domain.feature.classroom.model.ClassBattleRecommendationBoard
@@ -82,7 +83,12 @@ internal class ClassroomRepositoryImpl(
         classId: Long,
         name: String?,
         deadline: String?
-    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDetailBoard> = apiCall {
+        val request = ClassUpdateRequestDto(name = name, deadline = deadline)
+        classroomApi.updateClass(classId, request)
+            .toResult("클래스를 수정하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun deleteClass(classId: Long): Result<Unit> = apiCall {
         classroomApi.deleteClass(classId)

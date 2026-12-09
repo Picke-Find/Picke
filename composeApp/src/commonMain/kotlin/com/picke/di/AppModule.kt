@@ -47,6 +47,7 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
@@ -90,6 +91,7 @@ import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
+import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
@@ -188,6 +190,7 @@ private val useCaseModule = module {
     factory { GetClassBattleUseCase(get()) }
     factory { GetClassMembersUseCase(get()) }
     factory { RemoveMemberUseCase(get()) }
+    factory { UpdateClassUseCase(get()) }
     factory { UpdateMyDisplayNameUseCase(get()) }
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
@@ -315,6 +318,15 @@ private val presentationModule = module {
             getClassBattleUseCase = get(),
             deleteClassUseCase = get(),
             leaveClassUseCase = get(),
+            classChangeBus = get()
+        )
+    }
+    viewModel {
+        ClassEditViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            updateClassUseCase = get(),
             classChangeBus = get()
         )
     }

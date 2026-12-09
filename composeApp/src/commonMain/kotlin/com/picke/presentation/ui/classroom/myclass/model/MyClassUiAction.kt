@@ -14,6 +14,8 @@ sealed interface MyClassUiAction {
 
     data class MoreClick(val classId: Long) : StateOnly
 
+    data object ManageEditClick : MyClassUiAction
+
     data object ManageShareCodeClick : MyClassUiAction
 
     data object ManageDeleteClick : StateOnly

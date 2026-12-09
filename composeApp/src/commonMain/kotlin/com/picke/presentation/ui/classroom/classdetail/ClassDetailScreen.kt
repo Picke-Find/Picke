@@ -73,6 +73,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ClassDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -88,6 +89,8 @@ fun ClassDetailScreen(
                 ClassDetailUiEvent.NavigateBack -> onNavigateBack()
 
                 is ClassDetailUiEvent.NavigateToClassMember -> onNavigateToClassMember(event.classId)
+
+                is ClassDetailUiEvent.NavigateToClassEdit -> onNavigateToClassEdit(event.classId)
 
                 is ClassDetailUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
@@ -155,7 +158,7 @@ private fun ClassDetailContent(
                         deadline = classInfo.deadline,
                         isOwner = classInfo.isOwner,
                         onMemberClick = { onAction(ClassDetailUiAction.MemberClick) },
-                        onDeadlineEditClick = {}
+                        onDeadlineEditClick = { onAction(ClassDetailUiAction.DeadlineEditClick) }
                     )
 
                     uiState.battle?.let { battle ->
@@ -184,7 +187,7 @@ private fun ClassDetailContent(
     if (uiState.isManageSheetVisible && classInfo != null) {
         ClassManageSheet(
             isOwner = classInfo.isOwner,
-            onEditClick = {},
+            onEditClick = { onAction(ClassDetailUiAction.ManageEditClick) },
             onShareCodeClick = { onAction(ClassDetailUiAction.ManageShareCodeClick) },
             onDeleteClick = { onAction(ClassDetailUiAction.ManageDeleteClick) },
             onLeaveClick = { onAction(ClassDetailUiAction.ManageLeaveClick) },

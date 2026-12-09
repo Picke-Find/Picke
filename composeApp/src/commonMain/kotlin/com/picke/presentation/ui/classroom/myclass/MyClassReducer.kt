@@ -12,6 +12,8 @@ internal fun reduce(state: MyClassUiState, action: MyClassUiAction): MyClassUiSt
 
         is MyClassUiAction.MoreClick -> state.copy(managingClassId = action.classId)
 
+        MyClassUiAction.ManageEditClick -> state.copy(managingClassId = null)
+
         MyClassUiAction.ManageShareCodeClick -> state.copy(managingClassId = null)
 
         MyClassUiAction.ManageDeleteClick -> state.copy(isDeleteDialogVisible = true)
@@ -65,6 +67,15 @@ internal fun reduce(state: MyClassUiState, mutation: MyClassMutation): MyClassUi
                     if (classItem.id != mutation.classId) return@map classItem
                     val memberCount = classItem.activeMemberCount - 1
                     classItem.copy(activeMemberCount = memberCount)
+                }
+            )
+        }
+
+        is MyClassMutation.ClassUpdated -> {
+            state.copy(
+                classes = state.classes?.map { classItem ->
+                    if (classItem.id != mutation.classId) return@map classItem
+                    classItem.copy(title = mutation.title, deadline = mutation.deadline)
                 }
             )
         }

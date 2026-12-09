@@ -1,6 +1,7 @@
 package com.picke.presentation.ui.classroom.classdetail.model
 
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
+import kotlinx.datetime.LocalDateTime
 
 internal sealed interface ClassDetailMutation {
 
@@ -16,4 +17,9 @@ internal sealed interface ClassDetailMutation {
     data object ClassDetailLoadFailed : ClassDetailMutation
 
     data object MemberRemoved : ClassDetailMutation
+
+    data class ClassUpdated(
+        val title: String,
+        val deadline: LocalDateTime?
+    ) : ClassDetailMutation
 }

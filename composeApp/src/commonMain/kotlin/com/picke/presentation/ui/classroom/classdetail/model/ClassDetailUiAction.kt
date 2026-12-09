@@ -12,6 +12,10 @@ sealed interface ClassDetailUiAction {
 
     data object MemberClick : SideEffectOnly
 
+    data object DeadlineEditClick : SideEffectOnly
+
+    data object ManageEditClick : ClassDetailUiAction
+
     data object ManageShareCodeClick : ClassDetailUiAction
 
     data object ManageDeleteClick : StateOnly

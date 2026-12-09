@@ -68,6 +68,9 @@ sealed interface AppRoute {
     data class ClassDetail(val classId: Long) : AppRoute
 
     @Serializable
+    data class ClassEdit(val classId: Long) : AppRoute
+
+    @Serializable
     data object ClassJoin : AppRoute
 
     @Serializable

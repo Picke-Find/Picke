@@ -7,6 +7,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
+import com.picke.presentation.ui.classroom.classedit.ClassEditScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
 import com.picke.presentation.ui.classroom.classmember.ClassMemberScreen
 import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
@@ -20,6 +21,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassDetailAfterJoin: (Long) -> Unit,
     onNavigateToMyClass: () -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
+    onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
@@ -50,6 +52,7 @@ fun NavGraphBuilder.classGraph(
             MyClassScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToClassDetail = onNavigateToClassDetail,
+                onNavigateToClassEdit = onNavigateToClassEdit,
                 onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )
@@ -63,11 +66,16 @@ fun NavGraphBuilder.classGraph(
         ) { contentModifier ->
             ClassDetailScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToClassEdit = onNavigateToClassEdit,
                 onNavigateToClassMember = onNavigateToClassMember,
                 onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )
         }
+    }
+
+    composable<AppRoute.ClassEdit> {
+        ClassEditScreen(onNavigateBack = dropUnlessResumed { onNavigateBack() })
     }
 
     composable<AppRoute.ClassMember> { backStackEntry ->
