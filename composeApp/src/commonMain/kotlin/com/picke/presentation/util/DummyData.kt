@@ -5,6 +5,7 @@ import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
+import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.classroom.myclass.model.MyClassUiModel
 import com.picke.presentation.ui.comment.model.CommentUiModel
@@ -615,7 +616,20 @@ object DummyData {
             title = "촉법소년 연령을 낮춰야 할까?",
             description = "날로 잔혹해지는 청소년 범죄, 당신은 강력한 처벌을 원하십니까, 아니면 기회와 교정을 원하십니까?",
             durationMinutes = 5,
-            thumbnailUrl = null
+            thumbnailUrl = null,
+            isAiQuestion = false,
+            options = listOf(
+                ClassBattleOptionUiModel(
+                    title = "낮춰야 한다",
+                    representative = "제러미 벤담",
+                    imageUrl = null
+                ),
+                ClassBattleOptionUiModel(
+                    title = "유지해야 한다",
+                    representative = "장 자크 루소",
+                    imageUrl = null
+                )
+            )
         )
     )
 }

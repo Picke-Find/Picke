@@ -10,14 +10,17 @@ data class ClassBattleUiModel(
     val title: String,
     val description: String,
     val durationMinutes: Int?,
-    val thumbnailUrl: String?
+    val thumbnailUrl: String?,
+    val isAiQuestion: Boolean,
+    val options: List<ClassBattleOptionUiModel>
 )
 
 fun ClassBattleDetailBoard.toUiModel(battleType: ClassBattleType): ClassBattleUiModel {
     val battleInfo = battle.battleInfo
     val roundedUpSeconds = battleInfo.audioDuration + SECONDS_PER_MINUTE - 1
     val durationMinutes = roundedUpSeconds / SECONDS_PER_MINUTE
-    val hasDuration = !battleType.isAiBattle && durationMinutes > 0
+    val isAiQuestion = battleType.isAiBattle
+    val hasDuration = !isAiQuestion && durationMinutes > 0
 
     return ClassBattleUiModel(
         battleId = battleInfo.battleId.toLongOrNull() ?: 0L,
@@ -25,6 +28,8 @@ fun ClassBattleDetailBoard.toUiModel(battleType: ClassBattleType): ClassBattleUi
         title = battleInfo.title,
         description = battleInfo.summary,
         durationMinutes = if (hasDuration) durationMinutes else null,
-        thumbnailUrl = battleInfo.thumbnailUrl
+        thumbnailUrl = battleInfo.thumbnailUrl,
+        isAiQuestion = isAiQuestion,
+        options = battleInfo.options.map { it.toClassBattleOptionUiModel() }
     )
 }
