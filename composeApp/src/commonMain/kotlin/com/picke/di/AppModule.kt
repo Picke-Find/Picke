@@ -35,6 +35,7 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.CreateClassTopicDraftUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
@@ -49,6 +50,8 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
@@ -200,6 +203,9 @@ private val useCaseModule = module {
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
     factory { CreateClassUseCase(get()) }
+    factory { CreateClassTopicDraftUseCase(get()) }
+    factory { SuggestClassTopicsUseCase(get()) }
+    factory { SelectClassTopicCandidateUseCase(get()) }
     factory { GetMyClassesUseCase(get()) }
     factory { JoinClassUseCase(get()) }
     factory { LeaveClassUseCase(get()) }
@@ -321,6 +327,9 @@ private val presentationModule = module {
         ClassCreateViewModel(
             getMyClassTicketUseCase = get(),
             getClassBattleRecommendationsUseCase = get(),
+            createClassTopicDraftUseCase = get(),
+            suggestClassTopicsUseCase = get(),
+            selectClassTopicCandidateUseCase = get(),
             createClassUseCase = get()
         )
     }

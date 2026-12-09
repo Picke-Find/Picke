@@ -377,6 +377,8 @@
     <string name="class_create_description">관심 있는 주제나 배틀 조건을 선택해 주세요.</string>
     <string name="class_create_topic_label">찾고 싶은 주제</string>
     <string name="class_create_topic_placeholder">예) AI, 범죄, 촉법</string>
+    <string name="class_create_topic_helper">2자 이상 입력해주세요</string>
+    <string name="class_create_topic_count">%1$d/%2$d</string>
     <string name="class_create_level_label">대상 수준</string>
     <string name="class_create_category_label">카테고리 (최대 3개)</string>
     <string name="class_create_recommend">조건에 맞는 콘텐츠 보기</string>
@@ -396,9 +398,17 @@
     <string name="class_create_edit_condition">조건 수정</string>
     <string name="class_create_result_count">추천 결과 %1$d개</string>
     <string name="class_create_result_count_loading">추천 결과 -개</string>
+    <string name="class_create_topic_generating">AI가 질문을 만들고 있어요</string>
     <string name="class_create_recommend_empty">조건에 맞는 추천 배틀이 없어요!</string>
     <string name="class_create_select_battle">배틀 선택하기</string>
+    <string name="class_create_question_headline">AI가 주제에 어울리는\n질문을 만들었어요</string>
+    <string name="class_create_question_description">모임에서 나눌 질문을 골라 자유롭게 수정해보세요.</string>
     <string name="class_create_dialog_battle_search_failed">배틀 검색에 실패했습니다\n네트워크 확인 후 다시 시도해주세요!</string>
+    <string name="class_create_dialog_topic_generation_failed">주제 생성에 실패했습니다\n네트워크 확인 후 다시 시도해주세요!</string>
+    <string name="class_create_dialog_topic_clarification_needed">주제를 조금 더 자세히 적어주세요\n어떤 상황인지 함께 적으면 좋아요!</string>
+    <string name="class_create_dialog_topic_generating">AI가 질문을 만들고 있어요\n잠시 후 다시 시도해주세요!</string>
+    <string name="class_create_dialog_topic_rate_limited">요청이 많아 질문을 만들지 못했습니다\n잠시 후 다시 시도해주세요!</string>
+    <string name="class_create_toast_topic_suggest_limit">질문 추천 횟수를 모두 사용했어요</string>
     <string name="class_guide_content_title">Pické 배틀 이용 가이드</string>
     <string name="class_guide_content_headline">준비된 콘텐츠와 오디오로 바로 토론해요</string>
     <string name="class_guide_content_description">서로 다른 의견을 들으며 주제에 대한 관점을 비교해요.</string>

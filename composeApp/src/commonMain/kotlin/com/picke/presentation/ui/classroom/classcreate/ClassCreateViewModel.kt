@@ -3,9 +3,13 @@ package com.picke.presentation.ui.classroom.classcreate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.common.exception.ApiErrorException
+import com.picke.domain.feature.classroom.model.ClassTopicDraftBoard
+import com.picke.domain.feature.classroom.usecase.CreateClassTopicDraftUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMethod
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMutation
@@ -14,6 +18,7 @@ import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiAction
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiEvent
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiState
+import com.picke.presentation.ui.classroom.classcreate.model.ClassTopicSuggestStatus
 import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.classroom.model.toUiModel
 import com.picke.presentation.util.formatServerLocalDateTime
@@ -35,6 +40,9 @@ import kotlin.time.Clock
 class ClassCreateViewModel(
     private val getMyClassTicketUseCase: GetMyClassTicketUseCase,
     private val getClassBattleRecommendationsUseCase: GetClassBattleRecommendationsUseCase,
+    private val createClassTopicDraftUseCase: CreateClassTopicDraftUseCase,
+    private val suggestClassTopicsUseCase: SuggestClassTopicsUseCase,
+    private val selectClassTopicCandidateUseCase: SelectClassTopicCandidateUseCase,
     private val createClassUseCase: CreateClassUseCase
 ) : ViewModel() {
 
@@ -116,7 +124,7 @@ class ClassCreateViewModel(
     private fun requestBattles(state: ClassCreateUiState) {
         when (state.method) {
             ClassCreateMethod.CONTENT -> fetchRecommendedBattles(state)
-            ClassCreateMethod.AI_TOPIC -> suggestTopics()
+            ClassCreateMethod.AI_TOPIC -> createTopicDraft(state)
         }
     }
 
@@ -139,9 +147,41 @@ class ClassCreateViewModel(
         }
     }
 
-    private fun suggestTopics() {
-        // TODO: API 연동 - 커스텀 배틀 주제 초안 생성·추천
-        _uiState.update { reduce(it, ClassCreateMutation.BattlesLoaded(emptyList())) }
+    private fun createTopicDraft(state: ClassCreateUiState) {
+        val condition = state.condition
+
+        viewModelScope.launch {
+            createClassTopicDraftUseCase(
+                topicSeed = condition.topic.trim(),
+                difficulty = condition.selectedLevel.apiValue,
+                categories = condition.selectedCategories.map { it.apiValue }
+            ).onSuccess { draft ->
+                val mutation = ClassCreateMutation.TopicDraftCreated(draft.draftId)
+                _uiState.update { reduce(it, mutation) }
+                suggestTopics(draft.draftId)
+            }.onFailure { exception ->
+                failTopicRequest(exception)
+            }
+        }
+    }
+
+    private suspend fun suggestTopics(draftId: Long) {
+        suggestClassTopicsUseCase(draftId)
+            .onSuccess { draft ->
+                _uiState.update { reduce(it, draft.toSuggestedMutation()) }
+            }
+            .onFailure { exception ->
+                failTopicRequest(exception)
+            }
+    }
+
+    private fun failTopicRequest(exception: Throwable) {
+        val mutation = exception.toTopicFailedMutation()
+        _uiState.update { reduce(it, mutation) }
+
+        if (mutation != ClassCreateMutation.TopicSuggestLimitReached) return
+
+        sendEvent(ClassCreateUiEvent.ShowTopicSuggestLimitToast)
     }
 
     private fun createClass(state: ClassCreateUiState) {
@@ -164,18 +204,66 @@ class ClassCreateViewModel(
         }
 
         viewModelScope.launch {
-            createClassUseCase(
-                name = setting.className.trim(),
-                battleId = state.selection.selectedBattleId,
-                topicVersionId = null,
-                deadline = deadline?.let(::formatServerLocalDateTime),
-                commentRequired = setting.isCommentRequired,
-                ownerParticipates = setting.isOperatorParticipating
-            ).onSuccess { classDetail ->
-                sendEvent(ClassCreateUiEvent.NavigateToClassShare(classDetail.classId))
-            }.onFailure { exception ->
-                _uiState.update { reduce(it, exception.toCreateFailedMutation()) }
+            when (state.method) {
+                ClassCreateMethod.CONTENT -> {
+                    requestCreateClass(
+                        setting = setting,
+                        deadline = deadline,
+                        battleId = state.selection.selectedBattle?.battleId,
+                        topicVersionId = null
+                    )
+                }
+
+                ClassCreateMethod.AI_TOPIC -> createClassWithTopic(state, deadline)
             }
+        }
+    }
+
+    private suspend fun createClassWithTopic(state: ClassCreateUiState, deadline: LocalDateTime?) {
+        val selection = state.selection
+        val draftId = selection.topicDraftId
+        val candidateId = selection.selectedBattle?.candidateId
+
+        if (draftId == null || candidateId == null) {
+            val mutation =
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.CLASS_CREATION_FAILED)
+            _uiState.update { reduce(it, mutation) }
+            return
+        }
+
+        selectClassTopicCandidateUseCase(
+            draftId = draftId,
+            batchNo = selection.topicBatchNo,
+            candidateId = candidateId
+        ).onSuccess { topicVersion ->
+            requestCreateClass(
+                setting = state.setting,
+                deadline = deadline,
+                battleId = null,
+                topicVersionId = topicVersion.topicVersionId
+            )
+        }.onFailure { exception ->
+            _uiState.update { reduce(it, exception.toCreateFailedMutation()) }
+        }
+    }
+
+    private suspend fun requestCreateClass(
+        setting: ClassCreateSettingUiState,
+        deadline: LocalDateTime?,
+        battleId: Long?,
+        topicVersionId: Long?
+    ) {
+        createClassUseCase(
+            name = setting.className.trim(),
+            battleId = battleId,
+            topicVersionId = topicVersionId,
+            deadline = deadline?.let(::formatServerLocalDateTime),
+            commentRequired = setting.isCommentRequired,
+            ownerParticipates = setting.isOperatorParticipating
+        ).onSuccess { classDetail ->
+            sendEvent(ClassCreateUiEvent.NavigateToClassShare(classDetail.classId))
+        }.onFailure { exception ->
+            _uiState.update { reduce(it, exception.toCreateFailedMutation()) }
         }
     }
 
@@ -184,6 +272,45 @@ class ClassCreateViewModel(
         val minuteTime = LocalTime(hour = now.hour, minute = now.minute)
         return LocalDateTime(date = now.date, time = minuteTime)
     }
+
+    private fun ClassTopicDraftBoard.toSuggestedMutation(): ClassCreateMutation =
+        when (ClassTopicSuggestStatus.from(suggestStatus)) {
+            ClassTopicSuggestStatus.SUCCEEDED -> {
+                ClassCreateMutation.TopicsSuggested(
+                    batchNo = batchNo,
+                    battles = candidates.map { it.toUiModel() }
+                )
+            }
+
+            ClassTopicSuggestStatus.NEEDS_CLARIFICATION -> {
+                ClassCreateMutation.TopicClarificationNeeded(clarificationMessage)
+            }
+
+            ClassTopicSuggestStatus.NONE,
+            ClassTopicSuggestStatus.GENERATING,
+            ClassTopicSuggestStatus.FAILED -> {
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.TOPIC_GENERATION_FAILED)
+            }
+        }
+
+    private fun Throwable.toTopicFailedMutation(): ClassCreateMutation =
+        when ((this as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_409_TOPIC_SUGGEST_LIMIT -> ClassCreateMutation.TopicSuggestLimitReached
+
+            ClassErrorCode.CLASS_409_TOPIC_GENERATING -> {
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.TOPIC_GENERATING)
+            }
+
+            ClassErrorCode.CLASS_429_TOPIC -> {
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.TOPIC_RATE_LIMITED)
+            }
+
+            ClassErrorCode.CLASS_403_TICKET -> {
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.TICKET_EXPIRED)
+            }
+
+            else -> ClassCreateMutation.RequestFailed(ClassCreateDialog.TOPIC_GENERATION_FAILED)
+        }
 
     private fun Throwable.toCreateFailedMutation(): ClassCreateMutation =
         when ((this as? ApiErrorException)?.code) {

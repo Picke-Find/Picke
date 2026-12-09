@@ -2,6 +2,7 @@ package com.picke.presentation.ui.classroom.classcreate
 
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCategory
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateConditionUiState
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMutation
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSelectionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
@@ -19,6 +20,14 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
 
         ClassCreateUiAction.NextClick -> when {
             !state.isNextEnabled -> state
+
+            state.isMethodChanged -> {
+                state.copy(
+                    step = ClassCreateStep.CONDITION,
+                    conditionMethod = state.method,
+                    condition = ClassCreateConditionUiState()
+                )
+            }
 
             state.nextStep == ClassCreateStep.SELECTION -> {
                 state.copy(
@@ -44,7 +53,7 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
         ClassCreateUiAction.EditConditionClick -> state.copy(step = ClassCreateStep.CONDITION)
 
         is ClassCreateUiAction.BattleSelect -> {
-            state.copy(selection = state.selection.copy(selectedBattleId = action.battleId))
+            state.copy(selection = state.selection.copy(selectedBattle = action.battle))
         }
 
         is ClassCreateUiAction.SettingAction -> {
@@ -53,7 +62,7 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
 
         ClassCreateUiAction.GuideSheetDismiss -> state.copy(guideMethod = null)
 
-        ClassCreateUiAction.DialogDismiss -> state.copy(dialog = null)
+        ClassCreateUiAction.DialogDismiss -> state.copy(dialog = null, clarificationMessage = null)
     }
 
 internal fun reduce(state: ClassCreateUiState, mutation: ClassCreateMutation): ClassCreateUiState {
@@ -80,6 +89,27 @@ internal fun reduce(state: ClassCreateUiState, mutation: ClassCreateMutation): C
             )
             state.copy(setting = setting)
         }
+
+        is ClassCreateMutation.TopicDraftCreated -> {
+            val selection = state.selection.copy(topicDraftId = mutation.draftId, topicBatchNo = 0)
+            state.copy(selection = selection)
+        }
+
+        is ClassCreateMutation.TopicsSuggested -> {
+            val selection =
+                state.selection.copy(battles = mutation.battles, topicBatchNo = mutation.batchNo)
+            state.copy(selection = selection)
+        }
+
+        is ClassCreateMutation.TopicClarificationNeeded -> {
+            state.copy(
+                step = ClassCreateStep.CONDITION,
+                dialog = ClassCreateDialog.TOPIC_CLARIFICATION_NEEDED,
+                clarificationMessage = mutation.message?.ifBlank { null }
+            )
+        }
+
+        ClassCreateMutation.TopicSuggestLimitReached -> state.copy(step = if (state.isSelectionEmpty) ClassCreateStep.CONDITION else state.step)
 
         is ClassCreateMutation.DeadlineReset -> {
             val setting = state.setting.copy(

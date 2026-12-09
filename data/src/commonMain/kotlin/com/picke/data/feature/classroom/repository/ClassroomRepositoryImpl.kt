@@ -9,6 +9,8 @@ import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicDraftRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
@@ -124,16 +126,33 @@ internal class ClassroomRepositoryImpl(
         topicSeed: String,
         difficulty: String,
         categories: List<String>
-    ): Result<ClassTopicDraftBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassTopicDraftBoard> = apiCall {
+        val request = ClassTopicDraftRequestDto(
+            topicSeed = topicSeed,
+            difficulty = difficulty,
+            categories = categories
+        )
+        classroomApi.createClassTopicDraft(request)
+            .toResult("주제 초안을 만들지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun suggestClassTopics(draftId: Long): Result<ClassTopicDraftBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun suggestClassTopics(draftId: Long): Result<ClassTopicDraftBoard> = apiCall {
+        classroomApi.suggestClassTopics(draftId)
+            .toResult("주제를 추천받지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun selectClassTopicCandidate(
         draftId: Long,
         batchNo: Int,
         candidateId: Long
-    ): Result<ClassTopicVersionBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassTopicVersionBoard> = apiCall {
+        val request = ClassTopicSelectRequestDto(batchNo = batchNo, candidateId = candidateId)
+        classroomApi.selectClassTopicCandidate(draftId, request)
+            .toResult("주제를 선택하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun previewClassJoin(inviteCode: String): Result<ClassJoinPreviewBoard> =
         apiCall {

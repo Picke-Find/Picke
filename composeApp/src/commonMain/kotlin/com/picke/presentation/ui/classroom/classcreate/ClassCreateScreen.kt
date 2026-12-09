@@ -25,6 +25,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.picke.presentation.ui.classroom.classcreate.component.ClassMethodGuideSheet
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateConditionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
+import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMethod
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSelectionUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateSettingUiState
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
@@ -52,14 +53,21 @@ import com.picke.resources.class_create_description
 import com.picke.resources.class_create_dialog_battle_search_failed
 import com.picke.resources.class_create_dialog_class_creation_failed
 import com.picke.resources.class_create_dialog_expired
+import com.picke.resources.class_create_dialog_topic_clarification_needed
+import com.picke.resources.class_create_dialog_topic_generating
+import com.picke.resources.class_create_dialog_topic_generation_failed
+import com.picke.resources.class_create_dialog_topic_rate_limited
 import com.picke.resources.class_create_headline
 import com.picke.resources.class_create_method_description
 import com.picke.resources.class_create_method_headline
+import com.picke.resources.class_create_question_description
+import com.picke.resources.class_create_question_headline
 import com.picke.resources.class_create_recommend
 import com.picke.resources.class_create_select_battle
 import com.picke.resources.class_create_selection_title
 import com.picke.resources.class_create_set_topic
 import com.picke.resources.class_create_title
+import com.picke.resources.class_create_toast_topic_suggest_limit
 import com.picke.resources.class_setting_create
 import com.picke.resources.class_setting_headline
 import com.picke.resources.class_setting_title
@@ -97,11 +105,11 @@ fun ClassCreateScreen(
                     onNavigateToClassBattlePreview(event.battleId)
                 }
 
-                is ClassCreateUiEvent.NavigateToClassShare -> {
-                    onNavigateToClassShare(event.classId)
-                }
+                is ClassCreateUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
                 ClassCreateUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                ClassCreateUiEvent.ShowTopicSuggestLimitToast -> toastState.show(getString(Res.string.class_create_toast_topic_suggest_limit))
             }
         }
     }
@@ -123,7 +131,7 @@ private fun ClassCreateContent(
     val isSelectionStep = uiState.step == ClassCreateStep.SELECTION
     val headlineSpacing = if (isSelectionStep) SpacingTokens.s20 else SpacingTokens.s32
 
-    val descriptionRes = uiState.step.descriptionRes()
+    val descriptionRes = uiState.step.descriptionRes(uiState.isAiMethod)
 
     Scaffold(
         modifier = modifier
@@ -161,12 +169,12 @@ private fun ClassCreateContent(
         ) {
             if (descriptionRes != null) {
                 PickeHeadline(
-                    title = stringResource(uiState.step.headlineRes()),
+                    title = stringResource(uiState.step.headlineRes(uiState.isAiMethod)),
                     description = stringResource(descriptionRes)
                 )
             } else {
                 Text(
-                    text = stringResource(uiState.step.headlineRes()),
+                    text = stringResource(uiState.step.headlineRes(uiState.isAiMethod)),
                     color = PickeTheme.colors.textDefault,
                     style = PickeTheme.typography.headingXl
                 )
@@ -189,6 +197,7 @@ private fun ClassCreateContent(
                 ClassCreateStep.CONDITION -> {
                     ClassCreateConditionStep(
                         state = uiState.condition,
+                        isAiMethod = uiState.isAiMethod,
                         onTopicChange = { topic ->
                             onAction(ClassCreateUiAction.TopicChange(topic))
                         },
@@ -207,9 +216,10 @@ private fun ClassCreateContent(
                         conditions = uiState.condition.labels(),
                         isLoading = uiState.isSelectionLoading,
                         isEmpty = uiState.isRecommendationEmpty,
+                        isAiMethod = uiState.isAiMethod,
                         onEditConditionClick = { onAction(ClassCreateUiAction.EditConditionClick) },
-                        onBattleSelect = { battleId ->
-                            onAction(ClassCreateUiAction.BattleSelect(battleId))
+                        onBattleSelect = { battle ->
+                            onAction(ClassCreateUiAction.BattleSelect(battle))
                         },
                         onBattlePreviewClick = { battleId ->
                             onAction(ClassCreateUiAction.BattlePreviewClick(battleId))
@@ -257,7 +267,7 @@ private fun ClassCreateContent(
 
     uiState.dialog?.let { dialog ->
         PickeSingleActionDialog(
-            message = stringResource(dialog.messageRes()),
+            message = uiState.clarificationMessage ?: stringResource(dialog.messageRes()),
             buttonText = stringResource(Res.string.dialog_ok),
             onConfirm = { onAction(ClassCreateUiAction.DialogDismiss) },
             onDismiss = { onAction(ClassCreateUiAction.DialogDismiss) }
@@ -280,17 +290,17 @@ private fun ClassCreateStep.titleRes(): StringResource = when (this) {
     ClassCreateStep.SETTING -> Res.string.class_setting_title
 }
 
-private fun ClassCreateStep.headlineRes(): StringResource = when (this) {
+private fun ClassCreateStep.headlineRes(isAiMethod: Boolean): StringResource = when (this) {
     ClassCreateStep.METHOD -> Res.string.class_create_method_headline
     ClassCreateStep.CONDITION -> Res.string.class_create_headline
-    ClassCreateStep.SELECTION -> Res.string.class_create_battle_headline
+    ClassCreateStep.SELECTION -> if (isAiMethod) Res.string.class_create_question_headline else Res.string.class_create_battle_headline
     ClassCreateStep.SETTING -> Res.string.class_setting_headline
 }
 
-private fun ClassCreateStep.descriptionRes(): StringResource? = when (this) {
+private fun ClassCreateStep.descriptionRes(isAiMethod: Boolean): StringResource? = when (this) {
     ClassCreateStep.METHOD -> Res.string.class_create_method_description
     ClassCreateStep.CONDITION -> Res.string.class_create_description
-    ClassCreateStep.SELECTION -> Res.string.class_create_battle_description
+    ClassCreateStep.SELECTION -> if (isAiMethod) Res.string.class_create_question_description else Res.string.class_create_battle_description
     ClassCreateStep.SETTING -> null
 }
 
@@ -303,6 +313,10 @@ private fun ClassCreateStep.nextButtonRes(): StringResource = when (this) {
 
 private fun ClassCreateDialog.messageRes(): StringResource = when (this) {
     ClassCreateDialog.BATTLE_SEARCH_FAILED -> Res.string.class_create_dialog_battle_search_failed
+    ClassCreateDialog.TOPIC_GENERATION_FAILED -> Res.string.class_create_dialog_topic_generation_failed
+    ClassCreateDialog.TOPIC_CLARIFICATION_NEEDED -> Res.string.class_create_dialog_topic_clarification_needed
+    ClassCreateDialog.TOPIC_GENERATING -> Res.string.class_create_dialog_topic_generating
+    ClassCreateDialog.TOPIC_RATE_LIMITED -> Res.string.class_create_dialog_topic_rate_limited
     ClassCreateDialog.CLASS_CREATION_FAILED -> Res.string.class_create_dialog_class_creation_failed
     ClassCreateDialog.TICKET_EXPIRED -> Res.string.class_create_dialog_expired
 }
@@ -345,7 +359,7 @@ private fun ClassCreateContentSelectionPreview() {
                 step = ClassCreateStep.SELECTION,
                 selection = ClassCreateSelectionUiState(
                     battles = battles,
-                    selectedBattleId = battles.first().battleId
+                    selectedBattle = battles.first()
                 ),
                 setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
             ),
@@ -365,7 +379,32 @@ private fun ClassCreateContentSettingPreview() {
                 step = ClassCreateStep.SETTING,
                 selection = ClassCreateSelectionUiState(
                     battles = listOf(battle),
-                    selectedBattleId = battle.battleId
+                    selectedBattle = battle
+                ),
+                setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "AI 질문 추천", showBackground = true)
+@Composable
+private fun ClassCreateContentQuestionPreview() {
+    val battle = DummyData.dummyClassBattles.first()
+    val candidates = listOf(
+        battle.copy(isAiQuestion = true, candidateId = 1L),
+        battle.copy(isAiQuestion = true, candidateId = 2L)
+    )
+
+    PickeTheme {
+        ClassCreateContent(
+            uiState = ClassCreateUiState(
+                step = ClassCreateStep.SELECTION,
+                method = ClassCreateMethod.AI_TOPIC,
+                selection = ClassCreateSelectionUiState(
+                    battles = candidates,
+                    selectedBattle = candidates.first()
                 ),
                 setting = ClassCreateSettingUiState(deadline = DummyData.dummyClassDeadline)
             ),

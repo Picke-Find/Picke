@@ -659,7 +659,8 @@ object DummyData {
                     representative = "장 자크 루소",
                     imageUrl = null
                 )
-            )
+            ),
+            candidateId = null
         )
     )
 }

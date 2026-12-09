@@ -9,4 +9,6 @@ sealed interface ClassCreateUiEvent {
     data class NavigateToClassShare(val classId: Long) : ClassCreateUiEvent
 
     data object ShowLoadFailedToast : ClassCreateUiEvent
+
+    data object ShowTopicSuggestLimitToast : ClassCreateUiEvent
 }

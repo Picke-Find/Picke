@@ -2,6 +2,7 @@ package com.picke.data.common.network
 
 import com.picke.data.common.local.PreferencesManager
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.authProvider
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
@@ -33,6 +34,7 @@ internal fun createPickeHttpClient(
         install(ContentNegotiation) {
             json(PickeJson)
         }
+        install(HttpTimeout)
         install(Auth) {
             bearer {
                 loadTokens {

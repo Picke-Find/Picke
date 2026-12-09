@@ -45,8 +45,25 @@ enum class ClassCategory(
     HISTORY(Res.string.class_category_history, "역사")
 }
 
+enum class ClassTopicSuggestStatus {
+    NONE,
+    GENERATING,
+    SUCCEEDED,
+    NEEDS_CLARIFICATION,
+    FAILED;
+
+    companion object {
+        fun from(value: String): ClassTopicSuggestStatus =
+            entries.firstOrNull { it.name == value } ?: FAILED
+    }
+}
+
 enum class ClassCreateDialog {
     BATTLE_SEARCH_FAILED,
+    TOPIC_GENERATION_FAILED,
+    TOPIC_CLARIFICATION_NEEDED,
+    TOPIC_GENERATING,
+    TOPIC_RATE_LIMITED,
     CLASS_CREATION_FAILED,
     TICKET_EXPIRED
 }

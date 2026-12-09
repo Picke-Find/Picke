@@ -23,6 +23,7 @@ import com.picke.resources.Res
 import com.picke.resources.class_create_recommend_empty
 import com.picke.resources.class_create_result_count
 import com.picke.resources.class_create_result_count_loading
+import com.picke.resources.class_create_topic_generating
 import org.jetbrains.compose.resources.stringResource
 
 private const val SKELETON_COUNT = 3
@@ -33,8 +34,9 @@ internal fun ClassCreateSelectionStep(
     conditions: List<String>,
     isLoading: Boolean,
     isEmpty: Boolean,
+    isAiMethod: Boolean,
     onEditConditionClick: () -> Unit,
-    onBattleSelect: (Long) -> Unit,
+    onBattleSelect: (ClassBattleUiModel) -> Unit,
     onBattlePreviewClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -47,11 +49,12 @@ internal fun ClassCreateSelectionStep(
         Spacer(modifier = Modifier.height(SpacingTokens.s16))
         ClassCreateResultSection(
             battles = state.battles,
-            selectedBattleId = state.selectedBattleId,
+            selectedBattle = state.selectedBattle,
             onBattleSelect = onBattleSelect,
             onBattlePreviewClick = onBattlePreviewClick,
             isLoading = isLoading,
-            isEmpty = isEmpty
+            isEmpty = isEmpty,
+            isAiMethod = isAiMethod
         )
     }
 }
@@ -59,17 +62,18 @@ internal fun ClassCreateSelectionStep(
 @Composable
 private fun ClassCreateResultSection(
     battles: List<ClassBattleUiModel>,
-    selectedBattleId: Long?,
-    onBattleSelect: (Long) -> Unit,
+    selectedBattle: ClassBattleUiModel?,
+    onBattleSelect: (ClassBattleUiModel) -> Unit,
     onBattlePreviewClick: (Long) -> Unit,
     isLoading: Boolean,
     isEmpty: Boolean,
+    isAiMethod: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val resultText = if (isLoading) {
-        stringResource(Res.string.class_create_result_count_loading)
-    } else {
-        stringResource(Res.string.class_create_result_count, battles.size)
+    val resultText = when {
+        isLoading && isAiMethod -> stringResource(Res.string.class_create_topic_generating)
+        isLoading -> stringResource(Res.string.class_create_result_count_loading)
+        else -> stringResource(Res.string.class_create_result_count, battles.size)
     }
 
     Column(
@@ -98,11 +102,14 @@ private fun ClassCreateResultSection(
         }
 
         battles.forEach { battle ->
+            val onPreviewClick: (() -> Unit)? =
+                if (isAiMethod) null else ({ onBattlePreviewClick(battle.battleId) })
+
             ClassBattleCard(
                 battle = battle,
-                isSelected = battle.battleId == selectedBattleId,
-                onClick = { onBattleSelect(battle.battleId) },
-                onPreviewClick = { onBattlePreviewClick(battle.battleId) }
+                isSelected = battle == selectedBattle,
+                onClick = { onBattleSelect(battle) },
+                onPreviewClick = onPreviewClick
             )
         }
     }
@@ -117,11 +124,12 @@ private fun ClassCreateSelectionStepPreview() {
         ClassCreateSelectionStep(
             state = ClassCreateSelectionUiState(
                 battles = listOf(battle, battle.copy(battleId = 102L)),
-                selectedBattleId = battle.battleId
+                selectedBattle = battle
             ),
             conditions = listOf("촉법소년", "초급", "사회"),
             isLoading = false,
             isEmpty = false,
+            isAiMethod = false,
             onEditConditionClick = {},
             onBattleSelect = {},
             onBattlePreviewClick = {},
@@ -139,6 +147,7 @@ private fun ClassCreateSelectionStepLoadingPreview() {
             conditions = listOf("초급", "사회"),
             isLoading = true,
             isEmpty = false,
+            isAiMethod = false,
             onEditConditionClick = {},
             onBattleSelect = {},
             onBattlePreviewClick = {},
@@ -156,6 +165,25 @@ private fun ClassCreateSelectionStepEmptyPreview() {
             conditions = listOf("초급", "사회"),
             isLoading = false,
             isEmpty = true,
+            isAiMethod = false,
+            onEditConditionClick = {},
+            onBattleSelect = {},
+            onBattlePreviewClick = {},
+            modifier = Modifier.padding(SpacingTokens.s16)
+        )
+    }
+}
+
+@Preview(name = "AI 질문 생성 중", showBackground = true)
+@Composable
+private fun ClassCreateSelectionStepGeneratingPreview() {
+    PickeTheme {
+        ClassCreateSelectionStep(
+            state = ClassCreateSelectionUiState(),
+            conditions = listOf("촉법소년", "초급", "사회"),
+            isLoading = true,
+            isEmpty = false,
+            isAiMethod = true,
             onEditConditionClick = {},
             onBattleSelect = {},
             onBattlePreviewClick = {},
