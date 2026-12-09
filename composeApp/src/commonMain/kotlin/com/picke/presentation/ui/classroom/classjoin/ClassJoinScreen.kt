@@ -2,11 +2,9 @@ package com.picke.presentation.ui.classroom.classjoin
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -128,10 +126,16 @@ private fun ClassJoinContent(
             )
         },
         bottomBar = {
-            ClassJoinBottomSection(
-                buttonText = stringResource(nextButtonRes),
-                isButtonEnabled = uiState.isNextEnabled,
-                onButtonClick = { onAction(ClassJoinUiAction.NextClick) }
+            PickeButton(
+                text = stringResource(nextButtonRes),
+                onClick = { onAction(ClassJoinUiAction.NextClick) },
+                modifier = Modifier.padding(
+                    start = SpacingTokens.s16,
+                    top = ClassJoinScreenDimens.bottomButtonTopPadding,
+                    end = SpacingTokens.s16,
+                    bottom = SpacingTokens.s16
+                ),
+                enabled = uiState.isNextEnabled
             )
         },
         containerColor = backgroundColor,
@@ -184,31 +188,6 @@ private fun ClassJoinContent(
             onConfirm = { onAction(ClassJoinUiAction.DialogDismiss) },
             onDismiss = { onAction(ClassJoinUiAction.DialogDismiss) },
             style = PickeSingleActionDialogStyle.BODY
-        )
-    }
-}
-
-@Composable
-private fun ClassJoinBottomSection(
-    buttonText: String,
-    isButtonEnabled: Boolean,
-    onButtonClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                start = SpacingTokens.s16,
-                top = ClassJoinScreenDimens.bottomButtonTopPadding,
-                end = SpacingTokens.s16,
-                bottom = SpacingTokens.s16
-            )
-    ) {
-        PickeButton(
-            text = buttonText,
-            onClick = onButtonClick,
-            enabled = isButtonEnabled
         )
     }
 }

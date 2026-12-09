@@ -3,7 +3,6 @@ package com.picke.presentation.ui.classroom.classshare
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -133,7 +132,16 @@ private fun ClassShareContent(
             )
         },
         bottomBar = {
-            ClassShareBottomSection(onGoToClassClick = { onAction(ClassShareUiAction.GoToClassClick) })
+            PickeButton(
+                text = stringResource(Res.string.class_share_go_to_class),
+                onClick = { onAction(ClassShareUiAction.GoToClassClick) },
+                modifier = Modifier.padding(
+                    start = SpacingTokens.s16,
+                    top = ClassShareScreenDimens.bottomButtonTopPadding,
+                    end = SpacingTokens.s16,
+                    bottom = SpacingTokens.s24
+                )
+            )
         },
         containerColor = backgroundColor,
         contentWindowInsets = WindowInsets(0.dp)
@@ -278,28 +286,6 @@ private fun ClassShareBattleSection(
         )
 
         ClassBattleCard(battle = battle)
-    }
-}
-
-@Composable
-private fun ClassShareBottomSection(
-    onGoToClassClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                start = SpacingTokens.s16,
-                top = ClassShareScreenDimens.bottomButtonTopPadding,
-                end = SpacingTokens.s16,
-                bottom = SpacingTokens.s24
-            )
-    ) {
-        PickeButton(
-            text = stringResource(Res.string.class_share_go_to_class),
-            onClick = onGoToClassClick
-        )
     }
 }
 
