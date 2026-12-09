@@ -119,7 +119,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 val isMyClassShown = navController.popBackStack(AppRoute.MyClass, inclusive = false)
                 if (!isMyClassShown) {
                     navController.navigate(AppRoute.MyClass) {
-                        popUpTo<AppRoute.ClassShare> { inclusive = true }
+                        popUpTo(AppRoute.Class)
                     }
                 }
             },
