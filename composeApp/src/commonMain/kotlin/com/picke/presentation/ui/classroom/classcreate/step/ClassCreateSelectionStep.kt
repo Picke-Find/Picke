@@ -33,6 +33,7 @@ internal fun ClassCreateSelectionStep(
     battles: List<ClassBattleUiModel>,
     selectedBattleId: Long?,
     onBattleSelect: (Long) -> Unit,
+    onBattlePreviewClick: (Long) -> Unit,
     isLoading: Boolean,
     isEmpty: Boolean,
     modifier: Modifier = Modifier
@@ -48,6 +49,7 @@ internal fun ClassCreateSelectionStep(
             battles = battles,
             selectedBattleId = selectedBattleId,
             onBattleSelect = onBattleSelect,
+            onBattlePreviewClick = onBattlePreviewClick,
             isLoading = isLoading,
             isEmpty = isEmpty
         )
@@ -59,6 +61,7 @@ private fun ClassCreateResultSection(
     battles: List<ClassBattleUiModel>,
     selectedBattleId: Long?,
     onBattleSelect: (Long) -> Unit,
+    onBattlePreviewClick: (Long) -> Unit,
     isLoading: Boolean,
     isEmpty: Boolean,
     modifier: Modifier = Modifier
@@ -98,7 +101,8 @@ private fun ClassCreateResultSection(
             ClassBattleCard(
                 battle = battle,
                 isSelected = battle.battleId == selectedBattleId,
-                onClick = { onBattleSelect(battle.battleId) }
+                onClick = { onBattleSelect(battle.battleId) },
+                onPreviewClick = { onBattlePreviewClick(battle.battleId) }
             )
         }
     }
@@ -116,6 +120,7 @@ private fun ClassCreateSelectionStepPreview() {
             battles = listOf(battle, battle.copy(battleId = 102L)),
             selectedBattleId = battle.battleId,
             onBattleSelect = {},
+            onBattlePreviewClick = {},
             isLoading = false,
             isEmpty = false,
             modifier = Modifier.padding(SpacingTokens.s16)
@@ -133,6 +138,7 @@ private fun ClassCreateSelectionStepLoadingPreview() {
             battles = emptyList(),
             selectedBattleId = null,
             onBattleSelect = {},
+            onBattlePreviewClick = {},
             isLoading = true,
             isEmpty = false,
             modifier = Modifier.padding(SpacingTokens.s16)
@@ -150,6 +156,7 @@ private fun ClassCreateSelectionStepEmptyPreview() {
             battles = emptyList(),
             selectedBattleId = null,
             onBattleSelect = {},
+            onBattlePreviewClick = {},
             isLoading = false,
             isEmpty = true,
             modifier = Modifier.padding(SpacingTokens.s16)

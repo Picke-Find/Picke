@@ -91,6 +91,7 @@ import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
+import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewViewModel
 import com.picke.presentation.ui.classroom.classcreate.ClassCreateViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
@@ -315,6 +316,13 @@ private val presentationModule = module {
         )
     }
     viewModel { ClassCreateViewModel(get()) }
+    viewModel { (audioPlayer: AudioPlayer) ->
+        ClassBattlePreviewViewModel(
+            audioPlayer = audioPlayer,
+            savedStateHandle = get(),
+            scenarioUseCases = get()
+        )
+    }
     viewModel {
         ClassDetailViewModel(
             savedStateHandle = get(),

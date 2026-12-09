@@ -340,6 +340,8 @@
     <string name="class_setting_deadline_placeholder">마감일</string>
     <string name="class_battle_duration">%1$d분</string>
     <string name="class_battle_versus">VS</string>
+    <string name="class_battle_preview">미리듣기</string>
+    <string name="class_battle_preview_badge">1분 미리 듣기 중</string>
     <string-array name="day_of_week_names">
         <item>월요일</item>
         <item>화요일</item>

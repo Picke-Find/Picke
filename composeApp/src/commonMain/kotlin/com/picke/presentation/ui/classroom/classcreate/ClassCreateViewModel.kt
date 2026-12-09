@@ -43,6 +43,10 @@ class ClassCreateViewModel(
             ClassCreateUiAction.BackClick -> navigateBack(state)
 
             ClassCreateUiAction.NextClick -> submitStep(state)
+
+            is ClassCreateUiAction.BattlePreviewClick -> {
+                sendEvent(ClassCreateUiEvent.NavigateToBattlePreview(action.battleId))
+            }
         }
     }
 

@@ -59,6 +59,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ClassCreateScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassBattlePreview: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassCreateViewModel = koinViewModel()
 ) {
@@ -75,6 +76,10 @@ fun ClassCreateScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassCreateUiEvent.NavigateBack -> onNavigateBack()
+
+                is ClassCreateUiEvent.NavigateToBattlePreview -> {
+                    onNavigateToClassBattlePreview(event.battleId)
+                }
             }
         }
     }
@@ -174,6 +179,9 @@ private fun ClassCreateContent(
                         selectedBattleId = uiState.selectedBattleId,
                         onBattleSelect = { battleId ->
                             onAction(ClassCreateUiAction.BattleSelect(battleId))
+                        },
+                        onBattlePreviewClick = { battleId ->
+                            onAction(ClassCreateUiAction.BattlePreviewClick(battleId))
                         },
                         isLoading = uiState.isSelectionLoading,
                         isEmpty = uiState.isRecommendationEmpty
