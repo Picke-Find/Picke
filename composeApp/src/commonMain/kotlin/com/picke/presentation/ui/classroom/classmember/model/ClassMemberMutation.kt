@@ -14,4 +14,6 @@ internal sealed interface ClassMemberMutation {
     data object MembersLoadFailed : ClassMemberMutation
 
     data class MyNameUpdated(val name: String) : RequestFinished
+
+    data class MemberRemoved(val memberId: Long) : RequestFinished
 }

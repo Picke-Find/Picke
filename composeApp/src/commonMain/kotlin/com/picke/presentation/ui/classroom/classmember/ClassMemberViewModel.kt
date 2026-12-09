@@ -7,13 +7,16 @@ import androidx.navigation.toRoute
 import com.picke.domain.common.exception.ApiErrorException
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
+import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.presentation.navigation.AppRoute
+import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberMutation
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiAction
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiEvent
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiState
 import com.picke.presentation.ui.classroom.classmember.model.toUiModel
+import com.picke.presentation.ui.classroom.model.ClassChange
 import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -29,7 +32,9 @@ class ClassMemberViewModel(
     savedStateHandle: SavedStateHandle,
     private val getClassDetailUseCase: GetClassDetailUseCase,
     private val getClassMembersUseCase: GetClassMembersUseCase,
-    private val updateMyDisplayNameUseCase: UpdateMyDisplayNameUseCase
+    private val updateMyDisplayNameUseCase: UpdateMyDisplayNameUseCase,
+    private val removeMemberUseCase: RemoveMemberUseCase,
+    private val classChangeBus: ClassChangeBus
 ) : ViewModel() {
 
     private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassMember>().classId
@@ -57,6 +62,8 @@ class ClassMemberViewModel(
             ClassMemberUiAction.BackClick -> sendEvent(ClassMemberUiEvent.NavigateBack)
 
             ClassMemberUiAction.NameConfirm -> updateMyName(state)
+
+            ClassMemberUiAction.RemoveConfirm -> removeMember(state)
         }
     }
 
@@ -97,6 +104,23 @@ class ClassMemberViewModel(
                 .onFailure { exception ->
                     _uiState.update { reduce(it, ClassMemberMutation.RequestFailed) }
                     sendEvent(exception.toNameUpdateFailedEvent())
+                }
+        }
+    }
+
+    private fun removeMember(state: ClassMemberUiState) {
+        if (state.isRequesting) return
+        val memberId = state.removingMember?.memberId ?: return
+
+        viewModelScope.launch {
+            removeMemberUseCase(classId, memberId)
+                .onSuccess {
+                    _uiState.update { reduce(it, ClassMemberMutation.MemberRemoved(memberId)) }
+                    classChangeBus.send(ClassChange.MemberRemoved(classId))
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassMemberMutation.RequestFailed) }
+                    sendEvent(ClassMemberUiEvent.ShowActionFailedToast)
                 }
         }
     }

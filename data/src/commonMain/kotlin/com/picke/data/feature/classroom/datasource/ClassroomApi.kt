@@ -77,4 +77,7 @@ internal class ClassroomApi(
 
     suspend fun leaveClass(classId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/me").body()
+
+    suspend fun removeMember(classId: Long, memberId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId/members/$memberId").body()
 }

@@ -7,8 +7,12 @@ data class ClassMemberUiState(
     val members: List<ClassMemberUiModel>? = null,
     val isNameSheetVisible: Boolean = false,
     val editingName: String = "",
+    val removingMember: ClassMemberUiModel? = null,
     val isRequesting: Boolean = false
 ) {
+    val isOperatorViewer: Boolean
+        get() = members?.any { it.isMe && it.isOperator } ?: false
+
     val myName: String
         get() = members?.firstOrNull { it.isMe }?.name ?: ""
 

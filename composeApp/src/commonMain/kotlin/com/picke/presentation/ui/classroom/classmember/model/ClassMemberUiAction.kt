@@ -17,4 +17,10 @@ sealed interface ClassMemberUiAction {
     data object NameConfirm : ClassMemberUiAction
 
     data object NameSheetDismiss : StateOnly
+
+    data class RemoveClick(val member: ClassMemberUiModel) : StateOnly
+
+    data object RemoveConfirm : ClassMemberUiAction
+
+    data object RemoveDialogDismiss : StateOnly
 }

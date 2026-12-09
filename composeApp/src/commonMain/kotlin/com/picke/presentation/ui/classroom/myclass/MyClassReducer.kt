@@ -58,6 +58,16 @@ internal fun reduce(state: MyClassUiState, mutation: MyClassMutation): MyClassUi
         is MyClassMutation.ClassDeleted -> state.copy(classes = state.classes?.filterNot { it.id == mutation.classId })
 
         is MyClassMutation.ClassLeft -> state.copy(classes = state.classes?.filterNot { it.id == mutation.classId })
+
+        is MyClassMutation.MemberRemoved -> {
+            state.copy(
+                classes = state.classes?.map { classItem ->
+                    if (classItem.id != mutation.classId) return@map classItem
+                    val memberCount = classItem.activeMemberCount - 1
+                    classItem.copy(activeMemberCount = memberCount)
+                }
+            )
+        }
     }
     return if (mutation is MyClassMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

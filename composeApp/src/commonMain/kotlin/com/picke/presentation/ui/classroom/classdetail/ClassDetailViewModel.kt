@@ -47,6 +47,7 @@ class ClassDetailViewModel(
 
     init {
         fetchClassDetail()
+        observeMemberRemoved()
     }
 
     fun onAction(action: ClassDetailUiAction) {
@@ -77,6 +78,15 @@ class ClassDetailViewModel(
 
     private fun sendEvent(event: ClassDetailUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun observeMemberRemoved() {
+        viewModelScope.launch {
+            classChangeBus.changes.collect { change ->
+                if (change != ClassChange.MemberRemoved(classId)) return@collect
+                _uiState.update { reduce(it, ClassDetailMutation.MemberRemoved) }
+            }
+        }
     }
 
     private fun fetchClassDetail() {

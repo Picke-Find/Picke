@@ -76,6 +76,10 @@ class MyClassViewModel(
                     is ClassChange.Left -> {
                         _uiState.update { reduce(it, MyClassMutation.ClassLeft(change.classId)) }
                     }
+
+                    is ClassChange.MemberRemoved -> {
+                        _uiState.update { reduce(it, MyClassMutation.MemberRemoved(change.classId)) }
+                    }
                 }
             }
         }

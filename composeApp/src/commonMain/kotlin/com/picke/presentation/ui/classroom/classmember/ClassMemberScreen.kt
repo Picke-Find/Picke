@@ -27,6 +27,7 @@ import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTextField
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
+import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
@@ -35,6 +36,8 @@ import com.picke.resources.Res
 import com.picke.resources.class_detail_member
 import com.picke.resources.class_join_name_duplicated
 import com.picke.resources.class_member_count
+import com.picke.resources.class_member_remove
+import com.picke.resources.class_member_remove_confirm
 import com.picke.resources.class_member_search_placeholder
 import com.picke.resources.ic_search
 import com.picke.resources.toast_action_failed
@@ -153,7 +156,9 @@ private fun ClassMemberContent(
                     items(items = filteredMembers, key = { it.memberId }) { member ->
                         ClassMemberItem(
                             member = member,
-                            onEditNameClick = { onAction(ClassMemberUiAction.EditNameClick) }
+                            canRemove = uiState.isOperatorViewer && !member.isMe,
+                            onEditNameClick = { onAction(ClassMemberUiAction.EditNameClick) },
+                            onRemoveClick = { onAction(ClassMemberUiAction.RemoveClick(member)) }
                         )
                         HorizontalDivider(
                             thickness = ComponentNumberTokens.borderWidthRegular,
@@ -182,6 +187,18 @@ private fun ClassMemberContent(
             onNameChange = { name -> onAction(ClassMemberUiAction.EditingNameChange(name)) },
             onConfirm = { onAction(ClassMemberUiAction.NameConfirm) },
             onDismiss = { onAction(ClassMemberUiAction.NameSheetDismiss) }
+        )
+    }
+
+    if (uiState.removingMember != null) {
+        PickeConfirmDialog(
+            message = stringResource(
+                Res.string.class_member_remove_confirm,
+                uiState.removingMember.name
+            ),
+            onConfirm = { onAction(ClassMemberUiAction.RemoveConfirm) },
+            onDismiss = { onAction(ClassMemberUiAction.RemoveDialogDismiss) },
+            confirmText = stringResource(Res.string.class_member_remove)
         )
     }
 }

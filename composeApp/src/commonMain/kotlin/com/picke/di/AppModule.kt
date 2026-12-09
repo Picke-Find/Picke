@@ -46,6 +46,7 @@ import com.picke.domain.feature.classroom.usecase.LeaveClassUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
@@ -186,6 +187,7 @@ private val useCaseModule = module {
     factory { DeleteClassUseCase(get()) }
     factory { GetClassBattleUseCase(get()) }
     factory { GetClassMembersUseCase(get()) }
+    factory { RemoveMemberUseCase(get()) }
     factory { UpdateMyDisplayNameUseCase(get()) }
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
@@ -327,7 +329,9 @@ private val presentationModule = module {
             savedStateHandle = get(),
             getClassDetailUseCase = get(),
             getClassMembersUseCase = get(),
-            updateMyDisplayNameUseCase = get()
+            updateMyDisplayNameUseCase = get(),
+            removeMemberUseCase = get(),
+            classChangeBus = get()
         )
     }
     viewModel { (contentSharer: ContentSharer) ->

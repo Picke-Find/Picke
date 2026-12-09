@@ -46,6 +46,11 @@ internal fun reduce(state: ClassDetailUiState, mutation: ClassDetailMutation): C
         ClassDetailMutation.ClassDetailLoadFailed -> {
             state.copy(isLoading = false, classInfo = null, battle = null)
         }
+
+        ClassDetailMutation.MemberRemoved -> {
+            val memberCount = (state.classInfo?.activeMemberCount ?: 0) - 1
+            state.copy(classInfo = state.classInfo?.copy(activeMemberCount = memberCount))
+        }
     }
     return if (mutation is ClassDetailMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

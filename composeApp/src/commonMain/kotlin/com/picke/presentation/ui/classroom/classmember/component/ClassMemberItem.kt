@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,7 +26,9 @@ import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_member_me
 import com.picke.resources.class_member_operator
+import com.picke.resources.class_member_remove
 import com.picke.resources.class_name_sheet_edit
+import com.picke.resources.ic_minus_circle
 import com.picke.resources.ic_pencil
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -33,7 +36,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ClassMemberItem(
     member: ClassMemberUiModel,
+    canRemove: Boolean,
     onEditNameClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val badgeText = when {
@@ -85,11 +90,29 @@ fun ClassMemberItem(
             }
         }
 
-        if (badgeText != null) {
-            PickeBadge(
-                text = badgeText,
-                horizontalPadding = SpacingTokens.s4
-            )
+        when {
+            badgeText != null -> {
+                PickeBadge(
+                    text = badgeText,
+                    horizontalPadding = SpacingTokens.s4
+                )
+            }
+
+            canRemove -> {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_minus_circle),
+                    contentDescription = stringResource(Res.string.class_member_remove),
+                    modifier = Modifier
+                        .size(ComponentNumberTokens.iconLg)
+                        .clickable(
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Button,
+                            onClick = onRemoveClick
+                        ),
+                    tint = Color.Unspecified
+                )
+            }
         }
     }
 }
@@ -102,7 +125,9 @@ private fun ClassMemberItemPreview() {
             DummyData.dummyClassMembers.forEach { member ->
                 ClassMemberItem(
                     member = member,
-                    onEditNameClick = {}
+                    canRemove = !member.isMe,
+                    onEditNameClick = {},
+                    onRemoveClick = {}
                 )
             }
         }

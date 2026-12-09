@@ -394,6 +394,8 @@
     <string name="class_member_count">멤버 %1$d / %2$d</string>
     <string name="class_member_operator">운영자</string>
     <string name="class_member_me">나</string>
+    <string name="class_member_remove_confirm">%1$s님을 클래스에서 내보낼까요?\n한 번 내보내면 되돌릴 수 없어요.</string>
+    <string name="class_member_remove">내보내기</string>
     <string name="class_name_sheet_edit">수정하기</string>
     <string name="class_name_sheet_edit_description">이 클래스에서만 보이는 이름이에요.</string>
 
