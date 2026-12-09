@@ -103,7 +103,7 @@ fun PickeTextField(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "빈 입력", showBackground = true)
 @Composable
 private fun PickeTextFieldPreview() {
     PickeTheme {
@@ -117,7 +117,7 @@ private fun PickeTextFieldPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "입력됨", showBackground = true)
 @Composable
 private fun PickeTextFieldFilledPreview() {
     PickeTheme {

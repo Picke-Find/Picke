@@ -210,7 +210,7 @@ private fun PickeConfirmDialogStyle.appearance(): PickeConfirmDialogAppearance =
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "헤딩 스타일", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogPreview() {
     PickeTheme {
@@ -225,7 +225,7 @@ private fun PickeConfirmDialogPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "본문 스타일", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogBodyPreview() {
     PickeTheme {
@@ -239,7 +239,7 @@ private fun PickeConfirmDialogBodyPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "본문 강조 스타일, 제목 있음", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogBodyPrimaryPreview() {
     PickeTheme {
