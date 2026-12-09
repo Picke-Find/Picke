@@ -326,6 +326,7 @@
     <string name="class_deadline_until">%1$s까지</string>
     <string name="class_form_required_mark">\u0020*</string>
     <string name="class_setting_deadline_label">참여 마감일</string>
+    <string name="class_setting_deadline_placeholder">마감일</string>
     <string name="class_battle_duration">%1$d분</string>
     <string name="class_battle_versus">VS</string>
     <string-array name="day_of_week_names">
