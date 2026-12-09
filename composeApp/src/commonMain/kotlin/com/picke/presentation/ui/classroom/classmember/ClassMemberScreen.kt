@@ -160,6 +160,7 @@ private fun ClassMemberContent(
                             onEditNameClick = { onAction(ClassMemberUiAction.EditNameClick) },
                             onRemoveClick = { onAction(ClassMemberUiAction.RemoveClick(member)) }
                         )
+
                         HorizontalDivider(
                             thickness = ComponentNumberTokens.borderWidthRegular,
                             color = PickeTheme.colors.colorBorderBeige
@@ -203,7 +204,7 @@ private fun ClassMemberContent(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "멤버 목록", showBackground = true)
 @Composable
 private fun ClassMemberContentPreview() {
     PickeTheme {

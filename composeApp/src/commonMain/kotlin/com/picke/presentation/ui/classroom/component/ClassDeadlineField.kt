@@ -31,8 +31,6 @@ fun ClassDeadlineField(
     modifier: Modifier = Modifier,
     isError: Boolean = false
 ) {
-    val shape = RoundedCornerShape(RadiusTokens.default)
-    val deadlineText = rememberClassDeadlineText(deadline)
     val backgroundColor = if (isEnabled) {
         PickeTheme.colors.inputTextfieldBackgroundDefault
     } else {
@@ -43,6 +41,10 @@ fun ClassDeadlineField(
     } else {
         PickeTheme.colors.inputTextfieldBorderDefault
     }
+
+    val deadlineText = rememberClassDeadlineText(deadline)
+
+    val shape = RoundedCornerShape(RadiusTokens.default)
 
     Box(
         modifier = modifier
@@ -81,7 +83,7 @@ fun ClassDeadlineField(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "마감일 있음", showBackground = true)
 @Composable
 private fun ClassDeadlineFieldPreview() {
     PickeTheme {

@@ -29,6 +29,7 @@ fun ClassTitledBlock(
     content: @Composable () -> Unit
 ) {
     val requiredMark = stringResource(Res.string.class_form_required_mark)
+
     val requiredMarkStyle = SpanStyle(color = PickeTheme.colors.textPrimary)
 
     Column(
