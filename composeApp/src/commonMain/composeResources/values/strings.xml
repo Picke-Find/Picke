@@ -324,6 +324,9 @@
     <string name="class_create_dialog_no_ticket">등록된 이용권이 없습니다\n이용권 등록 먼저 해주세요!</string>
     <string name="class_create_dialog_expired">사용 중이던 이용권이 종료되었습니다\n새로운 이용권을 등록해주세요!</string>
     <string name="class_deadline_until">%1$s까지</string>
+    <string name="class_deadline_sheet_today">오늘</string>
+    <string name="class_deadline_sheet_date">%1$d월 %2$d일 (%3$s)</string>
+    <string name="class_deadline_sheet_confirm">수정하기</string>
     <string name="class_form_required_mark">\u0020*</string>
     <string name="class_setting_deadline_label">참여 마감일</string>
     <string name="class_setting_deadline_placeholder">마감일</string>
@@ -337,6 +340,15 @@
         <item>금요일</item>
         <item>토요일</item>
         <item>일요일</item>
+    </string-array>
+    <string-array name="day_of_week_short_names">
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+        <item>일</item>
     </string-array>
 
     <!-- 내 클래스 -->
