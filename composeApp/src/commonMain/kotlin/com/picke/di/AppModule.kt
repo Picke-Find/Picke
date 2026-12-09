@@ -35,9 +35,20 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
+import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
+import com.picke.domain.feature.classroom.usecase.LeaveClassUseCase
+import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
+import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
+import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
@@ -77,6 +88,14 @@ import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
+import com.picke.presentation.ui.classroom.ClassChangeBus
+import com.picke.presentation.ui.classroom.ClassViewModel
+import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
+import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
+import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
+import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
+import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
+import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
 import com.picke.presentation.ui.home.HomeViewModel
@@ -167,7 +186,18 @@ private val useCaseModule = module {
     factory { GetContentHistoryUseCase(get()) }
     factory { GetNotificationSettingsUseCase(get()) }
     factory { UpdateNotificationSettingsUseCase(get()) }
+    factory { DeleteClassUseCase(get()) }
+    factory { GetClassBattleUseCase(get()) }
+    factory { GetClassMembersUseCase(get()) }
+    factory { RemoveMemberUseCase(get()) }
+    factory { UpdateClassUseCase(get()) }
+    factory { UpdateMyDisplayNameUseCase(get()) }
+    factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
+    factory { GetMyClassesUseCase(get()) }
+    factory { JoinClassUseCase(get()) }
+    factory { LeaveClassUseCase(get()) }
+    factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
@@ -187,6 +217,7 @@ private val useCaseModule = module {
 
 private val presentationModule = module {
     single { AlarmChangeBus() }
+    single { ClassChangeBus() }
     single { PerspectiveChangeBus() }
     viewModel {
         LoginViewModel(
@@ -269,6 +300,58 @@ private val presentationModule = module {
         WithdrawViewModel(
             getMyPageInfoUseCase = get(),
             withdrawUseCase = get()
+        )
+    }
+    viewModel { ClassViewModel(getMyClassTicketUseCase = get()) }
+    viewModel {
+        MyClassViewModel(
+            getMyClassesUseCase = get(),
+            deleteClassUseCase = get(),
+            leaveClassUseCase = get(),
+            classChangeBus = get()
+        )
+    }
+    viewModel {
+        ClassDetailViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            deleteClassUseCase = get(),
+            leaveClassUseCase = get(),
+            classChangeBus = get()
+        )
+    }
+    viewModel {
+        ClassEditViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            updateClassUseCase = get(),
+            classChangeBus = get()
+        )
+    }
+    viewModel {
+        ClassJoinViewModel(
+            previewClassJoinUseCase = get(),
+            joinClassUseCase = get()
+        )
+    }
+    viewModel {
+        ClassMemberViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassMembersUseCase = get(),
+            updateMyDisplayNameUseCase = get(),
+            removeMemberUseCase = get(),
+            classChangeBus = get()
+        )
+    }
+    viewModel { (contentSharer: ContentSharer) ->
+        ClassShareViewModel(
+            savedStateHandle = get(),
+            contentSharer = contentSharer,
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get()
         )
     }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }

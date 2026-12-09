@@ -16,7 +16,9 @@ interface ContentSharer {
         background: InstagramStoryBackground
     ): Boolean
 
-    suspend fun copyLink(url: String): Boolean
+    suspend fun shareText(title: String, text: String): Boolean
+
+    suspend fun copyText(text: String): Boolean
 }
 
 @Composable

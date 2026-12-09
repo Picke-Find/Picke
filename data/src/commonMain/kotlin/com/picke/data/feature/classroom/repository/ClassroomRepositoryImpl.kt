@@ -1,9 +1,14 @@
 package com.picke.data.feature.classroom.repository
 
+import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.model.toResult
+import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.model.ClassJoinRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
+import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
 import com.picke.domain.feature.classroom.model.ClassBattleRecommendationBoard
@@ -47,13 +52,23 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getMyClasses(): Result<List<MyClassBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getMyClasses(): Result<List<MyClassBoard>> = apiCall {
+        classroomApi.getMyClasses()
+            .toResult("내 클래스 목록을 불러오지 못했습니다.")
+            .map { classes -> classes.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } } }
+    }
 
-    override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassDetail(classId: Long): Result<ClassDetailBoard> = apiCall {
+        classroomApi.getClassDetail(classId)
+            .toResult("클래스 상세를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun getClassBattle(classId: Long): Result<ClassBattleDetailBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassBattle(classId: Long): Result<ClassBattleDetailBoard> = apiCall {
+        classroomApi.getClassBattle(classId)
+            .toResult("클래스 배틀을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun createClass(
         name: String,
@@ -68,9 +83,17 @@ internal class ClassroomRepositoryImpl(
         classId: Long,
         name: String?,
         deadline: String?
-    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDetailBoard> = apiCall {
+        val request = ClassUpdateRequestDto(name = name, deadline = deadline)
+        classroomApi.updateClass(classId, request)
+            .toResult("클래스를 수정하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun deleteClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun deleteClass(classId: Long): Result<Unit> = apiCall {
+        classroomApi.deleteClass(classId)
+            .toUnitResult("클래스를 삭제하지 못했습니다.")
+    }
 
     override suspend fun getClassBattleRecommendations(
         difficulty: String,
@@ -94,26 +117,47 @@ internal class ClassroomRepositoryImpl(
     ): Result<ClassTopicVersionBoard> = TODO(CLASSROOM_NOT_MIGRATED)
 
     override suspend fun previewClassJoin(inviteCode: String): Result<ClassJoinPreviewBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.previewClassJoin(inviteCode)
+                .toResult("참여 코드를 확인하지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun joinClass(
         inviteCode: String,
         displayName: String
-    ): Result<ClassDetailBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDetailBoard> = apiCall {
+        val request = ClassJoinRequestDto(inviteCode = inviteCode, displayName = displayName)
+        classroomApi.joinClass(request)
+            .toResult("클래스에 참여하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun getClassMembers(classId: Long): Result<List<ClassMemberBoard>> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassMembers(classId: Long): Result<List<ClassMemberBoard>> = apiCall {
+        classroomApi.getClassMembers(classId)
+            .toResult("클래스 멤버를 불러오지 못했습니다.")
+            .map { members -> members.map { it.toDomainModel() } }
+    }
 
     override suspend fun updateMyDisplayName(
         classId: Long,
         displayName: String
-    ): Result<ClassMemberBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassMemberBoard> = apiCall {
+        val request = ClassMemberNameUpdateRequestDto(displayName = displayName)
+        classroomApi.updateMyDisplayName(classId, request)
+            .toResult("이름을 변경하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun leaveClass(classId: Long): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun leaveClass(classId: Long): Result<Unit> = apiCall {
+        classroomApi.leaveClass(classId)
+            .toUnitResult("클래스에서 나가지 못했습니다.")
+    }
 
-    override suspend fun removeMember(classId: Long, memberId: Long): Result<Unit> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun removeMember(classId: Long, memberId: Long): Result<Unit> = apiCall {
+        classroomApi.removeMember(classId, memberId)
+            .toUnitResult("멤버를 내보내지 못했습니다.")
+    }
 
     override suspend fun submitClassPreVote(classId: Long, optionId: Long): Result<Unit> =
         TODO(CLASSROOM_NOT_MIGRATED)

@@ -31,6 +31,7 @@ private const val SHARED_IMAGE_DIRECTORY = "shared_images"
 private const val INSTAGRAM_IMAGE_FILE_NAME = "instagram_battle_story.png"
 private const val KAKAO_IMAGE_FILE_NAME = "kakao_share.png"
 private const val PNG_MIME_TYPE = "image/png"
+private const val TEXT_MIME_TYPE = "text/plain"
 private const val PNG_QUALITY = 100
 private const val INSTAGRAM_PACKAGE = "com.instagram.android"
 private const val INSTAGRAM_STORY_ACTION = "com.instagram.share.ADD_TO_STORY"
@@ -117,10 +118,21 @@ private class AndroidContentSharer(
         return true
     }
 
-    override suspend fun copyLink(url: String): Boolean {
+    override suspend fun shareText(title: String, text: String): Boolean {
+        val sendIntent = Intent(Intent.ACTION_SEND)
+            .setType(TEXT_MIME_TYPE)
+            .putExtra(Intent.EXTRA_TITLE, title)
+            .putExtra(Intent.EXTRA_TEXT, text)
+        val chooserIntent = Intent.createChooser(sendIntent, title)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooserIntent)
+        return true
+    }
+
+    override suspend fun copyText(text: String): Boolean {
         val clipboardManager =
             context.getSystemService(ClipboardManager::class.java) ?: return false
-        clipboardManager.setPrimaryClip(ClipData.newPlainText(CLIP_LABEL, url))
+        clipboardManager.setPrimaryClip(ClipData.newPlainText(CLIP_LABEL, text))
         return true
     }
 

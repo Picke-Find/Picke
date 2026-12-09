@@ -1,5 +1,8 @@
 package com.picke.presentation.util
 
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -7,6 +10,7 @@ private const val THOUSANDS_GROUP_SIZE = 3
 private const val SECONDS_PER_MINUTE = 60
 private const val SERVER_DATE_LENGTH = 10
 private const val RANK_DIGITS = 2
+private const val DATE_TIME_DIGITS = 2
 
 fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
@@ -37,3 +41,13 @@ fun formatMinutes(durationSeconds: Int): String = (durationSeconds / SECONDS_PER
 fun formatDate(serverDateTime: String): String = serverDateTime.take(SERVER_DATE_LENGTH).replace('-', '.')
 
 fun formatRank(rank: Int): String = rank.toString().padStart(RANK_DIGITS, '0')
+
+fun formatDeadline(deadline: LocalDateTime, dayOfWeekNames: List<String>): String {
+    val month = deadline.month.number.toString().padStart(DATE_TIME_DIGITS, '0')
+    val day = deadline.day.toString().padStart(DATE_TIME_DIGITS, '0')
+    val dayOfWeekIndex = deadline.dayOfWeek.isoDayNumber - 1
+    val dayOfWeek = dayOfWeekNames[dayOfWeekIndex]
+    val hour = deadline.hour.toString().padStart(DATE_TIME_DIGITS, '0')
+    val minute = deadline.minute.toString().padStart(DATE_TIME_DIGITS, '0')
+    return "${deadline.year}. $month. $day. $dayOfWeek $hour:$minute"
+}

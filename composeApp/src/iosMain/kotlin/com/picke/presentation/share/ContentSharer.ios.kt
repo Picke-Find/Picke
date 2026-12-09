@@ -11,7 +11,13 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import platform.Foundation.NSData
 import platform.Foundation.create
+import platform.UIKit.UIActivityViewController
+import platform.UIKit.UIApplication
 import platform.UIKit.UIPasteboard
+import platform.UIKit.UIViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
+import platform.UIKit.popoverPresentationController
 import kotlin.coroutines.resume
 
 @Composable
@@ -70,10 +76,37 @@ private class IosContentSharer(
         background: InstagramStoryBackground
     ): Boolean = false
 
-    override suspend fun copyLink(url: String): Boolean {
-        UIPasteboard.generalPasteboard.string = url
+    override suspend fun shareText(title: String, text: String): Boolean {
+        val presenter = topViewController() ?: return false
+        val activityViewController = UIActivityViewController(
+            activityItems = listOf(text),
+            applicationActivities = null
+        )
+        activityViewController.popoverPresentationController?.sourceView = presenter.view
+        presenter.presentViewController(
+            viewControllerToPresent = activityViewController,
+            animated = true,
+            completion = null
+        )
         return true
     }
+
+    override suspend fun copyText(text: String): Boolean {
+        UIPasteboard.generalPasteboard.string = text
+        return true
+    }
+}
+
+private fun topViewController(): UIViewController? {
+    val keyWindow = UIApplication.sharedApplication.connectedScenes
+        .filterIsInstance<UIWindowScene>()
+        .flatMap { windowScene -> windowScene.windows.filterIsInstance<UIWindow>() }
+        .firstOrNull { window -> window.isKeyWindow() }
+    var viewController = keyWindow?.rootViewController
+    while (viewController?.presentedViewController != null) {
+        viewController = viewController.presentedViewController
+    }
+    return viewController
 }
 
 private fun ImageBitmap.encodeToPngData(): NSData? {

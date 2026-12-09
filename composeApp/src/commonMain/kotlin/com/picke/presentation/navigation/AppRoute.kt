@@ -62,6 +62,24 @@ sealed interface AppRoute {
     data object TicketRegisterComplete : AppRoute
 
     @Serializable
+    data object MyClass : AppRoute
+
+    @Serializable
+    data class ClassDetail(val classId: Long) : AppRoute
+
+    @Serializable
+    data class ClassEdit(val classId: Long) : AppRoute
+
+    @Serializable
+    data object ClassJoin : AppRoute
+
+    @Serializable
+    data class ClassMember(val classId: Long) : AppRoute
+
+    @Serializable
+    data class ClassShare(val classId: Long) : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable

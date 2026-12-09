@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
+import com.picke.presentation.ui.component.PickeHeadline
 import com.picke.presentation.ui.component.PickeLoadFailedSection
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.my.ticket.component.TicketBottomAction
 import com.picke.presentation.ui.my.ticket.component.TicketCard
 import com.picke.presentation.ui.my.ticket.component.TicketCardSkeleton
-import com.picke.presentation.ui.my.ticket.component.TicketHeadline
 import com.picke.presentation.ui.my.ticket.ticketregistercomplete.model.TicketRegisterCompleteUiAction
 import com.picke.presentation.ui.my.ticket.ticketregistercomplete.model.TicketRegisterCompleteUiEvent
 import com.picke.presentation.ui.my.ticket.ticketregistercomplete.model.TicketRegisterCompleteUiState
@@ -101,7 +101,7 @@ private fun TicketRegisterCompleteContent(
             verticalArrangement = Arrangement.spacedBy(SpacingTokens.s40)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s32)) {
-                TicketHeadline(
+                PickeHeadline(
                     title = stringResource(Res.string.ticket_register_complete_headline),
                     description = stringResource(Res.string.ticket_register_complete_description),
                     isCentered = true

@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
+import com.picke.presentation.ui.classroom.classGraph
 import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
@@ -89,6 +90,40 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     popUpTo(AppRoute.TodayBattle) { inclusive = true }
                 }
             }
+        )
+
+        classGraph(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateToTicket = { navController.navigate(AppRoute.Ticket) },
+            onNavigateToTicketRegister = { navController.navigate(AppRoute.TicketRegister) },
+            onNavigateToClassJoin = { navController.navigate(AppRoute.ClassJoin) },
+            onNavigateToClassDetailAfterJoin = { classId ->
+                navController.navigate(AppRoute.ClassDetail(classId)) {
+                    popUpTo(AppRoute.ClassJoin) { inclusive = true }
+                }
+            },
+            onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
+            onNavigateToClassDetail = { classId ->
+                navController.navigate(AppRoute.ClassDetail(classId))
+            },
+            onNavigateToClassEdit = { classId ->
+                navController.navigate(AppRoute.ClassEdit(classId))
+            },
+            onNavigateToClassMember = { classId ->
+                navController.navigate(AppRoute.ClassMember(classId))
+            },
+            onNavigateToClassShare = { classId ->
+                navController.navigate(AppRoute.ClassShare(classId))
+            },
+            onNavigateToMyClassAfterShare = {
+                val isMyClassShown = navController.popBackStack(AppRoute.MyClass, inclusive = false)
+                if (!isMyClassShown) {
+                    navController.navigate(AppRoute.MyClass) {
+                        popUpTo(AppRoute.Class)
+                    }
+                }
+            },
+            onTabClick = onTabClick
         )
 
         myGraph(

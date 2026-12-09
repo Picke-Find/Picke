@@ -59,8 +59,19 @@ private class WebContentSharer : ContentSharer {
         background: InstagramStoryBackground
     ): Boolean = false
 
-    override suspend fun copyLink(url: String): Boolean = try {
-        writeClipboardText(url).await<JsAny?>()
+    override suspend fun shareText(title: String, text: String): Boolean {
+        if (!isTextShareSupported()) return false
+
+        return try {
+            openTextShare(title = title, text = text).await<JsAny?>()
+            true
+        } catch (_: JsException) {
+            true
+        }
+    }
+
+    override suspend fun copyText(text: String): Boolean = try {
+        writeClipboardText(text).await<JsAny?>()
         true
     } catch (_: JsException) {
         false
@@ -132,3 +143,8 @@ private fun uploadKakaoImageFile(appKey: String, pngBytes: Uint8Array): Promise<
 
 private fun writeClipboardText(text: String): Promise<JsAny?> =
     js("navigator.clipboard.writeText(text)")
+
+private fun isTextShareSupported(): Boolean = js("typeof navigator.share === 'function'")
+
+private fun openTextShare(title: String, text: String): Promise<JsAny?> =
+    js("navigator.share({ title: title, text: text })")

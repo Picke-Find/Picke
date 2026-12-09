@@ -1,13 +1,23 @@
 package com.picke.data.feature.classroom.datasource
 
 import com.picke.data.common.model.BaseResponse
+import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
+import com.picke.data.feature.classroom.model.ClassJoinRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
+import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
+import com.picke.data.feature.classroom.model.MyClassResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -30,4 +40,54 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun getMyClasses(): BaseResponse<List<MyClassResponseDto>> =
+        httpClient.get("api/v1/classes").body()
+
+    suspend fun getClassDetail(classId: Long): BaseResponse<ClassDetailResponseDto> =
+        httpClient.get("api/v1/classes/$classId").body()
+
+    suspend fun updateClass(
+        classId: Long,
+        request: ClassUpdateRequestDto
+    ): BaseResponse<ClassDetailResponseDto> =
+        httpClient.patch("api/v1/classes/$classId") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun deleteClass(classId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId").body()
+
+    suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
+        httpClient.get("api/v1/classes/$classId/battle").body()
+
+    suspend fun previewClassJoin(inviteCode: String): BaseResponse<ClassJoinPreviewResponseDto> =
+        httpClient.get("api/v1/classes/join/preview") {
+            parameter("inviteCode", inviteCode)
+        }.body()
+
+    suspend fun joinClass(request: ClassJoinRequestDto): BaseResponse<ClassDetailResponseDto> =
+        httpClient.post("api/v1/classes/join") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun getClassMembers(classId: Long): BaseResponse<List<ClassMemberResponseDto>> =
+        httpClient.get("api/v1/classes/$classId/members").body()
+
+    suspend fun updateMyDisplayName(
+        classId: Long,
+        request: ClassMemberNameUpdateRequestDto
+    ): BaseResponse<ClassMemberResponseDto> =
+        httpClient.patch("api/v1/classes/$classId/members/me") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun leaveClass(classId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId/members/me").body()
+
+    suspend fun removeMember(classId: Long, memberId: Long): BaseResponse<Unit> =
+        httpClient.delete("api/v1/classes/$classId/members/$memberId").body()
 }

@@ -16,5 +16,6 @@ data class ClassMemberBoard(
     val role: String,
     val characterUrl: String?,
     val me: Boolean,
-    val joinedAt: String
+    val joinedAt: String,
+    val participating: Boolean
 )

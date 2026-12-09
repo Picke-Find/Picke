@@ -69,7 +69,7 @@ fun PickeConfirmDialog(
     title: String? = null,
     confirmText: String = stringResource(Res.string.dialog_confirm),
     dismissText: String = stringResource(Res.string.dialog_dismiss),
-    style: PickeConfirmDialogStyle = PickeConfirmDialogStyle.HEADING,
+    style: PickeConfirmDialogStyle = PickeConfirmDialogStyle.BODY,
     onDismissRequest: () -> Unit = onDismiss
 ) {
     val appearance = style.appearance()
@@ -210,7 +210,7 @@ private fun PickeConfirmDialogStyle.appearance(): PickeConfirmDialogAppearance =
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "헤딩 스타일", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogPreview() {
     PickeTheme {
@@ -219,12 +219,13 @@ private fun PickeConfirmDialogPreview() {
             onConfirm = {},
             onDismiss = {},
             confirmText = "다시 듣기",
-            dismissText = "댓글 보러가기"
+            dismissText = "댓글 보러가기",
+            style = PickeConfirmDialogStyle.HEADING
         )
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "본문 스타일", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogBodyPreview() {
     PickeTheme {
@@ -233,13 +234,12 @@ private fun PickeConfirmDialogBodyPreview() {
             onConfirm = {},
             onDismiss = {},
             confirmText = "네, 로그아웃합니다",
-            dismissText = "그대로 있을게요",
-            style = PickeConfirmDialogStyle.BODY
+            dismissText = "그대로 있을게요"
         )
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "본문 강조 스타일, 제목 있음", showBackground = true, showSystemUi = true)
 @Composable
 private fun PickeConfirmDialogBodyPrimaryPreview() {
     PickeTheme {

@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
-import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.my.setting.component.SettingLoadingOverlay
 import com.picke.presentation.ui.my.setting.withdraw.component.WithdrawReasonItem
 import com.picke.presentation.ui.my.setting.withdraw.component.WithdrawSkeleton
@@ -133,8 +132,7 @@ private fun WithdrawContent(
             onConfirm = { onAction(WithdrawUiAction.WithdrawConfirm) },
             onDismiss = { onAction(WithdrawUiAction.WithdrawDismiss) },
             confirmText = stringResource(Res.string.setting_withdraw_confirm),
-            dismissText = stringResource(Res.string.setting_withdraw_dismiss),
-            style = PickeConfirmDialogStyle.BODY
+            dismissText = stringResource(Res.string.setting_withdraw_dismiss)
         )
     }
 }

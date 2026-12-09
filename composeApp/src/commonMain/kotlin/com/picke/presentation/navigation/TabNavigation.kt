@@ -8,6 +8,9 @@ import kotlin.reflect.KClass
 private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
     AppRoute.Home::class to BottomNavItem.Home,
     AppRoute.Explore::class to BottomNavItem.Explore,
+    AppRoute.MyClass::class to BottomNavItem.Class,
+    AppRoute.ClassDetail::class to BottomNavItem.Class,
+    AppRoute.ClassMember::class to BottomNavItem.Class,
     AppRoute.My::class to BottomNavItem.My,
     AppRoute.Setting::class to BottomNavItem.My,
     AppRoute.SettingAlarm::class to BottomNavItem.My,
