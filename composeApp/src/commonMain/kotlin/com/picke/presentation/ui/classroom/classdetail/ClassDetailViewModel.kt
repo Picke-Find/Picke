@@ -67,7 +67,7 @@ class ClassDetailViewModel(
             }
 
             ClassDetailUiAction.DeadlineEditClick, ClassDetailUiAction.ManageEditClick -> {
-                sendEvent(ClassDetailUiEvent.NavigateToClassEdit(classId))
+                navigateToClassEdit(state)
             }
 
             ClassDetailUiAction.ManageShareCodeClick -> {
@@ -82,6 +82,16 @@ class ClassDetailViewModel(
 
     private fun sendEvent(event: ClassDetailUiEvent) {
         _uiEvent.trySend(event)
+    }
+
+    private fun navigateToClassEdit(state: ClassDetailUiState) {
+        val classInfo = state.classInfo ?: return
+
+        if (classInfo.isInProgress) {
+            sendEvent(ClassDetailUiEvent.NavigateToClassEdit(classId))
+        } else {
+            sendEvent(ClassDetailUiEvent.ShowClassClosedToast)
+        }
     }
 
     private fun observeClassChanges() {

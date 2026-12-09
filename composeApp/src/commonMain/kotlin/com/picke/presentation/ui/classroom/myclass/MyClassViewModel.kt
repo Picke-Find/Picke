@@ -111,9 +111,13 @@ class MyClassViewModel(
     }
 
     private fun navigateToClassEdit(state: MyClassUiState) {
-        val classId = state.managingClassId ?: return
+        val managingClass = state.managingClass ?: return
 
-        sendEvent(MyClassUiEvent.NavigateToClassEdit(classId))
+        if (managingClass.isInProgress) {
+            sendEvent(MyClassUiEvent.NavigateToClassEdit(managingClass.id))
+        } else {
+            sendEvent(MyClassUiEvent.ShowClassClosedToast)
+        }
     }
 
     private fun navigateToClassShare(state: MyClassUiState) {

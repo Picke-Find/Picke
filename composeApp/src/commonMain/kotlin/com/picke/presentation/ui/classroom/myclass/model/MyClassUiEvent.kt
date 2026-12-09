@@ -13,4 +13,6 @@ sealed interface MyClassUiEvent {
     data object ShowLoadFailedToast : MyClassUiEvent
 
     data object ShowActionFailedToast : MyClassUiEvent
+
+    data object ShowClassClosedToast : MyClassUiEvent
 }

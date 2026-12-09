@@ -55,6 +55,7 @@ import com.picke.resources.class_detail_member_count
 import com.picke.resources.class_detail_this_battle
 import com.picke.resources.class_detail_title
 import com.picke.resources.class_detail_view_result
+import com.picke.resources.class_edit_closed_toast
 import com.picke.resources.class_leave
 import com.picke.resources.class_leave_confirm
 import com.picke.resources.class_setting_deadline_label
@@ -97,6 +98,8 @@ fun ClassDetailScreen(
                 ClassDetailUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 ClassDetailUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                ClassDetailUiEvent.ShowClassClosedToast -> toastState.show(getString(Res.string.class_edit_closed_toast))
             }
         }
     }

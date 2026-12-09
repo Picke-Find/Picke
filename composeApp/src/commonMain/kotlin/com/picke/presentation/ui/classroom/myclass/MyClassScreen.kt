@@ -36,6 +36,7 @@ import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_delete
 import com.picke.resources.class_delete_confirm
+import com.picke.resources.class_edit_closed_toast
 import com.picke.resources.class_leave
 import com.picke.resources.class_leave_confirm
 import com.picke.resources.my_class_title
@@ -74,6 +75,8 @@ fun MyClassScreen(
                 MyClassUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 MyClassUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                MyClassUiEvent.ShowClassClosedToast -> toastState.show(getString(Res.string.class_edit_closed_toast))
             }
         }
     }

@@ -332,6 +332,7 @@
     <string name="class_edit_headline">클래스 정보를 수정해 주세요</string>
     <string name="class_edit_save">클래스 수정하기</string>
     <string name="class_edit_deadline_range_error">기존 마감일 이후부터 이용권 종료일까지 선택할 수 있어요</string>
+    <string name="class_edit_closed_toast">종료된 클래스는 수정할 수 없어요</string>
     <string name="class_setting_name_label">클래스 명</string>
     <string name="class_setting_name_placeholder">ex) 2학년 3반 1학기 토론</string>
     <string name="class_setting_name_blank_error">공백만으로는 클래스를 만들 수 없어요</string>
