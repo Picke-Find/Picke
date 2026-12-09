@@ -33,9 +33,14 @@ internal fun reduce(
         is ClassBattlePreviewMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
 
         is ClassBattlePreviewMutation.PositionSynced -> {
-            val revealedIndex = state.scripts.indexOfLast { it.startTimeMs <= mutation.positionMs }
+            val revealedCount = state.scripts.count { it.startTimeMs <= mutation.positionMs }
+            val visibleScripts = if (revealedCount > state.visibleScripts.size) {
+                state.scripts.take(revealedCount)
+            } else {
+                state.visibleScripts
+            }
             state.copy(
-                maxRevealedIndex = maxOf(state.maxRevealedIndex, revealedIndex),
+                visibleScripts = visibleScripts,
                 currentPositionMs = mutation.positionMs
             )
         }

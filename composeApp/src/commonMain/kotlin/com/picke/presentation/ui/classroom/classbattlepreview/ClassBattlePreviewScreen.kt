@@ -212,8 +212,8 @@ private fun ClassBattlePreviewContentPreview() {
                 isLoading = false,
                 title = "인간은 본래 선한가, 악한가?",
                 scripts = DummyData.dummyScripts,
+                visibleScripts = DummyData.dummyScripts,
                 isPlaying = true,
-                maxRevealedIndex = DummyData.dummyScripts.lastIndex,
                 currentPositionMs = PREVIEW_POSITION_MS,
                 totalDurationMs = PREVIEW_TOTAL_DURATION_MS
             ),
