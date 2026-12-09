@@ -71,6 +71,9 @@ sealed interface AppRoute {
     data object ClassJoin : AppRoute
 
     @Serializable
+    data class ClassShare(val classId: Long) : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable

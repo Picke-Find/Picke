@@ -18,7 +18,8 @@ val appConfigKeys = listOf(
     "GOOGLE_WEB_CLIENT_ID",
     "GOOGLE_OAUTH_REDIRECT_URL",
     "TERMS_OF_SERVICE_URL",
-    "PRIVACY_POLICY_URL"
+    "PRIVACY_POLICY_URL",
+    "WEB_BASE_URL"
 )
 
 val releaseTaskMarkers = listOf("Distribution", "Production", "Release")

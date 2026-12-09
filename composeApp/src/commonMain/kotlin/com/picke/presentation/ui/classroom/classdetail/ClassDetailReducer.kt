@@ -10,6 +10,8 @@ internal fun reduce(state: ClassDetailUiState, action: ClassDetailUiAction): Cla
 
         ClassDetailUiAction.MoreClick -> state.copy(isManageSheetVisible = true)
 
+        ClassDetailUiAction.ManageShareCodeClick -> state.copy(isManageSheetVisible = false)
+
         ClassDetailUiAction.ManageDeleteClick -> {
             state.copy(isManageSheetVisible = false, isDeleteDialogVisible = true)
         }

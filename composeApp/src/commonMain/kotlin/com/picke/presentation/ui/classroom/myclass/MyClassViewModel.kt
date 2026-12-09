@@ -53,6 +53,8 @@ class MyClassViewModel(
 
             is MyClassUiAction.ClassClick -> sendEvent(MyClassUiEvent.NavigateToClassDetail(action.classId))
 
+            MyClassUiAction.ManageShareCodeClick -> navigateToClassShare(state)
+
             MyClassUiAction.DeleteConfirm -> deleteClass(state)
 
             MyClassUiAction.LeaveConfirm -> leaveClass(state)
@@ -91,6 +93,12 @@ class MyClassViewModel(
                     sendEvent(MyClassUiEvent.ShowLoadFailedToast)
                 }
         }
+    }
+
+    private fun navigateToClassShare(state: MyClassUiState) {
+        val classId = state.managingClassId ?: return
+
+        sendEvent(MyClassUiEvent.NavigateToClassShare(classId))
     }
 
     private fun deleteClass(state: MyClassUiState) {

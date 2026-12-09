@@ -73,6 +73,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ClassDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassDetailViewModel = koinViewModel()
 ) {
@@ -84,6 +85,8 @@ fun ClassDetailScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassDetailUiEvent.NavigateBack -> onNavigateBack()
+
+                is ClassDetailUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
                 ClassDetailUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
@@ -179,7 +182,7 @@ private fun ClassDetailContent(
         ClassManageSheet(
             isOwner = classInfo.isOwner,
             onEditClick = {},
-            onShareCodeClick = {},
+            onShareCodeClick = { onAction(ClassDetailUiAction.ManageShareCodeClick) },
             onDeleteClick = { onAction(ClassDetailUiAction.ManageDeleteClick) },
             onLeaveClick = { onAction(ClassDetailUiAction.ManageLeaveClick) },
             onDismiss = { onAction(ClassDetailUiAction.ManageSheetDismiss) }

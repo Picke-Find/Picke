@@ -106,6 +106,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToClassDetail = { classId ->
                 navController.navigate(AppRoute.ClassDetail(classId))
             },
+            onNavigateToClassShare = { classId ->
+                navController.navigate(AppRoute.ClassShare(classId))
+            },
+            onNavigateToMyClassAfterShare = {
+                val isMyClassShown = navController.popBackStack(AppRoute.MyClass, inclusive = false)
+                if (!isMyClassShown) {
+                    navController.navigate(AppRoute.MyClass) {
+                        popUpTo<AppRoute.ClassShare> { inclusive = true }
+                    }
+                }
+            },
             onTabClick = onTabClick
         )
 

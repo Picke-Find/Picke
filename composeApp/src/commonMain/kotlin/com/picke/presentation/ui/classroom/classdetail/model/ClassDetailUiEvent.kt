@@ -4,6 +4,8 @@ sealed interface ClassDetailUiEvent {
 
     data object NavigateBack : ClassDetailUiEvent
 
+    data class NavigateToClassShare(val classId: Long) : ClassDetailUiEvent
+
     data object ShowLoadFailedToast : ClassDetailUiEvent
 
     data object ShowActionFailedToast : ClassDetailUiEvent

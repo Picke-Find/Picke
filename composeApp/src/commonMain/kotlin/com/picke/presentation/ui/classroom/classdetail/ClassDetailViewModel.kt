@@ -61,6 +61,10 @@ class ClassDetailViewModel(
 
             ClassDetailUiAction.BackClick -> sendEvent(ClassDetailUiEvent.NavigateBack)
 
+            ClassDetailUiAction.ManageShareCodeClick -> {
+                sendEvent(ClassDetailUiEvent.NavigateToClassShare(classId))
+            }
+
             ClassDetailUiAction.DeleteConfirm -> deleteClass(state)
 
             ClassDetailUiAction.LeaveConfirm -> leaveClass(state)

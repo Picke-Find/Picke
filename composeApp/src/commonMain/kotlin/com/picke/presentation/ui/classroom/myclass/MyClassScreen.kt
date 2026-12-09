@@ -51,6 +51,7 @@ private const val MY_CLASS_SKELETON_COUNT = 3
 fun MyClassScreen(
     onNavigateBack: () -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
+    onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyClassViewModel = koinViewModel()
 ) {
@@ -64,6 +65,8 @@ fun MyClassScreen(
                 MyClassUiEvent.NavigateBack -> onNavigateBack()
 
                 is MyClassUiEvent.NavigateToClassDetail -> onNavigateToClassDetail(event.classId)
+
+                is MyClassUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
                 MyClassUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
@@ -170,7 +173,7 @@ private fun MyClassContent(
         ClassManageSheet(
             isOwner = managingClass.isOwner,
             onEditClick = {},
-            onShareCodeClick = {},
+            onShareCodeClick = { onAction(MyClassUiAction.ManageShareCodeClick) },
             onDeleteClick = { onAction(MyClassUiAction.ManageDeleteClick) },
             onLeaveClick = { onAction(MyClassUiAction.ManageLeaveClick) },
             onDismiss = { onAction(MyClassUiAction.ManageSheetDismiss) }

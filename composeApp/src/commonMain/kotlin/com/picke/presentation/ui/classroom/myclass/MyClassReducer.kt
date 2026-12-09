@@ -12,6 +12,8 @@ internal fun reduce(state: MyClassUiState, action: MyClassUiAction): MyClassUiSt
 
         is MyClassUiAction.MoreClick -> state.copy(managingClassId = action.classId)
 
+        MyClassUiAction.ManageShareCodeClick -> state.copy(managingClassId = null)
+
         MyClassUiAction.ManageDeleteClick -> state.copy(isDeleteDialogVisible = true)
 
         MyClassUiAction.ManageLeaveClick -> state.copy(isLeaveDialogVisible = true)

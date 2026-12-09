@@ -389,6 +389,21 @@
     <string name="class_leave_confirm">클래스에서 나가면 해당 클래스의 활동과 결과를 더 이상 확인할 수 없어요.</string>
     <string name="class_leave">나가기</string>
 
+    <!-- 클래스 공유 -->
+    <string name="class_share_title">클래스 공유하기</string>
+    <string name="class_share_headline">클래스가 준비됐어요</string>
+    <string name="class_share_description">참여 코드를 멤버들에게 공유해주세요</string>
+    <string name="class_share_deadline">참여 마감・%1$s</string>
+    <string name="class_join_code_label">참여 코드</string>
+    <string name="class_share_code_action">코드 공유하기</string>
+    <string name="class_share_copy_code">참여 코드 복사</string>
+    <string name="class_setting_selected_battle">선택한 배틀</string>
+    <string name="class_share_go_to_class">클래스로 이동하기</string>
+    <string name="class_share_code_copied">참여 코드를 복사했어요</string>
+    <string name="class_share_invite_copied">초대 문구를 복사했어요</string>
+    <string name="class_share_code_message">쉽고 재밌는 배틀 앱, 픽케 클래스에 초대합니다. 접속하려면 다음 링크를 클릭하세요.\n링크: %1$s\n클래스명: %2$s\n참여 코드: %3$s</string>
+    <string name="class_share_sheet_title">[픽케] \'%1$s\' 클래스 초대</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>

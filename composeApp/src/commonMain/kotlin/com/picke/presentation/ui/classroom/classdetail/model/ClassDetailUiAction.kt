@@ -10,6 +10,8 @@ sealed interface ClassDetailUiAction {
 
     data object MoreClick : StateOnly
 
+    data object ManageShareCodeClick : ClassDetailUiAction
+
     data object ManageDeleteClick : StateOnly
 
     data object ManageLeaveClick : StateOnly

@@ -8,6 +8,7 @@ import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
+import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
 import com.picke.presentation.ui.classroom.myclass.MyClassScreen
 
 fun NavGraphBuilder.classGraph(
@@ -18,6 +19,8 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassDetailAfterJoin: (Long) -> Unit,
     onNavigateToMyClass: () -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
+    onNavigateToClassShare: (Long) -> Unit,
+    onNavigateToMyClassAfterShare: () -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
     composable<AppRoute.Class> {
@@ -45,6 +48,7 @@ fun NavGraphBuilder.classGraph(
             MyClassScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToClassDetail = onNavigateToClassDetail,
+                onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )
         }
@@ -57,8 +61,16 @@ fun NavGraphBuilder.classGraph(
         ) { contentModifier ->
             ClassDetailScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )
         }
+    }
+
+    composable<AppRoute.ClassShare> {
+        ClassShareScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToMyClass = dropUnlessResumed { onNavigateToMyClassAfterShare() }
+        )
     }
 }

@@ -88,6 +88,7 @@ import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
+import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
 import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -314,6 +315,14 @@ private val presentationModule = module {
         ClassJoinViewModel(
             previewClassJoinUseCase = get(),
             joinClassUseCase = get()
+        )
+    }
+    viewModel { (contentSharer: ContentSharer) ->
+        ClassShareViewModel(
+            savedStateHandle = get(),
+            contentSharer = contentSharer,
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get()
         )
     }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }
