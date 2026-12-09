@@ -23,6 +23,11 @@ data class ClassJoinPreviewResponseDto(
 )
 
 @Serializable
+data class ClassMemberNameUpdateRequestDto(
+    val displayName: String
+)
+
+@Serializable
 data class ClassMemberResponseDto(
     val memberId: Long,
     val displayName: String,

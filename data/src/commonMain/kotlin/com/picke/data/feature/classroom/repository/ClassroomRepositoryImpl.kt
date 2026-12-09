@@ -6,6 +6,7 @@ import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
@@ -135,7 +136,12 @@ internal class ClassroomRepositoryImpl(
     override suspend fun updateMyDisplayName(
         classId: Long,
         displayName: String
-    ): Result<ClassMemberBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassMemberBoard> = apiCall {
+        val request = ClassMemberNameUpdateRequestDto(displayName = displayName)
+        classroomApi.updateMyDisplayName(classId, request)
+            .toResult("이름을 변경하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun leaveClass(classId: Long): Result<Unit> = apiCall {
         classroomApi.leaveClass(classId)

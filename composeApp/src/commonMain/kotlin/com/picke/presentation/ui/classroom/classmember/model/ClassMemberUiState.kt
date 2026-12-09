@@ -4,8 +4,17 @@ data class ClassMemberUiState(
     val isLoading: Boolean = true,
     val query: String = "",
     val capacity: Int = 0,
-    val members: List<ClassMemberUiModel>? = null
+    val members: List<ClassMemberUiModel>? = null,
+    val isNameSheetVisible: Boolean = false,
+    val editingName: String = "",
+    val isRequesting: Boolean = false
 ) {
+    val myName: String
+        get() = members?.firstOrNull { it.isMe }?.name ?: ""
+
+    val isNameConfirmEnabled: Boolean
+        get() = !isRequesting && editingName.isNotBlank()
+
     val participantCount: Int
         get() = members?.count { it.isParticipating } ?: 0
 

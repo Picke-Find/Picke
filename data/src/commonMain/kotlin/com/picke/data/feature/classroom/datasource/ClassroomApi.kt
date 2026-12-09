@@ -5,6 +5,7 @@ import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
+import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
@@ -15,6 +16,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -63,6 +65,15 @@ internal class ClassroomApi(
 
     suspend fun getClassMembers(classId: Long): BaseResponse<List<ClassMemberResponseDto>> =
         httpClient.get("api/v1/classes/$classId/members").body()
+
+    suspend fun updateMyDisplayName(
+        classId: Long,
+        request: ClassMemberNameUpdateRequestDto
+    ): BaseResponse<ClassMemberResponseDto> =
+        httpClient.patch("api/v1/classes/$classId/members/me") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 
     suspend fun leaveClass(classId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/me").body()

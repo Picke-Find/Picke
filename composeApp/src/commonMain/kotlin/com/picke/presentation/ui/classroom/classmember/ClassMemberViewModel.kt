@@ -4,14 +4,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.picke.domain.common.exception.ApiErrorException
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
+import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberMutation
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiAction
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiEvent
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiState
 import com.picke.presentation.ui.classroom.classmember.model.toUiModel
+import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +28,8 @@ import kotlinx.coroutines.launch
 class ClassMemberViewModel(
     savedStateHandle: SavedStateHandle,
     private val getClassDetailUseCase: GetClassDetailUseCase,
-    private val getClassMembersUseCase: GetClassMembersUseCase
+    private val getClassMembersUseCase: GetClassMembersUseCase,
+    private val updateMyDisplayNameUseCase: UpdateMyDisplayNameUseCase
 ) : ViewModel() {
 
     private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassMember>().classId
@@ -41,15 +45,18 @@ class ClassMemberViewModel(
     }
 
     fun onAction(action: ClassMemberUiAction) {
+        val previousState = _uiState.value
         _uiState.update { reduce(it, action) }
-        handleSideEffect(action)
+        handleSideEffect(previousState, action)
     }
 
-    private fun handleSideEffect(action: ClassMemberUiAction) {
+    private fun handleSideEffect(state: ClassMemberUiState, action: ClassMemberUiAction) {
         when (action) {
             is ClassMemberUiAction.StateOnly -> Unit
 
             ClassMemberUiAction.BackClick -> sendEvent(ClassMemberUiEvent.NavigateBack)
+
+            ClassMemberUiAction.NameConfirm -> updateMyName(state)
         }
     }
 
@@ -77,4 +84,27 @@ class ClassMemberViewModel(
             _uiState.update { reduce(it, mutation) }
         }
     }
+
+    private fun updateMyName(state: ClassMemberUiState) {
+        if (!state.isNameConfirmEnabled) return
+
+        viewModelScope.launch {
+            updateMyDisplayNameUseCase(classId, state.editingName.trim())
+                .onSuccess { member ->
+                    val mutation = ClassMemberMutation.MyNameUpdated(member.displayName)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure { exception ->
+                    _uiState.update { reduce(it, ClassMemberMutation.RequestFailed) }
+                    sendEvent(exception.toNameUpdateFailedEvent())
+                }
+        }
+    }
+
+    private fun Throwable.toNameUpdateFailedEvent(): ClassMemberUiEvent =
+        when ((this as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_409_NAME -> ClassMemberUiEvent.ShowNameDuplicatedToast
+
+            else -> ClassMemberUiEvent.ShowActionFailedToast
+        }
 }

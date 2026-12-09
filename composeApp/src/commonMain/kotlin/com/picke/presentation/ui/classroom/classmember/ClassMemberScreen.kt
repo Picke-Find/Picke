@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.classroom.classmember.component.ClassMemberItem
 import com.picke.presentation.ui.classroom.classmember.component.ClassMemberSkeleton
+import com.picke.presentation.ui.classroom.classmember.component.ClassNameSheet
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiAction
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiEvent
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiState
@@ -32,9 +33,11 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_detail_member
+import com.picke.resources.class_join_name_duplicated
 import com.picke.resources.class_member_count
 import com.picke.resources.class_member_search_placeholder
 import com.picke.resources.ic_search
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -58,6 +61,10 @@ fun ClassMemberScreen(
                 ClassMemberUiEvent.NavigateBack -> onNavigateBack()
 
                 ClassMemberUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                ClassMemberUiEvent.ShowNameDuplicatedToast -> toastState.show(getString(Res.string.class_join_name_duplicated))
+
+                ClassMemberUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -144,7 +151,10 @@ private fun ClassMemberContent(
 
                 filteredMembers != null -> {
                     items(items = filteredMembers, key = { it.memberId }) { member ->
-                        ClassMemberItem(member = member)
+                        ClassMemberItem(
+                            member = member,
+                            onEditNameClick = { onAction(ClassMemberUiAction.EditNameClick) }
+                        )
                         HorizontalDivider(
                             thickness = ComponentNumberTokens.borderWidthRegular,
                             color = PickeTheme.colors.colorBorderBeige
@@ -163,6 +173,16 @@ private fun ClassMemberContent(
                 }
             }
         }
+    }
+
+    if (uiState.isNameSheetVisible) {
+        ClassNameSheet(
+            isConfirmEnabled = uiState.isNameConfirmEnabled,
+            name = uiState.editingName,
+            onNameChange = { name -> onAction(ClassMemberUiAction.EditingNameChange(name)) },
+            onConfirm = { onAction(ClassMemberUiAction.NameConfirm) },
+            onDismiss = { onAction(ClassMemberUiAction.NameSheetDismiss) }
+        )
     }
 }
 

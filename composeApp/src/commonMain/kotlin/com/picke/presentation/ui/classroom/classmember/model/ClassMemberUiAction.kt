@@ -9,4 +9,12 @@ sealed interface ClassMemberUiAction {
     data object BackClick : SideEffectOnly
 
     data class QueryChange(val query: String) : StateOnly
+
+    data object EditNameClick : StateOnly
+
+    data class EditingNameChange(val name: String) : StateOnly
+
+    data object NameConfirm : ClassMemberUiAction
+
+    data object NameSheetDismiss : StateOnly
 }
