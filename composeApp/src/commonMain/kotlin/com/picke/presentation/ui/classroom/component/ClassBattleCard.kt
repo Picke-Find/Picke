@@ -53,13 +53,13 @@ private object ClassBattleCardDimens {
 fun ClassBattleCard(
     battle: ClassBattleUiModel,
     modifier: Modifier = Modifier,
-    isSelected: Boolean? = null,
+    isSelected: Boolean = false,
     onClick: (() -> Unit)? = null,
     onPreviewClick: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(RadiusTokens.default)
     val borderColor =
-        if (isSelected == true) PickeTheme.colors.borderPrimaryDefault else PickeTheme.colors.cardBaseBorderDefault
+        if (isSelected) PickeTheme.colors.borderPrimaryDefault else PickeTheme.colors.cardBaseBorderDefault
     val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
 
     Column(
@@ -78,6 +78,7 @@ fun ClassBattleCard(
         Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s12)) {
             ClassBattleCardHeader(
                 battle = battle,
+                isSelectable = onClick != null,
                 isSelected = isSelected,
                 onPreviewClick = onPreviewClick
             )
@@ -112,7 +113,8 @@ fun ClassBattleCard(
 @Composable
 private fun ClassBattleCardHeader(
     battle: ClassBattleUiModel,
-    isSelected: Boolean?,
+    isSelectable: Boolean,
+    isSelected: Boolean,
     onPreviewClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -158,7 +160,7 @@ private fun ClassBattleCardHeader(
                 )
             }
 
-            if (isSelected != null) {
+            if (isSelectable) {
                 ClassCheckbox(isChecked = isSelected)
             }
         }
