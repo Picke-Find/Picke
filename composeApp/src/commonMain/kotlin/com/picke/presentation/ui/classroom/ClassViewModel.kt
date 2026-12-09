@@ -66,6 +66,7 @@ class ClassViewModel(
                 .onSuccess { ticket ->
                     val ticketDialog = ticket.toTicketDialog()
                     _uiState.update { reduce(it, ClassMutation.TicketChecked(ticketDialog)) }
+                    if (ticketDialog == null) sendEvent(ClassUiEvent.NavigateToClassCreate)
                 }
                 .onFailure {
                     _uiState.update { reduce(it, ClassMutation.RequestFailed) }

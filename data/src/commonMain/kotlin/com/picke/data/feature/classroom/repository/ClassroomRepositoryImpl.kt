@@ -5,9 +5,12 @@ import com.picke.data.common.model.toResult
 import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicDraftRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
@@ -77,7 +80,19 @@ internal class ClassroomRepositoryImpl(
         deadline: String?,
         commentRequired: Boolean,
         ownerParticipates: Boolean
-    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDetailBoard> = apiCall {
+        val request = ClassCreateRequestDto(
+            name = name,
+            battleId = battleId,
+            topicVersionId = topicVersionId,
+            deadline = deadline,
+            commentRequired = commentRequired,
+            ownerParticipates = ownerParticipates
+        )
+        classroomApi.createClass(request)
+            .toResult("클래스를 만들지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun updateClass(
         classId: Long,
@@ -99,22 +114,45 @@ internal class ClassroomRepositoryImpl(
         difficulty: String,
         categories: List<String>,
         keyword: String?
-    ): Result<List<ClassBattleRecommendationBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<List<ClassBattleRecommendationBoard>> = apiCall {
+        classroomApi.getClassBattleRecommendations(difficulty, categories, keyword)
+            .toResult("추천 배틀을 불러오지 못했습니다.")
+            .map { response ->
+                response.items.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } }
+            }
+    }
 
     override suspend fun createClassTopicDraft(
         topicSeed: String,
         difficulty: String,
         categories: List<String>
-    ): Result<ClassTopicDraftBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassTopicDraftBoard> = apiCall {
+        val request = ClassTopicDraftRequestDto(
+            topicSeed = topicSeed,
+            difficulty = difficulty,
+            categories = categories
+        )
+        classroomApi.createClassTopicDraft(request)
+            .toResult("주제 초안을 만들지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun suggestClassTopics(draftId: Long): Result<ClassTopicDraftBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun suggestClassTopics(draftId: Long): Result<ClassTopicDraftBoard> = apiCall {
+        classroomApi.suggestClassTopics(draftId)
+            .toResult("주제를 추천받지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun selectClassTopicCandidate(
         draftId: Long,
         batchNo: Int,
         candidateId: Long
-    ): Result<ClassTopicVersionBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassTopicVersionBoard> = apiCall {
+        val request = ClassTopicSelectRequestDto(batchNo = batchNo, candidateId = candidateId)
+        classroomApi.selectClassTopicCandidate(draftId, request)
+            .toResult("주제를 선택하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun previewClassJoin(inviteCode: String): Result<ClassJoinPreviewBoard> =
         apiCall {

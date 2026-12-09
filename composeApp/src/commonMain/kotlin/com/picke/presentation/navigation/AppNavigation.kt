@@ -103,6 +103,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             },
             onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
+            onNavigateToClassCreate = { navController.navigate(AppRoute.ClassCreate) },
+            onNavigateToClassBattlePreview = { battleId ->
+                navController.navigate(AppRoute.ClassBattlePreview(battleId))
+            },
+            onNavigateToClassShareAfterCreate = { classId ->
+                navController.navigate(AppRoute.ClassShare(classId)) {
+                    popUpTo(AppRoute.ClassCreate) { inclusive = true }
+                }
+            },
             onNavigateToClassDetail = { classId ->
                 navController.navigate(AppRoute.ClassDetail(classId))
             },

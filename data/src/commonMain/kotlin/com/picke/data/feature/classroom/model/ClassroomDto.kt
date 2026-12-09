@@ -23,6 +23,16 @@ data class MyClassResponseDto(
 )
 
 @Serializable
+data class ClassCreateRequestDto(
+    val name: String,
+    val battleId: Long?,
+    val topicVersionId: Long?,
+    val deadline: String?,
+    val commentRequired: Boolean,
+    val ownerParticipates: Boolean
+)
+
+@Serializable
 data class ClassUpdateRequestDto(
     val name: String?,
     val deadline: String?

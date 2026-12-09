@@ -35,7 +35,10 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.CreateClassTopicDraftUseCase
+import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
@@ -47,6 +50,8 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
@@ -90,6 +95,8 @@ import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
+import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewViewModel
+import com.picke.presentation.ui.classroom.classcreate.ClassCreateViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
@@ -188,12 +195,17 @@ private val useCaseModule = module {
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { DeleteClassUseCase(get()) }
     factory { GetClassBattleUseCase(get()) }
+    factory { GetClassBattleRecommendationsUseCase(get()) }
     factory { GetClassMembersUseCase(get()) }
     factory { RemoveMemberUseCase(get()) }
     factory { UpdateClassUseCase(get()) }
     factory { UpdateMyDisplayNameUseCase(get()) }
     factory { GetClassDetailUseCase(get()) }
     factory { GetMyClassTicketUseCase(get()) }
+    factory { CreateClassUseCase(get()) }
+    factory { CreateClassTopicDraftUseCase(get()) }
+    factory { SuggestClassTopicsUseCase(get()) }
+    factory { SelectClassTopicCandidateUseCase(get()) }
     factory { GetMyClassesUseCase(get()) }
     factory { JoinClassUseCase(get()) }
     factory { LeaveClassUseCase(get()) }
@@ -309,6 +321,23 @@ private val presentationModule = module {
             deleteClassUseCase = get(),
             leaveClassUseCase = get(),
             classChangeBus = get()
+        )
+    }
+    viewModel {
+        ClassCreateViewModel(
+            getMyClassTicketUseCase = get(),
+            getClassBattleRecommendationsUseCase = get(),
+            createClassTopicDraftUseCase = get(),
+            suggestClassTopicsUseCase = get(),
+            selectClassTopicCandidateUseCase = get(),
+            createClassUseCase = get()
+        )
+    }
+    viewModel { (audioPlayer: AudioPlayer) ->
+        ClassBattlePreviewViewModel(
+            audioPlayer = audioPlayer,
+            savedStateHandle = get(),
+            scenarioUseCases = get()
         )
     }
     viewModel {

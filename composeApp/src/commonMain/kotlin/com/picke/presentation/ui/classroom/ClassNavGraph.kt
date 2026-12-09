@@ -6,6 +6,8 @@ import androidx.navigation.compose.composable
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
+import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewScreen
+import com.picke.presentation.ui.classroom.classcreate.ClassCreateScreen
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.classedit.ClassEditScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
@@ -20,6 +22,9 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassJoin: () -> Unit,
     onNavigateToClassDetailAfterJoin: (Long) -> Unit,
     onNavigateToMyClass: () -> Unit,
+    onNavigateToClassCreate: () -> Unit,
+    onNavigateToClassBattlePreview: (Long) -> Unit,
+    onNavigateToClassShareAfterCreate: (Long) -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
     onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
@@ -33,8 +38,21 @@ fun NavGraphBuilder.classGraph(
             onNavigateToTicket = onNavigateToTicket,
             onNavigateToTicketRegister = onNavigateToTicketRegister,
             onNavigateToClassJoin = onNavigateToClassJoin,
-            onNavigateToMyClass = onNavigateToMyClass
+            onNavigateToMyClass = onNavigateToMyClass,
+            onNavigateToClassCreate = onNavigateToClassCreate
         )
+    }
+
+    composable<AppRoute.ClassCreate> {
+        ClassCreateScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToClassBattlePreview = onNavigateToClassBattlePreview,
+            onNavigateToClassShare = onNavigateToClassShareAfterCreate
+        )
+    }
+
+    composable<AppRoute.ClassBattlePreview> {
+        ClassBattlePreviewScreen(onNavigateBack = dropUnlessResumed { onNavigateBack() })
     }
 
     composable<AppRoute.ClassJoin> {

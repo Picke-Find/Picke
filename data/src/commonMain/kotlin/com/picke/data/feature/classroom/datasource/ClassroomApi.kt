@@ -2,6 +2,8 @@ package com.picke.data.feature.classroom.datasource
 
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassBattleRecommendationResponseDto
+import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
@@ -10,10 +12,15 @@ import com.picke.data.feature.classroom.model.ClassMemberResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
+import com.picke.data.feature.classroom.model.ClassTopicDraftRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicDraftResponseDto
+import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
+import com.picke.data.feature.classroom.model.ClassTopicVersionResponseDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.MyClassResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -22,6 +29,8 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+
+private const val TOPIC_SUGGEST_TIMEOUT_MILLIS = 60_000L
 
 internal class ClassroomApi(
     private val httpClient: HttpClient
@@ -47,6 +56,12 @@ internal class ClassroomApi(
     suspend fun getClassDetail(classId: Long): BaseResponse<ClassDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId").body()
 
+    suspend fun createClass(request: ClassCreateRequestDto): BaseResponse<ClassDetailResponseDto> =
+        httpClient.post("api/v1/classes") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
     suspend fun updateClass(
         classId: Long,
         request: ClassUpdateRequestDto
@@ -61,6 +76,42 @@ internal class ClassroomApi(
 
     suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId/battle").body()
+
+    suspend fun getClassBattleRecommendations(
+        difficulty: String,
+        categories: List<String>,
+        keyword: String?
+    ): BaseResponse<ClassBattleRecommendationResponseDto> =
+        httpClient.get("api/v1/class-battle-recommendations") {
+            parameter("difficulty", difficulty)
+            categories.forEach { category -> parameter("categories", category) }
+            parameter("keyword", keyword)
+        }.body()
+
+    suspend fun createClassTopicDraft(
+        request: ClassTopicDraftRequestDto
+    ): BaseResponse<ClassTopicDraftResponseDto> =
+        httpClient.post("api/v1/class-topic-drafts") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun suggestClassTopics(draftId: Long): BaseResponse<ClassTopicDraftResponseDto> =
+        httpClient.post("api/v1/class-topic-drafts/$draftId/suggestions") {
+            timeout {
+                requestTimeoutMillis = TOPIC_SUGGEST_TIMEOUT_MILLIS
+                socketTimeoutMillis = TOPIC_SUGGEST_TIMEOUT_MILLIS
+            }
+        }.body()
+
+    suspend fun selectClassTopicCandidate(
+        draftId: Long,
+        request: ClassTopicSelectRequestDto
+    ): BaseResponse<ClassTopicVersionResponseDto> =
+        httpClient.post("api/v1/class-topic-drafts/$draftId/selection") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 
     suspend fun previewClassJoin(inviteCode: String): BaseResponse<ClassJoinPreviewResponseDto> =
         httpClient.get("api/v1/classes/join/preview") {

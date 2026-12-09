@@ -74,6 +74,7 @@ fun ClassScreen(
     onNavigateToTicketRegister: () -> Unit,
     onNavigateToClassJoin: () -> Unit,
     onNavigateToMyClass: () -> Unit,
+    onNavigateToClassCreate: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassViewModel = koinViewModel()
 ) {
@@ -89,6 +90,8 @@ fun ClassScreen(
                 ClassUiEvent.NavigateToClassJoin -> onNavigateToClassJoin()
 
                 ClassUiEvent.NavigateToMyClass -> onNavigateToMyClass()
+
+                ClassUiEvent.NavigateToClassCreate -> onNavigateToClassCreate()
 
                 ClassUiEvent.NavigateToTicket -> onNavigateToTicket()
 

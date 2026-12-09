@@ -637,6 +637,8 @@ object DummyData {
         )
     )
 
+    val dummyClassDeadline = LocalDateTime(year = 2026, month = 12, day = 31, hour = 18, minute = 0)
+
     val dummyClassBattles = listOf(
         ClassBattleUiModel(
             battleId = 101L,
@@ -657,7 +659,8 @@ object DummyData {
                     representative = "장 자크 루소",
                     imageUrl = null
                 )
-            )
+            ),
+            candidateId = null
         )
     )
 }
