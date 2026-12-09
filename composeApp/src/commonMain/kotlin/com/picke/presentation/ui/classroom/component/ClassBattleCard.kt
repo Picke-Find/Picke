@@ -2,11 +2,11 @@ package com.picke.presentation.ui.classroom.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,9 +47,17 @@ private object ClassBattleCardDimens {
 @Composable
 fun ClassBattleCard(
     battle: ClassBattleUiModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSelected: Boolean? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(RadiusTokens.default)
+    val borderColor = if (isSelected == true) {
+        PickeTheme.colors.borderPrimaryDefault
+    } else {
+        PickeTheme.colors.cardBaseBorderDefault
+    }
+    val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
 
     Column(
         modifier = modifier
@@ -57,14 +65,18 @@ fun ClassBattleCard(
             .background(PickeTheme.colors.cardBaseBackgroundDefault, shape)
             .border(
                 width = ComponentNumberTokens.borderWidthRegular,
-                color = PickeTheme.colors.cardBaseBorderDefault,
+                color = borderColor,
                 shape = shape
             )
+            .then(clickModifier)
             .padding(SpacingTokens.s12),
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s16)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s12)) {
-            ClassBattleCardHeader(battle = battle)
+            ClassBattleCardHeader(
+                battle = battle,
+                isSelected = isSelected
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.s4)) {
                 Text(
@@ -96,6 +108,7 @@ fun ClassBattleCard(
 @Composable
 private fun ClassBattleCardHeader(
     battle: ClassBattleUiModel,
+    isSelected: Boolean?,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -109,23 +122,38 @@ private fun ClassBattleCardHeader(
             )
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-        if (battle.durationMinutes != null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s2),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_clock),
-                    contentDescription = null,
-                    modifier = Modifier.size(ComponentNumberTokens.iconSm),
-                    tint = PickeTheme.colors.textMuted
-                )
-                Text(
-                    text = stringResource(Res.string.class_battle_duration, battle.durationMinutes),
-                    color = PickeTheme.colors.textMuted,
-                    style = PickeTheme.typography.bodyXxsMedium
-                )
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(
+                space = SpacingTokens.s6,
+                alignment = Alignment.End
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (battle.durationMinutes != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s2),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_clock),
+                        contentDescription = null,
+                        modifier = Modifier.size(ComponentNumberTokens.iconSm),
+                        tint = PickeTheme.colors.textMuted
+                    )
+                    Text(
+                        text = stringResource(
+                            Res.string.class_battle_duration,
+                            battle.durationMinutes
+                        ),
+                        color = PickeTheme.colors.textMuted,
+                        style = PickeTheme.typography.bodyXxsMedium
+                    )
+                }
+            }
+
+            if (isSelected != null) {
+                ClassCheckbox(isChecked = isSelected)
             }
         }
     }
@@ -228,6 +256,16 @@ private fun ClassBattleCardPreview() {
         ) {
             ClassBattleCard(battle = battle)
             ClassBattleCard(battle = battle.copy(durationMinutes = null, isAiQuestion = true))
+            ClassBattleCard(
+                battle = battle,
+                isSelected = true,
+                onClick = {}
+            )
+            ClassBattleCard(
+                battle = battle,
+                isSelected = false,
+                onClick = {}
+            )
         }
     }
 }

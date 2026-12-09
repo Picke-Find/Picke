@@ -36,6 +36,7 @@ import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
@@ -189,6 +190,7 @@ private val useCaseModule = module {
     factory { UpdateNotificationSettingsUseCase(get()) }
     factory { DeleteClassUseCase(get()) }
     factory { GetClassBattleUseCase(get()) }
+    factory { GetClassBattleRecommendationsUseCase(get()) }
     factory { GetClassMembersUseCase(get()) }
     factory { RemoveMemberUseCase(get()) }
     factory { UpdateClassUseCase(get()) }
@@ -312,7 +314,7 @@ private val presentationModule = module {
             classChangeBus = get()
         )
     }
-    viewModel { ClassCreateViewModel() }
+    viewModel { ClassCreateViewModel(get()) }
     viewModel {
         ClassDetailViewModel(
             savedStateHandle = get(),

@@ -2,6 +2,7 @@ package com.picke.data.feature.classroom.datasource
 
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
+import com.picke.data.feature.classroom.model.ClassBattleRecommendationResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
@@ -61,6 +62,17 @@ internal class ClassroomApi(
 
     suspend fun getClassBattle(classId: Long): BaseResponse<ClassBattleDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId/battle").body()
+
+    suspend fun getClassBattleRecommendations(
+        difficulty: String,
+        categories: List<String>,
+        keyword: String?
+    ): BaseResponse<ClassBattleRecommendationResponseDto> =
+        httpClient.get("api/v1/class-battle-recommendations") {
+            parameter("difficulty", difficulty)
+            categories.forEach { category -> parameter("categories", category) }
+            parameter("keyword", keyword)
+        }.body()
 
     suspend fun previewClassJoin(inviteCode: String): BaseResponse<ClassJoinPreviewResponseDto> =
         httpClient.get("api/v1/classes/join/preview") {

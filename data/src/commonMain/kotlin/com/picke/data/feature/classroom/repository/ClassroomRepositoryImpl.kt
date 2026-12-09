@@ -99,7 +99,13 @@ internal class ClassroomRepositoryImpl(
         difficulty: String,
         categories: List<String>,
         keyword: String?
-    ): Result<List<ClassBattleRecommendationBoard>> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<List<ClassBattleRecommendationBoard>> = apiCall {
+        classroomApi.getClassBattleRecommendations(difficulty, categories, keyword)
+            .toResult("추천 배틀을 불러오지 못했습니다.")
+            .map { response ->
+                response.items.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } }
+            }
+    }
 
     override suspend fun createClassTopicDraft(
         topicSeed: String,
