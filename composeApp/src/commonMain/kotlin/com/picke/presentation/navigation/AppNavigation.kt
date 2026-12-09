@@ -103,6 +103,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             },
             onNavigateToMyClass = { navController.navigate(AppRoute.MyClass) },
+            onNavigateToClassCreate = { navController.navigate(AppRoute.ClassCreate) },
             onNavigateToClassDetail = { classId ->
                 navController.navigate(AppRoute.ClassDetail(classId))
             },

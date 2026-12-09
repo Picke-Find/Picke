@@ -359,6 +359,32 @@
         <item>일</item>
     </string-array>
 
+    <!-- 클래스 만들기 -->
+    <string name="class_create_method_headline">어떤 방식으로\n클래스를 만들까요?</string>
+    <string name="class_create_method_description">준비된 콘텐츠를 쓰거나, 내 주제로 직접 시작할 수 있어요</string>
+    <string name="class_create_method_content_badge">TTS 포함</string>
+    <string name="class_create_method_content_title">Pické 배틀로 클래스 만들기</string>
+    <string name="class_create_method_content_description">기존 배틀 콘텐츠를 골라 클래스를 만들어요</string>
+    <string name="class_create_method_ai_badge">AI 채팅</string>
+    <string name="class_create_method_ai_title">커스텀 배틀로 클래스 만들기</string>
+    <string name="class_create_method_ai_description">원하는 주제로 직접 배틀을 만들어보세요</string>
+    <string name="class_create_set_topic">주제 정하기</string>
+    <string name="class_guide_content_title">Pické 배틀 이용 가이드</string>
+    <string name="class_guide_content_headline">준비된 콘텐츠와 오디오로 바로 토론해요</string>
+    <string name="class_guide_content_description">서로 다른 의견을 들으며 주제에 대한 관점을 비교해요.</string>
+    <string name="class_guide_content_chat_left_name">칸트</string>
+    <string name="class_guide_content_chat_left_message">인간은 짐승과 달리 스스로 세운 도덕 법칙에 복종할 수 있는 \'이성적 존재\'입니다.</string>
+    <string name="class_guide_content_chat_right_name">니체</string>
+    <string name="class_guide_content_chat_right_message">이성이요? 당신은 그 차가운 이성으로 생동감 넘치는 삶의 본능을 죽이고 있습니다.</string>
+    <string name="class_guide_custom_title">커스텀 배틀 이용 가이드</string>
+    <string name="class_guide_custom_headline">우리만의 주제로 AI와 토론해요</string>
+    <string name="class_guide_custom_description">반대 입장의 AI 철학자와 대화를 나누며 생각을 확장해요.</string>
+    <string name="class_guide_custom_chat_left_name">플라톤</string>
+    <string name="class_guide_custom_chat_left_message">이건 기만입니다. 하늘 아래 모든 사물은 그에 걸맞은 \'이데아\'를 가지고 있습니다.</string>
+    <string name="class_guide_custom_chat_right_name">나</string>
+    <string name="class_guide_custom_chat_right_message">플라톤 선생님, 당신은 사물에 \'영혼\'이 미리 정해져 있다고 믿는군요. 하지만 사물은 그저 그곳에 존재할 뿐입니다.</string>
+    <string name="class_guide_confirm">확인했어요</string>
+
     <!-- 내 클래스 -->
     <string name="my_class_filter_all">전체</string>
     <string name="my_class_status_in_progress">진행 중</string>

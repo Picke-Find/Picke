@@ -8,6 +8,8 @@ sealed interface ClassUiEvent {
 
     data object NavigateToMyClass : ClassUiEvent
 
+    data object NavigateToClassCreate : ClassUiEvent
+
     data object NavigateToTicket : ClassUiEvent
 
     data object NavigateToTicketRegister : ClassUiEvent

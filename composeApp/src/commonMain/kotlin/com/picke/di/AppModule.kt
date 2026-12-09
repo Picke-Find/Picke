@@ -90,6 +90,7 @@ import com.picke.presentation.ui.alarm.AlarmViewModel
 import com.picke.presentation.ui.battleentry.BattleRoutingViewModel
 import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
+import com.picke.presentation.ui.classroom.classcreate.ClassCreateViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
@@ -311,6 +312,7 @@ private val presentationModule = module {
             classChangeBus = get()
         )
     }
+    viewModel { ClassCreateViewModel() }
     viewModel {
         ClassDetailViewModel(
             savedStateHandle = get(),
