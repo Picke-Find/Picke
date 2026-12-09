@@ -7,4 +7,6 @@ sealed interface ClassEditUiEvent {
     data object ShowLoadFailedToast : ClassEditUiEvent
 
     data object ShowActionFailedToast : ClassEditUiEvent
+
+    data object ShowClassClosedToast : ClassEditUiEvent
 }

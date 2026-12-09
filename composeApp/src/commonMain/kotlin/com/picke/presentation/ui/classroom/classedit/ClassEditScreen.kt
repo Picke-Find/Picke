@@ -41,6 +41,7 @@ import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.class_edit_closed_toast
 import com.picke.resources.class_edit_deadline_range_error
 import com.picke.resources.class_edit_headline
 import com.picke.resources.class_edit_save
@@ -80,6 +81,8 @@ fun ClassEditScreen(
                 ClassEditUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 ClassEditUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
+
+                ClassEditUiEvent.ShowClassClosedToast -> toastState.show(getString(Res.string.class_edit_closed_toast))
             }
         }
     }

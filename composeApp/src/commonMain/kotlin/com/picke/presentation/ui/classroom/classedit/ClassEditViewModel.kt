@@ -132,11 +132,8 @@ class ClassEditViewModel(
                 classChangeBus.send(change)
                 sendEvent(ClassEditUiEvent.NavigateBack)
             }.onFailure { exception ->
-                val mutation = exception.toUpdateFailedMutation()
-                _uiState.update { reduce(it, mutation) }
-                if (mutation == ClassEditMutation.RequestFailed) {
-                    sendEvent(ClassEditUiEvent.ShowActionFailedToast)
-                }
+                _uiState.update { reduce(it, exception.toUpdateFailedMutation()) }
+                exception.toUpdateFailedEvent()?.let(::sendEvent)
             }
         }
     }
@@ -151,5 +148,12 @@ class ClassEditViewModel(
             }
 
             else -> ClassEditMutation.RequestFailed
+        }
+
+    private fun Throwable.toUpdateFailedEvent(): ClassEditUiEvent? =
+        when ((this as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_400_DEADLINE, ClassErrorCode.CLASS_400_DEADLINE_EXT -> null
+            ClassErrorCode.CLASS_409_CLOSED -> ClassEditUiEvent.ShowClassClosedToast
+            else -> ClassEditUiEvent.ShowActionFailedToast
         }
 }
