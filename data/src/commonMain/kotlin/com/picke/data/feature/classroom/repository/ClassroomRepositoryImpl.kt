@@ -5,6 +5,7 @@ import com.picke.data.common.model.toResult
 import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
+import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
@@ -77,7 +78,19 @@ internal class ClassroomRepositoryImpl(
         deadline: String?,
         commentRequired: Boolean,
         ownerParticipates: Boolean
-    ): Result<ClassDetailBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDetailBoard> = apiCall {
+        val request = ClassCreateRequestDto(
+            name = name,
+            battleId = battleId,
+            topicVersionId = topicVersionId,
+            deadline = deadline,
+            commentRequired = commentRequired,
+            ownerParticipates = ownerParticipates
+        )
+        classroomApi.createClass(request)
+            .toResult("클래스를 만들지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun updateClass(
         classId: Long,

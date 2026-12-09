@@ -26,6 +26,8 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
                 )
             }
 
+            state.nextStep == null -> state.copy(isRequesting = true)
+
             else -> state.copy(step = state.nextStep ?: state.step)
         }
 
@@ -47,7 +49,37 @@ internal fun reduce(state: ClassCreateUiState, action: ClassCreateUiAction): Cla
 
         is ClassCreateUiAction.BattleSelect -> state.copy(selectedBattleId = action.battleId)
 
+        is ClassCreateUiAction.ClassNameChange -> {
+            state.copy(className = action.name, isClassNameInvalid = false)
+        }
+
+        is ClassCreateUiAction.DeadlineToggle -> {
+            state.copy(isDeadlineEnabled = action.isEnabled, isDeadlineOutOfRange = false)
+        }
+
+        ClassCreateUiAction.DeadlineFieldClick -> {
+            state.copy(isDeadlineSheetVisible = state.isDeadlineEnabled)
+        }
+
+        is ClassCreateUiAction.CommentRequiredToggle -> {
+            state.copy(isCommentRequired = action.isRequired)
+        }
+
+        is ClassCreateUiAction.OperatorParticipationToggle -> {
+            state.copy(isOperatorParticipating = action.isParticipating)
+        }
+
         ClassCreateUiAction.GuideSheetDismiss -> state.copy(guideMethod = null)
+
+        is ClassCreateUiAction.DeadlineConfirm -> {
+            state.copy(
+                deadline = action.deadline,
+                isDeadlineSheetVisible = false,
+                isDeadlineOutOfRange = false
+            )
+        }
+
+        ClassCreateUiAction.DeadlineSheetDismiss -> state.copy(isDeadlineSheetVisible = false)
 
         ClassCreateUiAction.DialogDismiss -> state.copy(dialog = null)
     }
@@ -61,10 +93,23 @@ internal fun reduce(state: ClassCreateUiState, mutation: ClassCreateMutation): C
             )
         }
 
+        is ClassCreateMutation.TicketEndDateLoaded -> state.copy(ticketEndDate = mutation.ticketEndDate)
+
         is ClassCreateMutation.BattlesLoaded -> state.copy(battles = mutation.battles)
+
+        is ClassCreateMutation.SettingInvalid -> {
+            state.copy(
+                isClassNameInvalid = mutation.isClassNameInvalid,
+                isDeadlineOutOfRange = mutation.isDeadlineOutOfRange
+            )
+        }
+
+        is ClassCreateMutation.DeadlineReset -> {
+            state.copy(deadline = mutation.deadline, isDeadlineOutOfRange = false)
+        }
     }
 
-    return reduced.copy(isRequesting = false)
+    return if (mutation is ClassCreateMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }
 
 private fun List<ClassCategory>.toggle(category: ClassCategory): List<ClassCategory> =

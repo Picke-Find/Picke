@@ -1,5 +1,7 @@
 package com.picke.presentation.ui.classroom.classcreate.model
 
+import kotlinx.datetime.LocalDateTime
+
 sealed interface ClassCreateUiAction {
 
     sealed interface StateOnly : ClassCreateUiAction
@@ -26,7 +28,21 @@ sealed interface ClassCreateUiAction {
 
     data class BattlePreviewClick(val battleId: Long) : SideEffectOnly
 
+    data class ClassNameChange(val name: String) : StateOnly
+
+    data class DeadlineToggle(val isEnabled: Boolean) : ClassCreateUiAction
+
+    data object DeadlineFieldClick : StateOnly
+
+    data class CommentRequiredToggle(val isRequired: Boolean) : StateOnly
+
+    data class OperatorParticipationToggle(val isParticipating: Boolean) : StateOnly
+
     data object GuideSheetDismiss : StateOnly
+
+    data class DeadlineConfirm(val deadline: LocalDateTime) : StateOnly
+
+    data object DeadlineSheetDismiss : StateOnly
 
     data object DialogDismiss : StateOnly
 }

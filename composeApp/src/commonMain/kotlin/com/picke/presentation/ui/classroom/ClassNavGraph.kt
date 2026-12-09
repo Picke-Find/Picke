@@ -24,6 +24,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToMyClass: () -> Unit,
     onNavigateToClassCreate: () -> Unit,
     onNavigateToClassBattlePreview: (Long) -> Unit,
+    onNavigateToClassShareAfterCreate: (Long) -> Unit,
     onNavigateToClassDetail: (Long) -> Unit,
     onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
@@ -45,7 +46,8 @@ fun NavGraphBuilder.classGraph(
     composable<AppRoute.ClassCreate> {
         ClassCreateScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
-            onNavigateToClassBattlePreview = onNavigateToClassBattlePreview
+            onNavigateToClassBattlePreview = onNavigateToClassBattlePreview,
+            onNavigateToClassShare = onNavigateToClassShareAfterCreate
         )
     }
 

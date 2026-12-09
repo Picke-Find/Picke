@@ -337,6 +337,8 @@
     <string name="class_setting_name_placeholder">ex) 2학년 3반 1학기 토론</string>
     <string name="class_setting_name_blank_error">공백만으로는 클래스를 만들 수 없어요</string>
     <string name="class_setting_deadline_label">참여 마감일</string>
+    <string name="class_setting_deadline_description">마감 전까지 학생이 클래스에 참여할 수 있어요</string>
+    <string name="class_setting_deadline_range_error">현재 시각 이후부터 이용권 종료일까지 선택할 수 있어요</string>
     <string name="class_setting_deadline_placeholder">마감일</string>
     <string name="class_battle_duration">%1$d분</string>
     <string name="class_battle_versus">VS</string>
@@ -484,6 +486,14 @@
     <string name="class_share_code_action">코드 공유하기</string>
     <string name="class_share_copy_code">참여 코드 복사</string>
     <string name="class_setting_selected_battle">선택한 배틀</string>
+    <string name="class_setting_title">클래스 설정</string>
+    <string name="class_setting_headline">거의 다 왔어요!\n클래스 정보를 입력해 주세요</string>
+    <string name="class_setting_comment_required">댓글 달기 필수</string>
+    <string name="class_setting_comment_required_description">멤버의 생각을 댓글로 확인해요.</string>
+    <string name="class_setting_operator_join">나도 참여하기</string>
+    <string name="class_setting_operator_join_description">운영자도 배틀에 참여해요</string>
+    <string name="class_setting_create">클래스 만들기</string>
+    <string name="class_create_dialog_class_creation_failed">클래스 개설이 완료되지 않았습니다\n네트워크 확인 후 다시 시도해주세요</string>
     <string name="class_share_go_to_class">클래스로 이동하기</string>
     <string name="class_share_code_copied">참여 코드를 복사했어요</string>
     <string name="class_share_invite_copied">초대 문구를 복사했어요</string>

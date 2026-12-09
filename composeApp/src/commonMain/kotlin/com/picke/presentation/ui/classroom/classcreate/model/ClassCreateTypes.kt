@@ -15,7 +15,8 @@ import org.jetbrains.compose.resources.StringResource
 enum class ClassCreateStep {
     METHOD,
     CONDITION,
-    SELECTION
+    SELECTION,
+    SETTING
 }
 
 enum class ClassCreateMethod {
@@ -45,5 +46,7 @@ enum class ClassCategory(
 }
 
 enum class ClassCreateDialog {
-    BATTLE_SEARCH_FAILED
+    BATTLE_SEARCH_FAILED,
+    CLASS_CREATION_FAILED,
+    TICKET_EXPIRED
 }

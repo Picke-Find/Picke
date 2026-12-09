@@ -3,6 +3,7 @@ package com.picke.data.feature.classroom.datasource
 import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassBattleRecommendationResponseDto
+import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
@@ -47,6 +48,12 @@ internal class ClassroomApi(
 
     suspend fun getClassDetail(classId: Long): BaseResponse<ClassDetailResponseDto> =
         httpClient.get("api/v1/classes/$classId").body()
+
+    suspend fun createClass(request: ClassCreateRequestDto): BaseResponse<ClassDetailResponseDto> =
+        httpClient.post("api/v1/classes") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 
     suspend fun updateClass(
         classId: Long,

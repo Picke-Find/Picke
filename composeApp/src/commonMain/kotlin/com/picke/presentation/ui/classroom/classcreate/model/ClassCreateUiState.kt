@@ -1,6 +1,8 @@
 package com.picke.presentation.ui.classroom.classcreate.model
 
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 data class ClassCreateUiState(
     val step: ClassCreateStep = ClassCreateStep.METHOD,
@@ -11,12 +13,24 @@ data class ClassCreateUiState(
     val selectedCategories: List<ClassCategory> = listOf(ClassCategory.PHILOSOPHY),
     val battles: List<ClassBattleUiModel> = emptyList(),
     val selectedBattleId: Long? = null,
+    val className: String = "",
+    val isClassNameInvalid: Boolean = false,
+    val isDeadlineEnabled: Boolean = true,
+    val deadline: LocalDateTime,
+    val isDeadlineSheetVisible: Boolean = false,
+    val isDeadlineOutOfRange: Boolean = false,
+    val ticketEndDate: LocalDate? = null,
+    val isCommentRequired: Boolean = false,
+    val isOperatorParticipating: Boolean = false,
     val dialog: ClassCreateDialog? = null,
     val isRequesting: Boolean = false
 ) {
+    val selectedBattle: ClassBattleUiModel?
+        get() = battles.firstOrNull { it.battleId == selectedBattleId }
+
     val isNextEnabled: Boolean
         get() = !isRequesting && when (step) {
-            ClassCreateStep.METHOD -> true
+            ClassCreateStep.METHOD, ClassCreateStep.SETTING -> true
             ClassCreateStep.CONDITION -> selectedCategories.isNotEmpty()
             ClassCreateStep.SELECTION -> selectedBattleId != null
         }

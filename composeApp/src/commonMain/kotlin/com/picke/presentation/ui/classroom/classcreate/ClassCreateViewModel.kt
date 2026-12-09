@@ -2,7 +2,10 @@ package com.picke.presentation.ui.classroom.classcreate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.picke.domain.common.exception.ApiErrorException
+import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
+import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateDialog
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMethod
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateMutation
@@ -10,7 +13,11 @@ import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateStep
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiAction
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiEvent
 import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiState
+import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.classroom.model.toUiModel
+import com.picke.presentation.util.formatServerLocalDateTime
+import com.picke.presentation.util.parseServerLocalDateTime
+import kotlin.time.Clock
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,16 +26,26 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 class ClassCreateViewModel(
-    private val getClassBattleRecommendationsUseCase: GetClassBattleRecommendationsUseCase
+    private val getMyClassTicketUseCase: GetMyClassTicketUseCase,
+    private val getClassBattleRecommendationsUseCase: GetClassBattleRecommendationsUseCase,
+    private val createClassUseCase: CreateClassUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ClassCreateUiState())
+    private val _uiState = MutableStateFlow(ClassCreateUiState(deadline = currentMinute()))
     val uiState: StateFlow<ClassCreateUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<ClassCreateUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<ClassCreateUiEvent> = _uiEvent.receiveAsFlow()
+
+    init {
+        fetchTicketEndDate()
+    }
 
     fun onAction(action: ClassCreateUiAction) {
         val previousState = _uiState.value
@@ -47,6 +64,8 @@ class ClassCreateViewModel(
             is ClassCreateUiAction.BattlePreviewClick -> {
                 sendEvent(ClassCreateUiEvent.NavigateToBattlePreview(action.battleId))
             }
+
+            is ClassCreateUiAction.DeadlineToggle -> toggleDeadline(action.isEnabled)
         }
     }
 
@@ -63,8 +82,36 @@ class ClassCreateViewModel(
     private fun submitStep(state: ClassCreateUiState) {
         if (!state.isNextEnabled) return
 
-        if (state.nextStep != ClassCreateStep.SELECTION) return
+        when (state.nextStep) {
+            ClassCreateStep.SELECTION -> requestBattles(state)
+            null -> createClass(state)
+            else -> Unit
+        }
+    }
 
+    private fun fetchTicketEndDate() {
+        viewModelScope.launch {
+            getMyClassTicketUseCase()
+                .onSuccess { ticket ->
+                    val ticketEndDate = ticket?.let { parseServerLocalDateTime(it.expiresAt) }?.date
+                    val mutation = ClassCreateMutation.TicketEndDateLoaded(ticketEndDate)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure { sendEvent(ClassCreateUiEvent.ShowLoadFailedToast) }
+        }
+    }
+
+    private fun toggleDeadline(isEnabled: Boolean) {
+        if (!isEnabled) return
+
+        resetDeadline()
+    }
+
+    private fun resetDeadline() {
+        _uiState.update { reduce(it, ClassCreateMutation.DeadlineReset(currentMinute())) }
+    }
+
+    private fun requestBattles(state: ClassCreateUiState) {
         when (state.method) {
             ClassCreateMethod.CONTENT -> fetchRecommendedBattles(state)
             ClassCreateMethod.AI_TOPIC -> suggestTopics()
@@ -92,4 +139,60 @@ class ClassCreateViewModel(
         // TODO: API 연동 - 커스텀 배틀 주제 초안 생성·추천
         _uiState.update { reduce(it, ClassCreateMutation.BattlesLoaded(emptyList())) }
     }
+
+    private fun createClass(state: ClassCreateUiState) {
+        val deadline = if (state.isDeadlineEnabled) state.deadline else null
+        val ticketEndDate = state.ticketEndDate
+        val isDeadlinePassed = deadline != null && deadline < currentMinute()
+        val isAfterTicketEnd =
+            deadline != null && ticketEndDate != null && deadline.date > ticketEndDate
+        val isClassNameInvalid = state.className.isBlank()
+        val isDeadlineOutOfRange = isDeadlinePassed || isAfterTicketEnd
+
+        if (isClassNameInvalid || isDeadlineOutOfRange) {
+            val mutation = ClassCreateMutation.SettingInvalid(
+                isClassNameInvalid = isClassNameInvalid,
+                isDeadlineOutOfRange = isDeadlineOutOfRange
+            )
+            _uiState.update { reduce(it, mutation) }
+            return
+        }
+
+        viewModelScope.launch {
+            createClassUseCase(
+                name = state.className.trim(),
+                battleId = state.selectedBattleId,
+                topicVersionId = null,
+                deadline = deadline?.let(::formatServerLocalDateTime),
+                commentRequired = state.isCommentRequired,
+                ownerParticipates = state.isOperatorParticipating
+            ).onSuccess { classDetail ->
+                sendEvent(ClassCreateUiEvent.NavigateToClassShare(classDetail.classId))
+            }.onFailure { exception ->
+                _uiState.update { reduce(it, exception.toCreateFailedMutation()) }
+            }
+        }
+    }
+
+    private fun currentMinute(): LocalDateTime {
+        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val minuteTime = LocalTime(hour = now.hour, minute = now.minute)
+        return LocalDateTime(date = now.date, time = minuteTime)
+    }
+
+    private fun Throwable.toCreateFailedMutation(): ClassCreateMutation =
+        when ((this as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_400_DEADLINE -> {
+                ClassCreateMutation.SettingInvalid(
+                    isClassNameInvalid = false,
+                    isDeadlineOutOfRange = true
+                )
+            }
+
+            ClassErrorCode.CLASS_403_TICKET -> {
+                ClassCreateMutation.RequestFailed(ClassCreateDialog.TICKET_EXPIRED)
+            }
+
+            else -> ClassCreateMutation.RequestFailed(ClassCreateDialog.CLASS_CREATION_FAILED)
+        }
 }

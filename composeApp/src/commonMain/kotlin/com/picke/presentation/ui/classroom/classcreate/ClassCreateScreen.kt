@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +31,9 @@ import com.picke.presentation.ui.classroom.classcreate.model.ClassCreateUiState
 import com.picke.presentation.ui.classroom.classcreate.step.ClassCreateConditionStep
 import com.picke.presentation.ui.classroom.classcreate.step.ClassCreateMethodStep
 import com.picke.presentation.ui.classroom.classcreate.step.ClassCreateSelectionStep
+import com.picke.presentation.ui.classroom.classcreate.step.ClassCreateSettingStep
+import com.picke.presentation.ui.classroom.component.deadline.ClassDeadlineSheet
+import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeHeadline
 import com.picke.presentation.ui.component.PickeTopAppBar
@@ -43,6 +47,8 @@ import com.picke.resources.class_create_battle_description
 import com.picke.resources.class_create_battle_headline
 import com.picke.resources.class_create_description
 import com.picke.resources.class_create_dialog_battle_search_failed
+import com.picke.resources.class_create_dialog_class_creation_failed
+import com.picke.resources.class_create_dialog_expired
 import com.picke.resources.class_create_headline
 import com.picke.resources.class_create_method_description
 import com.picke.resources.class_create_method_headline
@@ -51,8 +57,13 @@ import com.picke.resources.class_create_select_battle
 import com.picke.resources.class_create_selection_title
 import com.picke.resources.class_create_set_topic
 import com.picke.resources.class_create_title
+import com.picke.resources.class_setting_create
+import com.picke.resources.class_setting_headline
+import com.picke.resources.class_setting_title
 import com.picke.resources.dialog_ok
+import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -60,11 +71,13 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ClassCreateScreen(
     onNavigateBack: () -> Unit,
     onNavigateToClassBattlePreview: (Long) -> Unit,
+    onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassCreateViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val toastState = LocalPickeToastState.current
     val navigationEventState = rememberNavigationEventState(NavigationEventInfo.None)
 
     NavigationBackHandler(
@@ -80,6 +93,12 @@ fun ClassCreateScreen(
                 is ClassCreateUiEvent.NavigateToBattlePreview -> {
                     onNavigateToClassBattlePreview(event.battleId)
                 }
+
+                is ClassCreateUiEvent.NavigateToClassShare -> {
+                    onNavigateToClassShare(event.classId)
+                }
+
+                ClassCreateUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
             }
         }
     }
@@ -100,6 +119,8 @@ private fun ClassCreateContent(
     val backgroundColor = PickeTheme.colors.backgroundBeige
     val isSelectionStep = uiState.step == ClassCreateStep.SELECTION
     val headlineSpacing = if (isSelectionStep) SpacingTokens.s20 else SpacingTokens.s32
+
+    val descriptionRes = uiState.step.descriptionRes()
 
     Scaffold(
         modifier = modifier
@@ -135,10 +156,18 @@ private fun ClassCreateContent(
                 .verticalScroll(rememberScrollState())
                 .padding(SpacingTokens.s16)
         ) {
-            PickeHeadline(
-                title = stringResource(uiState.step.headlineRes()),
-                description = stringResource(uiState.step.descriptionRes())
-            )
+            if (descriptionRes != null) {
+                PickeHeadline(
+                    title = stringResource(uiState.step.headlineRes()),
+                    description = stringResource(descriptionRes)
+                )
+            } else {
+                Text(
+                    text = stringResource(uiState.step.headlineRes()),
+                    color = PickeTheme.colors.textDefault,
+                    style = PickeTheme.typography.headingXl
+                )
+            }
 
             Spacer(modifier = Modifier.height(headlineSpacing))
             when (uiState.step) {
@@ -187,6 +216,32 @@ private fun ClassCreateContent(
                         isEmpty = uiState.isRecommendationEmpty
                     )
                 }
+
+                ClassCreateStep.SETTING -> {
+                    ClassCreateSettingStep(
+                        className = uiState.className,
+                        onClassNameChange = { name ->
+                            onAction(ClassCreateUiAction.ClassNameChange(name))
+                        },
+                        isClassNameInvalid = uiState.isClassNameInvalid,
+                        isDeadlineEnabled = uiState.isDeadlineEnabled,
+                        onDeadlineToggle = { isEnabled ->
+                            onAction(ClassCreateUiAction.DeadlineToggle(isEnabled))
+                        },
+                        deadline = uiState.deadline,
+                        onDeadlineClick = { onAction(ClassCreateUiAction.DeadlineFieldClick) },
+                        isDeadlineOutOfRange = uiState.isDeadlineOutOfRange,
+                        selectedBattle = uiState.selectedBattle,
+                        isCommentRequired = uiState.isCommentRequired,
+                        onCommentRequiredToggle = { isRequired ->
+                            onAction(ClassCreateUiAction.CommentRequiredToggle(isRequired))
+                        },
+                        isOperatorParticipating = uiState.isOperatorParticipating,
+                        onOperatorParticipationToggle = { isParticipating ->
+                            onAction(ClassCreateUiAction.OperatorParticipationToggle(isParticipating))
+                        }
+                    )
+                }
             }
         }
     }
@@ -195,6 +250,14 @@ private fun ClassCreateContent(
         ClassMethodGuideSheet(
             method = method,
             onDismiss = { onAction(ClassCreateUiAction.GuideSheetDismiss) }
+        )
+    }
+
+    if (uiState.isDeadlineSheetVisible) {
+        ClassDeadlineSheet(
+            deadline = uiState.deadline,
+            onConfirm = { selected -> onAction(ClassCreateUiAction.DeadlineConfirm(selected)) },
+            onDismiss = { onAction(ClassCreateUiAction.DeadlineSheetDismiss) }
         )
     }
 
@@ -220,28 +283,34 @@ private fun ClassCreateUiState.conditionLabels(): List<String> {
 private fun ClassCreateStep.titleRes(): StringResource = when (this) {
     ClassCreateStep.METHOD, ClassCreateStep.CONDITION -> Res.string.class_create_title
     ClassCreateStep.SELECTION -> Res.string.class_create_selection_title
+    ClassCreateStep.SETTING -> Res.string.class_setting_title
 }
 
 private fun ClassCreateStep.headlineRes(): StringResource = when (this) {
     ClassCreateStep.METHOD -> Res.string.class_create_method_headline
     ClassCreateStep.CONDITION -> Res.string.class_create_headline
     ClassCreateStep.SELECTION -> Res.string.class_create_battle_headline
+    ClassCreateStep.SETTING -> Res.string.class_setting_headline
 }
 
-private fun ClassCreateStep.descriptionRes(): StringResource = when (this) {
+private fun ClassCreateStep.descriptionRes(): StringResource? = when (this) {
     ClassCreateStep.METHOD -> Res.string.class_create_method_description
     ClassCreateStep.CONDITION -> Res.string.class_create_description
     ClassCreateStep.SELECTION -> Res.string.class_create_battle_description
+    ClassCreateStep.SETTING -> null
 }
 
 private fun ClassCreateStep.nextButtonRes(): StringResource = when (this) {
     ClassCreateStep.METHOD -> Res.string.class_create_set_topic
     ClassCreateStep.CONDITION -> Res.string.class_create_recommend
     ClassCreateStep.SELECTION -> Res.string.class_create_select_battle
+    ClassCreateStep.SETTING -> Res.string.class_setting_create
 }
 
 private fun ClassCreateDialog.messageRes(): StringResource = when (this) {
     ClassCreateDialog.BATTLE_SEARCH_FAILED -> Res.string.class_create_dialog_battle_search_failed
+    ClassCreateDialog.CLASS_CREATION_FAILED -> Res.string.class_create_dialog_class_creation_failed
+    ClassCreateDialog.TICKET_EXPIRED -> Res.string.class_create_dialog_expired
 }
 
 @Preview(name = "방식 선택", showBackground = true)
@@ -249,7 +318,7 @@ private fun ClassCreateDialog.messageRes(): StringResource = when (this) {
 private fun ClassCreateContentPreview() {
     PickeTheme {
         ClassCreateContent(
-            uiState = ClassCreateUiState(),
+            uiState = ClassCreateUiState(deadline = DummyData.dummyClassDeadline),
             onAction = {}
         )
     }
@@ -260,7 +329,10 @@ private fun ClassCreateContentPreview() {
 private fun ClassCreateContentConditionPreview() {
     PickeTheme {
         ClassCreateContent(
-            uiState = ClassCreateUiState(step = ClassCreateStep.CONDITION),
+            uiState = ClassCreateUiState(
+                step = ClassCreateStep.CONDITION,
+                deadline = DummyData.dummyClassDeadline
+            ),
             onAction = {}
         )
     }
@@ -276,7 +348,26 @@ private fun ClassCreateContentSelectionPreview() {
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.SELECTION,
                 battles = battles,
-                selectedBattleId = battles.first().battleId
+                selectedBattleId = battles.first().battleId,
+                deadline = DummyData.dummyClassDeadline
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "클래스 설정", showBackground = true)
+@Composable
+private fun ClassCreateContentSettingPreview() {
+    val battle = DummyData.dummyClassBattles.first()
+
+    PickeTheme {
+        ClassCreateContent(
+            uiState = ClassCreateUiState(
+                step = ClassCreateStep.SETTING,
+                battles = listOf(battle),
+                selectedBattleId = battle.battleId,
+                deadline = DummyData.dummyClassDeadline
             ),
             onAction = {}
         )
@@ -290,6 +381,7 @@ private fun ClassCreateContentDialogPreview() {
         ClassCreateContent(
             uiState = ClassCreateUiState(
                 step = ClassCreateStep.CONDITION,
+                deadline = DummyData.dummyClassDeadline,
                 dialog = ClassCreateDialog.BATTLE_SEARCH_FAILED
             ),
             onAction = {}
