@@ -200,8 +200,10 @@ internal class ClassroomRepositoryImpl(
             .toUnitResult("멤버를 내보내지 못했습니다.")
     }
 
-    override suspend fun submitClassPreVote(classId: Long, optionId: Long): Result<Unit> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun submitClassPreVote(classId: Long, optionId: Long): Result<Unit> = apiCall {
+        classroomApi.submitClassPreVote(classId, VoteRequestDto(optionId))
+            .toUnitResult("사전 투표를 하지 못했습니다.")
+    }
 
     override suspend fun submitClassPostVote(
         classId: Long,

@@ -7,12 +7,15 @@ import androidx.navigation.toRoute
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassPreVoteUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteMutation
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiAction
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiEvent
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiState
 import com.picke.presentation.ui.classroom.classvote.model.toClassVoteUiModel
+import com.picke.presentation.ui.vote.model.VoteType
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,15 +27,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ClassVoteViewModel(
+    voteType: VoteType,
     savedStateHandle: SavedStateHandle,
     private val getClassDetailUseCase: GetClassDetailUseCase,
     private val getClassBattleUseCase: GetClassBattleUseCase,
+    private val submitClassPreVoteUseCase: SubmitClassPreVoteUseCase,
     private val submitClassPostVoteUseCase: SubmitClassPostVoteUseCase
 ) : ViewModel() {
 
-    private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassPostVote>().classId
+    private val classId: Long = when (voteType) {
+        VoteType.PRE -> savedStateHandle.toRoute<AppRoute.ClassPreVote>().classId
+        VoteType.POST -> savedStateHandle.toRoute<AppRoute.ClassPostVote>().classId
+    }
 
-    private val _uiState = MutableStateFlow(ClassVoteUiState())
+    private val _uiState = MutableStateFlow(ClassVoteUiState(voteType = voteType))
     val uiState: StateFlow<ClassVoteUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<ClassVoteUiEvent>(Channel.BUFFERED)
@@ -87,18 +95,39 @@ class ClassVoteViewModel(
         val optionId = state.selectedOptionId ?: return
 
         viewModelScope.launch {
-            submitClassPostVoteUseCase(classId, optionId)
-                .onSuccess {
-                    val event = ClassVoteUiEvent.NavigateToPerspective(
-                        battleId = classVote.battleId,
-                        classId = classId
-                    )
-                    sendEvent(event)
-                }
+            submitVoteRequest(state.voteType, optionId)
+                .onSuccess { sendEvent(nextEvent(state.voteType, classVote)) }
                 .onFailure {
                     _uiState.update { reduce(it, ClassVoteMutation.RequestFailed) }
                     sendEvent(ClassVoteUiEvent.ShowActionFailedToast)
                 }
         }
     }
+
+    private suspend fun submitVoteRequest(voteType: VoteType, optionId: Long): Result<Unit> =
+        when (voteType) {
+            VoteType.PRE -> submitClassPreVoteUseCase(classId, optionId)
+            VoteType.POST -> submitClassPostVoteUseCase(classId, optionId)
+        }
+
+    private fun nextEvent(voteType: VoteType, classVote: ClassVoteUiModel): ClassVoteUiEvent =
+        when (voteType) {
+            VoteType.PRE -> {
+                if (classVote.isAiBattle) {
+                    ClassVoteUiEvent.NavigateToClassDebate(classId)
+                } else {
+                    ClassVoteUiEvent.NavigateToScenario(
+                        battleId = classVote.battleId,
+                        classId = classId
+                    )
+                }
+            }
+
+            VoteType.POST -> {
+                ClassVoteUiEvent.NavigateToPerspective(
+                    battleId = classVote.battleId,
+                    classId = classId
+                )
+            }
+        }
 }

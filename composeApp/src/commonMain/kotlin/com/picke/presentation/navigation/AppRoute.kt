@@ -89,6 +89,9 @@ sealed interface AppRoute {
     data class ClassDebate(val classId: Long) : AppRoute
 
     @Serializable
+    data class ClassPreVote(val classId: Long) : AppRoute
+
+    @Serializable
     data class ClassPostVote(val classId: Long) : AppRoute
 
     @Serializable

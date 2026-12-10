@@ -147,6 +147,15 @@ internal class ClassroomApi(
     suspend fun removeMember(classId: Long, memberId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/$memberId").body()
 
+    suspend fun submitClassPreVote(
+        classId: Long,
+        request: VoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/pre") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
     suspend fun submitClassPostVote(
         classId: Long,
         request: VoteRequestDto

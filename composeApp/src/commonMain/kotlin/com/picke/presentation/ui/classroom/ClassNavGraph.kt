@@ -16,6 +16,7 @@ import com.picke.presentation.ui.classroom.classmember.ClassMemberScreen
 import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
 import com.picke.presentation.ui.classroom.classvote.ClassVoteScreen
 import com.picke.presentation.ui.classroom.myclass.MyClassScreen
+import com.picke.presentation.ui.vote.model.VoteType
 
 fun NavGraphBuilder.classGraph(
     onNavigateBack: () -> Unit,
@@ -32,6 +33,8 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
+    onNavigateToScenarioAfterVote: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassDebateAfterVote: (Long) -> Unit,
     onNavigateToClassPostVoteAfterDebate: (Long) -> Unit,
     onNavigateToClassPerspectiveAfterVote: (battleId: Long, classId: Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit
@@ -126,9 +129,22 @@ fun NavGraphBuilder.classGraph(
         )
     }
 
+    composable<AppRoute.ClassPreVote> {
+        ClassVoteScreen(
+            voteType = VoteType.PRE,
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToScenario = onNavigateToScenarioAfterVote,
+            onNavigateToClassDebate = onNavigateToClassDebateAfterVote,
+            onNavigateToPerspective = onNavigateToClassPerspectiveAfterVote
+        )
+    }
+
     composable<AppRoute.ClassPostVote> {
         ClassVoteScreen(
+            voteType = VoteType.POST,
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToScenario = onNavigateToScenarioAfterVote,
+            onNavigateToClassDebate = onNavigateToClassDebateAfterVote,
             onNavigateToPerspective = onNavigateToClassPerspectiveAfterVote
         )
     }

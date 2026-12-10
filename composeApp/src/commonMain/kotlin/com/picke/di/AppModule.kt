@@ -58,6 +58,7 @@ import com.picke.domain.feature.classroom.usecase.StartClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassDebateReplyUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassMidVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassPreVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
@@ -221,6 +222,7 @@ private val useCaseModule = module {
     factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
+    factory { SubmitClassPreVoteUseCase(get()) }
     factory { SubmitClassPostVoteUseCase(get()) }
     factory { CompleteClassTtsUseCase(get()) }
     factory { SubmitClassMidVoteUseCase(get()) }
@@ -410,11 +412,13 @@ private val presentationModule = module {
             retryClassDebateUseCase = get()
         )
     }
-    viewModel {
+    viewModel { (voteType: VoteType) ->
         ClassVoteViewModel(
+            voteType = voteType,
             savedStateHandle = get(),
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get(),
+            submitClassPreVoteUseCase = get(),
             submitClassPostVoteUseCase = get()
         )
     }

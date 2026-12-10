@@ -132,6 +132,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                 }
             },
+            onNavigateToScenarioAfterVote = { battleId, classId ->
+                navController.navigate(AppRoute.Scenario(battleId = battleId, classId = classId)) {
+                    popUpTo<AppRoute.ClassPreVote> { inclusive = true }
+                }
+            },
+            onNavigateToClassDebateAfterVote = { classId ->
+                navController.navigate(AppRoute.ClassDebate(classId)) {
+                    popUpTo<AppRoute.ClassPreVote> { inclusive = true }
+                }
+            },
             onNavigateToClassPostVoteAfterDebate = { classId ->
                 navController.navigate(AppRoute.ClassPostVote(classId)) {
                     popUpTo<AppRoute.ClassDebate> { inclusive = true }
