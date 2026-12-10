@@ -48,10 +48,12 @@ import com.picke.resources.Res
 import com.picke.resources.class_deadline_until
 import com.picke.resources.class_delete
 import com.picke.resources.class_delete_confirm
+import com.picke.resources.class_detail_deadline_passed
 import com.picke.resources.class_detail_edit
 import com.picke.resources.class_detail_join_battle
 import com.picke.resources.class_detail_member
 import com.picke.resources.class_detail_member_count
+import com.picke.resources.class_detail_not_participating
 import com.picke.resources.class_detail_this_battle
 import com.picke.resources.class_detail_title
 import com.picke.resources.class_detail_view_result
@@ -76,6 +78,11 @@ fun ClassDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
+    onNavigateToClassPreVote: (Long) -> Unit,
+    onNavigateToScenario: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassDebate: (Long) -> Unit,
+    onNavigateToClassPostVote: (Long) -> Unit,
+    onNavigateToClassVoteResult: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassDetailViewModel = koinViewModel()
@@ -93,6 +100,18 @@ fun ClassDetailScreen(
 
                 is ClassDetailUiEvent.NavigateToClassEdit -> onNavigateToClassEdit(event.classId)
 
+                is ClassDetailUiEvent.NavigateToClassPreVote -> onNavigateToClassPreVote(event.classId)
+
+                is ClassDetailUiEvent.NavigateToScenario -> {
+                    onNavigateToScenario(event.battleId, event.classId)
+                }
+
+                is ClassDetailUiEvent.NavigateToClassDebate -> onNavigateToClassDebate(event.classId)
+
+                is ClassDetailUiEvent.NavigateToClassPostVote -> onNavigateToClassPostVote(event.classId)
+
+                is ClassDetailUiEvent.NavigateToClassVoteResult -> onNavigateToClassVoteResult(event.classId)
+
                 is ClassDetailUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
                 ClassDetailUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
@@ -100,6 +119,10 @@ fun ClassDetailScreen(
                 ClassDetailUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
                 ClassDetailUiEvent.ShowClassClosedToast -> toastState.show(getString(Res.string.class_edit_closed_toast))
+
+                ClassDetailUiEvent.ShowBattleClosedToast -> toastState.show(getString(Res.string.class_detail_deadline_passed))
+
+                ClassDetailUiEvent.ShowNotParticipatingToast -> toastState.show(getString(Res.string.class_detail_not_participating))
             }
         }
     }
@@ -171,7 +194,7 @@ private fun ClassDetailContent(
 
                     Spacer(modifier = Modifier.height(SpacingTokens.s20))
                     ClassDetailActionSection(
-                        onBattleClick = {},
+                        onBattleClick = { onAction(ClassDetailUiAction.BattleClick) },
                         onResultClick = {}
                     )
                 }

@@ -30,18 +30,21 @@ private object PerspectiveStatsOptionDimens {
 @Composable
 fun PerspectiveStatsOption(
     option: PerspectiveVoteOptionUiModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isImageVisible: Boolean = true
 ) {
     Column(
         modifier = modifier.width(PerspectiveStatsOptionDimens.width),
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s4),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ProfileImage(
-            imageUrl = option.imageUrl,
-            size = ComponentNumberTokens.avatarMd,
-            kind = ProfileImageKind.PHILOSOPHER
-        )
+        if (isImageVisible) {
+            ProfileImage(
+                imageUrl = option.imageUrl,
+                size = ComponentNumberTokens.avatarMd,
+                kind = ProfileImageKind.PHILOSOPHER
+            )
+        }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
@@ -61,10 +64,21 @@ fun PerspectiveStatsOption(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "이미지 있음", showBackground = true)
 @Composable
 private fun PerspectiveStatsOptionPreview() {
     PickeTheme {
         PerspectiveStatsOption(option = DummyData.dummyVoteOptions.first())
+    }
+}
+
+@Preview(name = "이미지 없음", showBackground = true)
+@Composable
+private fun PerspectiveStatsOptionNoImagePreview() {
+    PickeTheme {
+        PerspectiveStatsOption(
+            option = DummyData.dummyVoteOptions.first(),
+            isImageVisible = false
+        )
     }
 }

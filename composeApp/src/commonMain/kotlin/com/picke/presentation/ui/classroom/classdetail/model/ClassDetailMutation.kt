@@ -16,6 +16,8 @@ internal sealed interface ClassDetailMutation {
 
     data object ClassDetailLoadFailed : ClassDetailMutation
 
+    data object BattleStepLoaded : RequestFinished
+
     data object MemberRemoved : ClassDetailMutation
 
     data class ClassUpdated(

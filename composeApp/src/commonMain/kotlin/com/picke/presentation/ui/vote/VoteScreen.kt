@@ -39,16 +39,19 @@ import com.picke.presentation.ui.component.PickeEmptyState
 import com.picke.presentation.ui.component.PickeTagChip
 import com.picke.presentation.ui.component.PickeTopAppBar
 import com.picke.presentation.ui.component.PickeTopAppBarAction
+import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.PickeVersusBadge
 import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
 import com.picke.presentation.ui.component.dialog.ShareDialog
 import com.picke.presentation.ui.component.shimmer
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.ui.vote.component.VoteDeadlineRow
 import com.picke.presentation.ui.vote.component.VoteOptionCard
 import com.picke.presentation.ui.vote.component.VoteSkeleton
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
+import com.picke.presentation.ui.vote.model.VoteClassInfoUiModel
 import com.picke.presentation.ui.vote.model.VoteScreenStyle
 import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.ui.vote.model.VoteUiAction
@@ -110,15 +113,17 @@ fun VoteScreen(
 }
 
 @Composable
-private fun VoteContent(
+fun VoteContent(
     uiState: VoteUiState,
     onAction: (VoteUiAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    classInfo: VoteClassInfoUiModel? = null
 ) {
     val captureLayer = rememberGraphicsLayer()
 
-    val style = voteScreenStyle(uiState.voteType)
+    val style = voteScreenStyle(uiState.voteType, classInfo)
     val battleDetail = uiState.battleDetail
+    val isSubmitEnabled = !style.isOptionVisible || uiState.isSubmitEnabled
 
     LaunchedEffect(uiState.isInstagramCaptureRequested) {
         if (uiState.isInstagramCaptureRequested) {
@@ -132,12 +137,12 @@ private fun VoteContent(
 
         Box(modifier = modifier.fillMaxSize()) {
             if (battleDetail != null) {
-                VoteBody(
+                VoteBodySection(
                     battleDetail = battleDetail,
                     style = style,
                     captureLayer = captureLayer,
                     selectedOptionId = uiState.selectedOptionId,
-                    isSubmitEnabled = uiState.isSubmitEnabled,
+                    isSubmitEnabled = isSubmitEnabled,
                     onOptionSelect = { optionId -> onAction(VoteUiAction.OptionSelect(optionId)) },
                     onSubmitClick = { onAction(VoteUiAction.SubmitClick) },
                     modifier = Modifier.fillMaxSize()
@@ -152,10 +157,12 @@ private fun VoteContent(
             PickeTopAppBar(
                 backgroundColor = Color.Transparent,
                 modifier = Modifier.statusBarsPadding(),
+                title = style.topBarTitle?.let { PickeTopAppBarTitle.Center(it) },
                 onBackClick = { onAction(VoteUiAction.BackClick) },
                 backIconColor = backIconColor,
+                titleColor = PickeTheme.colors.colorTextInverse,
                 actions = {
-                    if (battleDetail != null) {
+                    if (battleDetail != null && style.isShareVisible) {
                         PickeTopAppBarAction(
                             icon = Res.drawable.ic_share,
                             contentDescription = stringResource(Res.string.top_app_bar_share),
@@ -218,7 +225,7 @@ private fun VoteNotFoundSection(
 }
 
 @Composable
-private fun VoteBody(
+private fun VoteBodySection(
     battleDetail: BattleDetailUiModel,
     style: VoteScreenStyle,
     captureLayer: GraphicsLayer,
@@ -246,18 +253,22 @@ private fun VoteBody(
                     .weight(1f)
             )
 
-            Spacer(modifier = Modifier.height(SpacingTokens.s40))
-            VoteOptionSection(
-                options = battleDetail.options,
-                selectedOptionId = selectedOptionId,
-                onOptionSelect = onOptionSelect
-            )
+            if (style.isOptionVisible) {
+                Spacer(modifier = Modifier.height(SpacingTokens.s40))
+                VoteOptionSection(
+                    options = battleDetail.options,
+                    selectedOptionId = selectedOptionId,
+                    isOptionImageVisible = style.isOptionImageVisible,
+                    onOptionSelect = onOptionSelect
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(SpacingTokens.s20))
         VoteBottomSection(
             submitText = stringResource(style.submitText),
             isSubmitEnabled = isSubmitEnabled,
+            deadlineText = style.deadlineText,
             onSubmitClick = onSubmitClick
         )
     }
@@ -267,13 +278,20 @@ private fun VoteBody(
 private fun VoteBottomSection(
     submitText: String,
     isSubmitEnabled: Boolean,
+    deadlineText: String?,
     onSubmitClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Column(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(start = SpacingTokens.s16, end = SpacingTokens.s16, bottom = SpacingTokens.s20)
+            .padding(
+                start = SpacingTokens.s16,
+                end = SpacingTokens.s16,
+                bottom = SpacingTokens.s20
+            ),
+        verticalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         PickeButton(
             text = submitText,
@@ -281,6 +299,10 @@ private fun VoteBottomSection(
             enabled = isSubmitEnabled,
             disabledBackgroundColor = PickeTheme.colors.primary300
         )
+
+        if (deadlineText != null) {
+            VoteDeadlineRow(deadlineText = deadlineText)
+        }
     }
 }
 
@@ -355,6 +377,7 @@ private fun VoteBattleInfoSection(
 private fun VoteOptionSection(
     options: List<BattleOptionUiModel>,
     selectedOptionId: Long?,
+    isOptionImageVisible: Boolean,
     onOptionSelect: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -378,7 +401,8 @@ private fun VoteOptionSection(
                         onClick = { onOptionSelect(option.optionId) },
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
+                            .fillMaxHeight(),
+                        isImageVisible = isOptionImageVisible
                     )
                 }
             }
@@ -388,7 +412,7 @@ private fun VoteOptionSection(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "사전 투표", showBackground = true)
 @Composable
 private fun VoteContentPreview() {
     PickeTheme {
@@ -425,6 +449,17 @@ private fun VoteContentNotFoundPreview() {
     PickeTheme {
         VoteContent(
             uiState = VoteUiState(voteType = VoteType.POST, isLoading = false),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "불러오는 중", showBackground = true)
+@Composable
+private fun VoteContentLoadingPreview() {
+    PickeTheme {
+        VoteContent(
+            uiState = VoteUiState(voteType = VoteType.PRE),
             onAction = {}
         )
     }

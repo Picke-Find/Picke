@@ -5,7 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.picke.config.AppConfig
-import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
+import com.picke.domain.feature.classroom.usecase.CompleteClassTtsUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassMidVoteUseCase
+import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.component.AudioPlayerDefaults.SKIP_INTERVAL_MS
@@ -21,6 +24,7 @@ import com.picke.presentation.ui.scenario.model.toUiModel
 import com.picke.presentation.util.ScenarioAudioKey
 import com.picke.presentation.util.splitScriptsBySentence
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -37,12 +41,17 @@ import kotlin.time.Duration.Companion.seconds
 class ScenarioViewModel(
     private val audioPlayer: AudioPlayer,
     savedStateHandle: SavedStateHandle,
-    private val scenarioUseCases: ScenarioUseCases
+    private val fetchBattleScenarioUseCase: FetchBattleScenarioUseCase,
+    private val getClassBattleUseCase: GetClassBattleUseCase,
+    private val submitClassMidVoteUseCase: SubmitClassMidVoteUseCase,
+    private val completeClassTtsUseCase: CompleteClassTtsUseCase
 ) : ViewModel() {
 
-    private val battleId: Long = savedStateHandle.toRoute<AppRoute.Scenario>().battleId
+    private val route = savedStateHandle.toRoute<AppRoute.Scenario>()
+    private val battleId: Long = route.battleId
+    private val classId: Long? = route.classId
 
-    private val _uiState = MutableStateFlow(ScenarioUiState())
+    private val _uiState = MutableStateFlow(ScenarioUiState(isClassBattle = classId != null))
     val uiState: StateFlow<ScenarioUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<ScenarioUiEvent>(Channel.BUFFERED)
@@ -76,13 +85,19 @@ class ScenarioViewModel(
 
             is ScenarioUiAction.OptionConfirm -> selectOption(state, action.option)
 
-            ScenarioUiAction.FinalVoteClick -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            ScenarioUiAction.FinalVoteClick -> moveToFinalVote(state)
 
-            is ScenarioUiAction.Seek -> seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
+            is ScenarioUiAction.Seek -> {
+                val seekPositionMs = (state.totalDurationMs * action.ratio).toLong()
+                seekWithinListened(state, seekPositionMs)
+            }
 
             ScenarioUiAction.SpeedClick -> audioPlayer.setPlaybackSpeed(state.nextPlaybackSpeed)
 
-            ScenarioUiAction.RewindClick -> seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
+            ScenarioUiAction.RewindClick -> {
+                val rewindPositionMs = audioPlayer.currentPosition - SKIP_INTERVAL_MS
+                seekAndPlay(maxOf(0L, rewindPositionMs))
+            }
 
             ScenarioUiAction.PlayPauseClick -> togglePlayPause()
 
@@ -92,7 +107,7 @@ class ScenarioViewModel(
 
             ScenarioUiAction.ReviewConfirm -> seekAndPlay(0L)
 
-            ScenarioUiAction.FinalVoteConfirm -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            ScenarioUiAction.FinalVoteConfirm -> moveToFinalVote(state)
 
             ScenarioUiAction.ScreenStop -> audioPlayer.pause()
         }
@@ -121,28 +136,95 @@ class ScenarioViewModel(
 
     private fun fetchScenario() {
         viewModelScope.launch {
-            scenarioUseCases.fetchBattleScenarioUseCase(battleId.toString())
-                .onSuccess { board ->
-                    val loadedScenario = board.toUiModel()
-                    scenario = loadedScenario
-                    _uiState.update { reduce(it, ScenarioMutation.ScenarioLoaded(board.title)) }
-                    startNode(loadedScenario.startNodeId)
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, ScenarioMutation.ScenarioLoadFailed) }
-                    sendEvent(ScenarioUiEvent.ShowLoadFailedToast)
-                }
+            val isMidVoteEnabledDeferred = async { loadIsMidVoteEnabled() }
+            val scenarioDeferred = async { fetchBattleScenarioUseCase(battleId.toString()) }
+            val isMidVoteEnabled = isMidVoteEnabledDeferred.await().getOrNull()
+            val board = scenarioDeferred.await().getOrNull()
+
+            if (isMidVoteEnabled == null || board == null) {
+                _uiState.update { reduce(it, ScenarioMutation.ScenarioLoadFailed) }
+                sendEvent(ScenarioUiEvent.ShowLoadFailedToast)
+                return@launch
+            }
+
+            val loadedScenario = board.toUiModel()
+            scenario = loadedScenario
+            val mutation = ScenarioMutation.ScenarioLoaded(
+                title = board.title,
+                isMidVoteEnabled = isMidVoteEnabled
+            )
+            _uiState.update { reduce(it, mutation) }
+            startNode(loadedScenario.startNodeId)
         }
     }
+
+    private suspend fun loadIsMidVoteEnabled(): Result<Boolean> =
+        if (classId == null) {
+            Result.success(false)
+        } else {
+            getClassBattleUseCase(classId).map { classBattle -> classBattle.midVoteEnabled }
+        }
 
     private fun seekWithinListened(state: ScenarioUiState, positionMs: Long) {
         seekAndPlay(minOf(positionMs, state.nodeEndTimeMs, state.maxListenedPositionMs))
     }
 
     private fun selectOption(state: ScenarioUiState, option: ScenarioOptionUiModel) {
-        if (!state.isOptionSelectorVisible) return
+        if (!state.isOptionConfirmEnabled) return
 
-        startNode(option.nextNodeId)
+        if (classId != null && state.isMidVoteEnabled) {
+            submitMidVote(classId, state.currentNodeId, option)
+        } else {
+            startNode(option.nextNodeId)
+        }
+    }
+
+    private fun submitMidVote(
+        classId: Long,
+        nodeId: String,
+        option: ScenarioOptionUiModel
+    ) {
+        val checkpointId = nodeId.toLongOrNull()
+        if (checkpointId == null) {
+            _uiState.update { reduce(it, ScenarioMutation.RequestFailed) }
+            sendEvent(ScenarioUiEvent.ShowActionFailedToast)
+            return
+        }
+
+        viewModelScope.launch {
+            submitClassMidVoteUseCase(
+                classId = classId,
+                checkpointId = checkpointId,
+                optionId = option.optionId
+            ).onSuccess {
+                _uiState.update { reduce(it, ScenarioMutation.MidVoteSubmitted(option)) }
+                startNode(option.nextNodeId)
+            }.onFailure {
+                _uiState.update { reduce(it, ScenarioMutation.RequestFailed) }
+                sendEvent(ScenarioUiEvent.ShowActionFailedToast)
+            }
+        }
+    }
+
+    private fun moveToFinalVote(state: ScenarioUiState) {
+        if (state.isRequesting) return
+
+        if (classId == null) {
+            sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+        } else {
+            completeClassTts(classId)
+        }
+    }
+
+    private fun completeClassTts(classId: Long) {
+        viewModelScope.launch {
+            completeClassTtsUseCase(classId)
+                .onSuccess { sendEvent(ScenarioUiEvent.NavigateToClassPostVote(classId)) }
+                .onFailure {
+                    _uiState.update { reduce(it, ScenarioMutation.RequestFailed) }
+                    sendEvent(ScenarioUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 
     private fun togglePlayPause() {

@@ -5,6 +5,11 @@ import com.picke.presentation.ui.alarm.model.AlarmCategory
 import com.picke.presentation.ui.alarm.model.AlarmDetailCode
 import com.picke.presentation.ui.alarm.model.AlarmTarget
 import com.picke.presentation.ui.alarm.model.AlarmUiModel
+import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageUiModel
+import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
+import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
+import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiModel
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
@@ -38,6 +43,7 @@ import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiMo
 import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -64,6 +70,12 @@ object DummyData {
             imageUrl = null,
             ratio = 40.5f
         )
+    )
+
+    val dummyPerspectiveBattle = PerspectiveBattleUiModel(
+        battleTitle = "원가 18만 원 명품은 사기다",
+        opinionChanged = true,
+        voteOptions = dummyVoteOptions
     )
 
     val dummyPerspectives = listOf(
@@ -661,6 +673,55 @@ object DummyData {
                 )
             ),
             candidateId = null
+        )
+    )
+
+    val dummyClassVote = ClassVoteUiModel(
+        battleId = 1L,
+        className = dummyMyClasses.first().title,
+        deadline = dummyClassDeadline,
+        isAiBattle = false,
+        battleDetail = dummyBattleDetail
+    )
+
+    const val dummyClassDebateTitle = "AI가 그린 그림도 예술일까?"
+
+    val dummyClassDebate = ClassDebateUiModel(
+        round = 1,
+        status = ClassDebateStatus.WAITING_USER,
+        canReply = true,
+        canRetry = false,
+        myChoice = "예술이다",
+        opponentName = "플라톤",
+        opponentImageUrl = null,
+        messages = listOf(
+            ClassDebateMessageUiModel(
+                messageId = 1L,
+                speaker = ClassDebateSpeaker.AI,
+                bubbles = listOf(
+                    "예술은 그것을 만든 이의 영혼이 담길 때 비로소 예술이 됩니다.",
+                    "명령어를 받아 그림을 만드는 기계에게 영혼이 있다고 말할 수 있을까요?"
+                )
+            )
+        ),
+        replyMinLength = 50,
+        replyMaxLength = 500
+    )
+
+    val dummyClassDebateMyMessage = ClassDebateMessageUiModel(
+        messageId = 2L,
+        speaker = ClassDebateSpeaker.USER,
+        bubbles = listOf(
+            "그림을 고르고 다듬는 사람의 의도가 담긴다면 도구가 AI여도 예술이라고 생각해요. 사진기가 나왔을 때도 같은 논쟁이 있었잖아요."
+        )
+    )
+
+    val dummyClassDebateReply = ClassDebateMessageUiModel(
+        messageId = 3L,
+        speaker = ClassDebateSpeaker.AI,
+        bubbles = listOf(
+            "사진은 그래도 사람이 직접 순간을 골랐습니다.",
+            "AI의 그림에서 사람이 고른 것은 결과뿐이라면, 그 과정 없이도 예술이라 할 수 있을까요?"
         )
     )
 }

@@ -34,10 +34,13 @@ import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTextAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.component.dialog.PickeReportDialog
+import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
+import com.picke.presentation.ui.component.dialog.PickeSingleActionDialogStyle
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
@@ -57,6 +60,10 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.class_comment_delete_blocked
+import com.picke.resources.comment_class_closed_message
+import com.picke.resources.comment_class_submit_failed_message
+import com.picke.resources.comment_class_submit_failed_retry
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_empty_all
 import com.picke.resources.comment_empty_option
@@ -70,8 +77,11 @@ import com.picke.resources.comment_report_success
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
+import com.picke.resources.dialog_ok
+import com.picke.resources.ic_report
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
+import com.picke.resources.top_app_bar_report
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -104,25 +114,17 @@ fun PerspectiveScreen(
 
                 is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
 
-                PerspectiveUiEvent.ShowLoadFailedToast -> {
-                    toastState.show(getString(Res.string.toast_load_failed))
-                }
+                PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
-                PerspectiveUiEvent.ShowActionFailedToast -> {
-                    toastState.show(getString(Res.string.toast_action_failed))
-                }
+                PerspectiveUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
-                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> {
-                    toastState.show(getString(Res.string.comment_like_own_perspective))
-                }
+                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> toastState.show(getString(Res.string.comment_like_own_perspective))
 
-                PerspectiveUiEvent.ShowReportedToast -> {
-                    toastState.show(getString(Res.string.comment_report_success))
-                }
+                PerspectiveUiEvent.ShowPerspectiveRequiredToast -> toastState.show(getString(Res.string.class_comment_delete_blocked))
 
-                PerspectiveUiEvent.ShowAlreadyReportedToast -> {
-                    toastState.show(getString(Res.string.comment_report_duplicate))
-                }
+                PerspectiveUiEvent.ShowReportedToast -> toastState.show(getString(Res.string.comment_report_success))
+
+                PerspectiveUiEvent.ShowAlreadyReportedToast -> toastState.show(getString(Res.string.comment_report_duplicate))
 
                 PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
             }
@@ -178,7 +180,16 @@ private fun PerspectiveContent(
                 backgroundColor = backgroundColor,
                 modifier = Modifier.statusBarsPadding(),
                 title = PickeTopAppBarTitle.Center(title),
-                onBackClick = { onAction(PerspectiveUiAction.BackClick) }
+                onBackClick = { onAction(PerspectiveUiAction.BackClick) },
+                actions = {
+                    if (uiState.isClassBattle) {
+                        PickeTopAppBarTextAction(
+                            icon = Res.drawable.ic_report,
+                            text = stringResource(Res.string.top_app_bar_report),
+                            onClick = {}
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -203,7 +214,10 @@ private fun PerspectiveContent(
                 uiState.isLoading -> PerspectiveSkeleton(modifier = Modifier.weight(1f))
 
                 battle != null -> {
-                    PerspectiveStatsSection(battle = battle)
+                    PerspectiveStatsSection(
+                        battle = battle,
+                        isOptionImageVisible = uiState.isOptionImageVisible
+                    )
 
                     PerspectiveFilterSection(
                         voteOptions = battle.voteOptions,
@@ -277,11 +291,33 @@ private fun PerspectiveContent(
             onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) }
         )
     }
+
+    if (uiState.dialog is PerspectiveDialog.SubmitFailed) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.comment_class_submit_failed_message),
+            onConfirm = {
+                onAction(PerspectiveUiAction.SubmitRetryConfirm(inputFieldState.text.toString()))
+            },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
+            confirmText = stringResource(Res.string.comment_class_submit_failed_retry)
+        )
+    }
+
+    if (uiState.dialog is PerspectiveDialog.ClassClosed) {
+        PickeSingleActionDialog(
+            message = stringResource(Res.string.comment_class_closed_message),
+            buttonText = stringResource(Res.string.dialog_ok),
+            onConfirm = { onAction(PerspectiveUiAction.DialogDismiss) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
+            style = PickeSingleActionDialogStyle.BODY
+        )
+    }
 }
 
 @Composable
 private fun PerspectiveStatsSection(
     battle: PerspectiveBattleUiModel,
+    isOptionImageVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
     if (battle.voteOptions.size < STATS_OPTION_COUNT) return
@@ -295,7 +331,7 @@ private fun PerspectiveStatsSection(
             .padding(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s4),
         verticalAlignment = Alignment.Bottom
     ) {
-        PerspectiveStatsOption(option = leftOption)
+        PerspectiveStatsOption(option = leftOption, isImageVisible = isOptionImageVisible)
 
         Column(
             modifier = Modifier
@@ -307,7 +343,7 @@ private fun PerspectiveStatsSection(
             PerspectiveRatioBar(ratio = leftOption.ratio)
         }
 
-        PerspectiveStatsOption(option = rightOption)
+        PerspectiveStatsOption(option = rightOption, isImageVisible = isOptionImageVisible)
     }
 }
 
@@ -420,7 +456,7 @@ private fun PerspectiveListSection(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "일반 배틀", showBackground = true)
 @Composable
 private fun PerspectiveContentPreview() {
     PickeTheme {
@@ -430,11 +466,28 @@ private fun PerspectiveContentPreview() {
         PerspectiveContent(
             uiState = PerspectiveUiState(
                 isLoading = false,
-                battle = PerspectiveBattleUiModel(
-                    battleTitle = "원가 18만 원 명품은 사기다",
-                    opinionChanged = true,
-                    voteOptions = DummyData.dummyVoteOptions
-                )
+                battle = DummyData.dummyPerspectiveBattle
+            ),
+            perspectives = perspectives,
+            inputFieldState = rememberTextFieldState(),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "클래스 커스텀 배틀", showBackground = true)
+@Composable
+private fun PerspectiveContentClassPreview() {
+    PickeTheme {
+        val perspectives = flowOf(PagingData.from(DummyData.dummyPerspectives))
+            .collectAsLazyPagingItems()
+
+        PerspectiveContent(
+            uiState = PerspectiveUiState(
+                isClassBattle = true,
+                isLoading = false,
+                battle = DummyData.dummyPerspectiveBattle,
+                isOptionImageVisible = false
             ),
             perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),

@@ -14,6 +14,8 @@ sealed interface ClassDetailUiAction {
 
     data object DeadlineEditClick : SideEffectOnly
 
+    data object BattleClick : ClassDetailUiAction
+
     data object ManageEditClick : ClassDetailUiAction
 
     data object ManageShareCodeClick : ClassDetailUiAction

@@ -52,6 +52,7 @@ import com.picke.resources.scenario_final_vote_dialog_confirm
 import com.picke.resources.scenario_final_vote_dialog_dismiss
 import com.picke.resources.scenario_final_vote_dialog_message
 import com.picke.resources.scenario_go_to_final_vote
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -66,6 +67,7 @@ private object ScenarioScreenDimens {
 fun ScenarioScreen(
     onNavigateBack: () -> Unit,
     onNavigateToNextStep: (Long) -> Unit,
+    onNavigateToClassPostVote: (Long) -> Unit,
     modifier: Modifier = Modifier,
     createAudioPlayer: () -> AudioPlayer = rememberAudioPlayerFactory(),
     viewModel: ScenarioViewModel = koinViewModel(parameters = { parametersOf(createAudioPlayer()) })
@@ -81,7 +83,11 @@ fun ScenarioScreen(
 
                 is ScenarioUiEvent.NavigateToNextStep -> onNavigateToNextStep(event.battleId)
 
+                is ScenarioUiEvent.NavigateToClassPostVote -> onNavigateToClassPostVote(event.classId)
+
                 ScenarioUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                ScenarioUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -256,7 +262,7 @@ private fun ScenarioScriptSection(
                 showAvatarAndName = showAvatarAndName,
                 onClick = { if (!isPastScript) onScriptClick(script.startTimeMs) }
             )
-            
+
             if (pastChoice != null) {
                 ScenarioOptionSelector(
                     options = pastChoice.options,
@@ -271,7 +277,8 @@ private fun ScenarioScriptSection(
                 ScenarioOptionSelector(
                     options = uiState.interactiveOptions,
                     selectedOptionId = null,
-                    onOptionConfirm = onOptionConfirm
+                    onOptionConfirm = onOptionConfirm,
+                    isConfirmEnabled = uiState.isOptionConfirmEnabled
                 )
             }
         }
@@ -282,6 +289,7 @@ private fun ScenarioScriptSection(
                     text = stringResource(Res.string.scenario_go_to_final_vote),
                     onClick = onFinalVoteClick,
                     modifier = Modifier.padding(top = SpacingTokens.s24),
+                    enabled = !uiState.isRequesting,
                     minHeight = ComponentNumberTokens.buttonPrimaryMediumHeight,
                     textStyle = PickeTheme.typography.bodyXsSemiBold
                 )

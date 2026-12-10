@@ -121,6 +121,21 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToClassMember = { classId ->
                 navController.navigate(AppRoute.ClassMember(classId))
             },
+            onNavigateToClassPreVote = { classId ->
+                navController.navigate(AppRoute.ClassPreVote(classId))
+            },
+            onNavigateToScenario = { battleId, classId ->
+                navController.navigate(AppRoute.Scenario(battleId = battleId, classId = classId))
+            },
+            onNavigateToClassDebate = { classId ->
+                navController.navigate(AppRoute.ClassDebate(classId))
+            },
+            onNavigateToClassPostVote = { classId ->
+                navController.navigate(AppRoute.ClassPostVote(classId))
+            },
+            onNavigateToClassVoteResult = { classId ->
+                navController.navigate(AppRoute.ClassVoteResult(classId))
+            },
             onNavigateToClassShare = { classId ->
                 navController.navigate(AppRoute.ClassShare(classId))
             },
@@ -131,6 +146,30 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         popUpTo(AppRoute.Class)
                     }
                 }
+            },
+            onNavigateToScenarioAfterVote = { battleId, classId ->
+                navController.navigate(AppRoute.Scenario(battleId = battleId, classId = classId)) {
+                    popUpTo<AppRoute.ClassPreVote> { inclusive = true }
+                }
+            },
+            onNavigateToClassDebateAfterVote = { classId ->
+                navController.navigate(AppRoute.ClassDebate(classId)) {
+                    popUpTo<AppRoute.ClassPreVote> { inclusive = true }
+                }
+            },
+            onNavigateToClassPostVoteAfterDebate = { classId ->
+                navController.navigate(AppRoute.ClassPostVote(classId)) {
+                    popUpTo<AppRoute.ClassDebate> { inclusive = true }
+                }
+            },
+            onNavigateToClassPerspectiveAfterVote = { battleId, classId ->
+                val perspectiveRoute = AppRoute.Perspective(battleId = battleId, classId = classId)
+                navController.navigate(perspectiveRoute) {
+                    popUpTo<AppRoute.ClassPostVote> { inclusive = true }
+                }
+            },
+            onNavigateToClassPerspective = { battleId, classId ->
+                navController.navigate(AppRoute.Perspective(battleId = battleId, classId = classId))
             },
             onTabClick = onTabClick
         )

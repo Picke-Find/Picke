@@ -18,7 +18,6 @@ import com.picke.domain.feature.perspective.model.WeeklyBestPerspectiveBoard
 import com.picke.domain.feature.perspective.repository.PerspectiveRepository
 
 private const val PERSPECTIVE_NOT_MIGRATED = "관점 화면을 옮길 때 구현"
-private const val CLASS_PERSPECTIVE_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
 
 internal class PerspectiveRepositoryImpl(
     private val perspectiveApi: PerspectiveApi
@@ -42,7 +41,15 @@ internal class PerspectiveRepositoryImpl(
                 )
             }
 
-            is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+            is BattleTarget.Class -> {
+                perspectiveApi.getClassPerspectives(
+                    classId = target.classId,
+                    cursor = cursor,
+                    size = size,
+                    optionId = optionId,
+                    sort = sort
+                )
+            }
         }
         response
             .toResult("관점 목록을 불러오지 못했습니다.")
@@ -54,7 +61,7 @@ internal class PerspectiveRepositoryImpl(
             val response = when (target) {
                 is BattleTarget.General -> perspectiveApi.getMyPerspectives(target.battleId)
 
-                is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+                is BattleTarget.Class -> perspectiveApi.getClassMyPerspectives(target.classId)
             }
             response
                 .toResult("내 관점을 불러오지 못했습니다.")
@@ -81,12 +88,11 @@ internal class PerspectiveRepositoryImpl(
         target: BattleTarget,
         content: String
     ): Result<PerspectiveStatusBoard> = apiCall {
+        val request = PerspectiveRequestDto(content)
         val response = when (target) {
-            is BattleTarget.General -> {
-                perspectiveApi.createPerspective(target.battleId, PerspectiveRequestDto(content))
-            }
+            is BattleTarget.General -> perspectiveApi.createPerspective(target.battleId, request)
 
-            is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+            is BattleTarget.Class -> perspectiveApi.createClassPerspective(target.classId, request)
         }
         response
             .toResult("관점을 작성하지 못했습니다.")

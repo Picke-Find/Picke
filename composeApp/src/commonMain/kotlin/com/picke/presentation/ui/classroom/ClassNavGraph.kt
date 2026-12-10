@@ -8,11 +8,14 @@ import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewScreen
 import com.picke.presentation.ui.classroom.classcreate.ClassCreateScreen
+import com.picke.presentation.ui.classroom.classdebate.ClassDebateScreen
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.classedit.ClassEditScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
 import com.picke.presentation.ui.classroom.classmember.ClassMemberScreen
 import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
+import com.picke.presentation.ui.classroom.classvote.ClassVoteScreen
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
 import com.picke.presentation.ui.classroom.myclass.MyClassScreen
 
 fun NavGraphBuilder.classGraph(
@@ -28,8 +31,18 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassDetail: (Long) -> Unit,
     onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
+    onNavigateToClassPreVote: (Long) -> Unit,
+    onNavigateToScenario: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassDebate: (Long) -> Unit,
+    onNavigateToClassPostVote: (Long) -> Unit,
+    onNavigateToClassVoteResult: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
+    onNavigateToScenarioAfterVote: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassDebateAfterVote: (Long) -> Unit,
+    onNavigateToClassPostVoteAfterDebate: (Long) -> Unit,
+    onNavigateToClassPerspectiveAfterVote: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassPerspective: (battleId: Long, classId: Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
     composable<AppRoute.Class> {
@@ -86,6 +99,11 @@ fun NavGraphBuilder.classGraph(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToClassEdit = onNavigateToClassEdit,
                 onNavigateToClassMember = onNavigateToClassMember,
+                onNavigateToClassPreVote = onNavigateToClassPreVote,
+                onNavigateToScenario = onNavigateToScenario,
+                onNavigateToClassDebate = onNavigateToClassDebate,
+                onNavigateToClassPostVote = onNavigateToClassPostVote,
+                onNavigateToClassVoteResult = onNavigateToClassVoteResult,
                 onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )
@@ -112,6 +130,43 @@ fun NavGraphBuilder.classGraph(
         ClassShareScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToMyClass = dropUnlessResumed { onNavigateToMyClassAfterShare() }
+        )
+    }
+
+    composable<AppRoute.ClassDebate> {
+        ClassDebateScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToClassPostVote = onNavigateToClassPostVoteAfterDebate
+        )
+    }
+
+    composable<AppRoute.ClassPreVote> {
+        ClassVoteScreen(
+            classVoteType = ClassVoteType.PRE,
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToScenario = onNavigateToScenarioAfterVote,
+            onNavigateToClassDebate = onNavigateToClassDebateAfterVote,
+            onNavigateToPerspective = onNavigateToClassPerspectiveAfterVote
+        )
+    }
+
+    composable<AppRoute.ClassPostVote> {
+        ClassVoteScreen(
+            classVoteType = ClassVoteType.POST,
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToScenario = onNavigateToScenarioAfterVote,
+            onNavigateToClassDebate = onNavigateToClassDebateAfterVote,
+            onNavigateToPerspective = onNavigateToClassPerspectiveAfterVote
+        )
+    }
+
+    composable<AppRoute.ClassVoteResult> {
+        ClassVoteScreen(
+            classVoteType = ClassVoteType.RESULT,
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToScenario = onNavigateToScenarioAfterVote,
+            onNavigateToClassDebate = onNavigateToClassDebateAfterVote,
+            onNavigateToPerspective = onNavigateToClassPerspective
         )
     }
 }

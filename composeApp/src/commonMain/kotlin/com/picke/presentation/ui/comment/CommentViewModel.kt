@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
+import com.picke.domain.common.exception.ApiErrorException
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
@@ -25,6 +26,7 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPage
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
+import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.comment.model.CommentDialog
 import com.picke.presentation.ui.comment.model.CommentEditTarget
 import com.picke.presentation.ui.comment.model.CommentMutation
@@ -303,12 +305,18 @@ class CommentViewModel(
                     perspectiveChangeBus.send(PerspectiveChange.Deleted(perspectiveId))
                     sendEvent(CommentUiEvent.NavigateBack)
                 }
-                .onFailure {
+                .onFailure { exception ->
                     _uiState.update { reduce(it, CommentMutation.RequestFailed) }
-                    sendEvent(CommentUiEvent.ShowActionFailedToast)
+                    sendEvent(perspectiveDeleteFailedEvent(exception))
                 }
         }
     }
+
+    private fun perspectiveDeleteFailedEvent(exception: Throwable): CommentUiEvent =
+        when ((exception as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_409_PERSPECTIVE_REQUIRED -> CommentUiEvent.ShowPerspectiveRequiredToast
+            else -> CommentUiEvent.ShowActionFailedToast
+        }
 
     private fun deleteComment(commentId: Long) {
         viewModelScope.launch {

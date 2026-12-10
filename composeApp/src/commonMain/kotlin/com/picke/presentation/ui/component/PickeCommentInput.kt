@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -58,11 +60,25 @@ fun PickeCommentInput(
     hintText: String,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
-    editingId: Long? = null
+    editingId: Long? = null,
+    enabled: Boolean = true,
+    isSubmitEnabled: Boolean = true,
+    maxLength: Int? = null,
+    errorText: String? = null
 ) {
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+
+    val focusRequester = remember { FocusRequester() }
+    val inputTransformation = remember(maxLength) {
+        maxLength?.let { InputTransformation.maxLength(it) }
+    }
+
     val inputShape = RoundedCornerShape(RadiusTokens.default)
+    val sendButtonColor = if (isSubmitEnabled) {
+        PickeTheme.colors.buttonIconBackgroundDefault
+    } else {
+        PickeTheme.colors.buttonIconBackgroundDisabled
+    }
 
     LaunchedEffect(editingId) {
         if (editingId != null) {
@@ -84,57 +100,74 @@ fun PickeCommentInput(
                 color = PickeTheme.colors.colorBorderBeigeDark
             )
 
-            Row(
+            Column(
                 modifier = Modifier.padding(SpacingTokens.s16),
-                horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
-                verticalAlignment = Alignment.Bottom
+                verticalArrangement = Arrangement.spacedBy(SpacingTokens.s6)
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = PickeCommentInputDimens.inputMinHeight)
-                        .background(PickeTheme.colors.inputTextfieldBackgroundDefault, inputShape)
-                        .border(
-                            width = ComponentNumberTokens.borderWidthRegular,
-                            color = PickeTheme.colors.inputTextfieldBorderDefault,
-                            shape = inputShape
-                        )
-                        .padding(horizontal = SpacingTokens.s12, vertical = SpacingTokens.s12),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    if (textFieldState.text.isEmpty()) {
-                        Text(
-                            text = hintText,
-                            color = PickeTheme.colors.textMuted,
-                            style = PickeTheme.typography.bodyXsMedium
-                        )
-                    }
-
-                    BasicTextField(
-                        state = textFieldState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
-                        textStyle = PickeTheme.typography.bodyXsMedium.copy(color = PickeTheme.colors.textDefault),
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = INPUT_MAX_LINES)
+                if (errorText != null) {
+                    Text(
+                        text = errorText,
+                        color = PickeTheme.colors.errorDefault,
+                        style = PickeTheme.typography.captionLgRegular
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = SpacingTokens.s6)
-                        .size(PickeCommentInputDimens.sendButtonSize)
-                        .clip(CircleShape)
-                        .background(PickeTheme.colors.buttonIconBackgroundDefault)
-                        .clickable { onSubmit() },
-                    contentAlignment = Alignment.Center
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(SpacingTokens.s8),
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_send),
-                        contentDescription = stringResource(Res.string.comment_submit),
-                        modifier = Modifier.size(ComponentNumberTokens.iconLg),
-                        tint = PickeTheme.colors.iconGrayInverse
-                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = PickeCommentInputDimens.inputMinHeight)
+                            .background(
+                                PickeTheme.colors.inputTextfieldBackgroundDefault,
+                                inputShape
+                            )
+                            .border(
+                                width = ComponentNumberTokens.borderWidthRegular,
+                                color = PickeTheme.colors.inputTextfieldBorderDefault,
+                                shape = inputShape
+                            )
+                            .padding(horizontal = SpacingTokens.s12, vertical = SpacingTokens.s12),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (textFieldState.text.isEmpty()) {
+                            Text(
+                                text = hintText,
+                                color = PickeTheme.colors.textMuted,
+                                style = PickeTheme.typography.bodyXsMedium
+                            )
+                        }
+
+                        BasicTextField(
+                            state = textFieldState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                            enabled = enabled,
+                            inputTransformation = inputTransformation,
+                            textStyle = PickeTheme.typography.bodyXsMedium.copy(color = PickeTheme.colors.textDefault),
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = INPUT_MAX_LINES)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = SpacingTokens.s6)
+                            .size(PickeCommentInputDimens.sendButtonSize)
+                            .clip(CircleShape)
+                            .background(sendButtonColor)
+                            .clickable(enabled = isSubmitEnabled, onClick = onSubmit),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_send),
+                            contentDescription = stringResource(Res.string.comment_submit),
+                            modifier = Modifier.size(ComponentNumberTokens.iconLg),
+                            tint = PickeTheme.colors.iconGrayInverse
+                        )
+                    }
                 }
             }
         }

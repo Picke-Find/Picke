@@ -35,11 +35,13 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.CompleteClassTtsUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassTopicDraftUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
@@ -50,7 +52,13 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.StartClassDebateUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassDebateReplyUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassMidVoteUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassPreVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
@@ -97,11 +105,14 @@ import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewViewModel
 import com.picke.presentation.ui.classroom.classcreate.ClassCreateViewModel
+import com.picke.presentation.ui.classroom.classdebate.ClassDebateViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
+import com.picke.presentation.ui.classroom.classvote.ClassVoteViewModel
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
 import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -212,6 +223,14 @@ private val useCaseModule = module {
     factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
+    factory { SubmitClassPreVoteUseCase(get()) }
+    factory { SubmitClassPostVoteUseCase(get()) }
+    factory { CompleteClassTtsUseCase(get()) }
+    factory { SubmitClassMidVoteUseCase(get()) }
+    factory { GetClassDebateUseCase(get()) }
+    factory { StartClassDebateUseCase(get()) }
+    factory { SubmitClassDebateReplyUseCase(get()) }
+    factory { RetryClassDebateUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -224,7 +243,8 @@ private val useCaseModule = module {
     factory { GetWeeklyAttendanceUseCase(get()) }
     factory { CheckAttendanceUseCase(get()) }
     factory { FetchTodayBattlesUseCase(get()) }
-    factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
+    factory { FetchBattleScenarioUseCase(get()) }
+    factory { ScenarioUseCases(fetchBattleScenarioUseCase = get()) }
 }
 
 private val presentationModule = module {
@@ -383,6 +403,26 @@ private val presentationModule = module {
             getClassBattleUseCase = get()
         )
     }
+    viewModel {
+        ClassDebateViewModel(
+            savedStateHandle = get(),
+            getClassBattleUseCase = get(),
+            getClassDebateUseCase = get(),
+            startClassDebateUseCase = get(),
+            submitClassDebateReplyUseCase = get(),
+            retryClassDebateUseCase = get()
+        )
+    }
+    viewModel { (classVoteType: ClassVoteType) ->
+        ClassVoteViewModel(
+            classVoteType = classVoteType,
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            submitClassPreVoteUseCase = get(),
+            submitClassPostVoteUseCase = get()
+        )
+    }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }
     viewModel {
         TicketRegisterViewModel(
@@ -420,7 +460,10 @@ private val presentationModule = module {
         ScenarioViewModel(
             audioPlayer = audioPlayer,
             savedStateHandle = get(),
-            scenarioUseCases = get()
+            fetchBattleScenarioUseCase = get(),
+            getClassBattleUseCase = get(),
+            submitClassMidVoteUseCase = get(),
+            completeClassTtsUseCase = get()
         )
     }
     viewModel {
@@ -435,6 +478,7 @@ private val presentationModule = module {
             reportPerspectiveUseCase = get(),
             getVoteStatsUseCase = get(),
             getMyVoteHistoryUseCase = get(),
+            getClassDetailUseCase = get(),
             perspectiveChangeBus = get()
         )
     }

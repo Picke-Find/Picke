@@ -8,6 +8,7 @@ internal sealed interface PerspectiveMutation {
 
     data class BattleLoaded(
         val battle: PerspectiveBattleUiModel,
+        val isOptionImageVisible: Boolean,
         val myPerspective: PerspectiveUiModel?
     ) : PerspectiveMutation
 
@@ -18,6 +19,8 @@ internal sealed interface PerspectiveMutation {
     data object PerspectiveLikeToggled : RequestFinished
 
     data object PerspectiveSubmitted : RequestFinished
+
+    data class PerspectiveSubmitFailed(val dialog: PerspectiveDialog) : RequestFinished
 
     data class PerspectiveDeleted(val perspectiveId: Long) : RequestFinished
 

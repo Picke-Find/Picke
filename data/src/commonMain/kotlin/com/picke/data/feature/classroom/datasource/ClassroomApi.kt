@@ -4,11 +4,14 @@ import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassBattleRecommendationResponseDto
 import com.picke.data.feature.classroom.model.ClassCreateRequestDto
+import com.picke.data.feature.classroom.model.ClassDebateReplyRequestDto
+import com.picke.data.feature.classroom.model.ClassDebateResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberResponseDto
+import com.picke.data.feature.classroom.model.ClassMidVoteRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -18,6 +21,8 @@ import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
 import com.picke.data.feature.classroom.model.ClassTopicVersionResponseDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.MyClassResponseDto
+import com.picke.data.feature.vote.model.VoteRequestDto
+import com.picke.data.feature.vote.model.VoteResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -141,4 +146,52 @@ internal class ClassroomApi(
 
     suspend fun removeMember(classId: Long, memberId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/$memberId").body()
+
+    suspend fun submitClassPreVote(
+        classId: Long,
+        request: VoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/pre") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun submitClassPostVote(
+        classId: Long,
+        request: VoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/post") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun completeClassTts(classId: Long): BaseResponse<Unit> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/tts-complete").body()
+
+    suspend fun submitClassMidVote(
+        classId: Long,
+        request: ClassMidVoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/mid") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun getClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.get("api/v1/classes/$classId/battle/debate").body()
+
+    suspend fun startClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate").body()
+
+    suspend fun submitClassDebateReply(
+        classId: Long,
+        request: ClassDebateReplyRequestDto
+    ): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate/replies") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun retryClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate/retry").body()
 }

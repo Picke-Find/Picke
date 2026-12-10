@@ -44,6 +44,13 @@ internal fun reduce(state: PerspectiveUiState, action: PerspectiveUiAction): Per
             )
         }
 
+        is PerspectiveUiAction.SubmitRetryConfirm -> {
+            state.copy(
+                isRequesting = state.isRequesting || state.isSubmitEnabled(action.content),
+                dialog = null
+            )
+        }
+
         PerspectiveUiAction.DialogDismiss -> state.copy(dialog = null)
     }
 
@@ -56,6 +63,7 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
                 isLoading = false,
                 isRefreshing = false,
                 battle = mutation.battle,
+                isOptionImageVisible = mutation.isOptionImageVisible,
                 myPerspective = mutation.myPerspective
             )
         }
@@ -72,6 +80,8 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
         PerspectiveMutation.PerspectiveLikeToggled -> state
 
         PerspectiveMutation.PerspectiveSubmitted -> state.copy(editingPerspectiveId = null)
+
+        is PerspectiveMutation.PerspectiveSubmitFailed -> state.copy(dialog = mutation.dialog)
 
         is PerspectiveMutation.PerspectiveDeleted -> {
             val deletedId = mutation.perspectiveId

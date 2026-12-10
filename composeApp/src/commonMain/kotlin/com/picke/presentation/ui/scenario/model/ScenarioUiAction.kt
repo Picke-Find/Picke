@@ -12,7 +12,7 @@ sealed interface ScenarioUiAction {
 
     data class OptionConfirm(val option: ScenarioOptionUiModel) : ScenarioUiAction
 
-    data object FinalVoteClick : SideEffectOnly
+    data object FinalVoteClick : ScenarioUiAction
 
     data class Seek(val ratio: Float) : SideEffectOnly
 

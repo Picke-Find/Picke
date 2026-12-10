@@ -63,6 +63,11 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                 navController.navigate(AppRoute.PostVote(battleId)) {
                     popUpTo<AppRoute.Scenario> { inclusive = true }
                 }
+            },
+            onNavigateToClassPostVote = { classId ->
+                navController.navigate(AppRoute.ClassPostVote(classId)) {
+                    popUpTo<AppRoute.Scenario> { inclusive = true }
+                }
             }
         )
     }

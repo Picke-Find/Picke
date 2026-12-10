@@ -42,7 +42,8 @@ fun ScenarioOptionSelector(
     selectedOptionId: Long?,
     onOptionConfirm: (ScenarioOptionUiModel) -> Unit,
     modifier: Modifier = Modifier,
-    initialPendingOptionId: Long? = null
+    initialPendingOptionId: Long? = null,
+    isConfirmEnabled: Boolean = true
 ) {
     val guideText = if (selectedOptionId == null) {
         stringResource(Res.string.scenario_option_guide_select)
@@ -92,7 +93,7 @@ fun ScenarioOptionSelector(
                 PickeButton(
                     text = stringResource(Res.string.scenario_option_confirm),
                     onClick = { if (pendingOption != null) onOptionConfirm(pendingOption) },
-                    enabled = pendingOption != null,
+                    enabled = pendingOption != null && isConfirmEnabled,
                     minHeight = ComponentNumberTokens.buttonPrimaryMediumHeight,
                     textStyle = PickeTheme.typography.bodyXsSemiBold
                 )

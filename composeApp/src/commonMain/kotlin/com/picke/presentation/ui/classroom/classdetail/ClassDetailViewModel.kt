@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
@@ -15,7 +16,9 @@ import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiAction
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiEvent
 import com.picke.presentation.ui.classroom.classdetail.model.ClassDetailUiState
 import com.picke.presentation.ui.classroom.classdetail.model.toUiModel
+import com.picke.presentation.ui.classroom.model.ClassBattleStep
 import com.picke.presentation.ui.classroom.model.ClassBattleType
+import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
 import com.picke.presentation.ui.classroom.model.ClassChange
 import com.picke.presentation.ui.classroom.model.toUiModel
 import kotlinx.coroutines.async
@@ -69,6 +72,8 @@ class ClassDetailViewModel(
             ClassDetailUiAction.DeadlineEditClick, ClassDetailUiAction.ManageEditClick -> {
                 navigateToClassEdit(state)
             }
+
+            ClassDetailUiAction.BattleClick -> startBattle(state)
 
             ClassDetailUiAction.ManageShareCodeClick -> {
                 sendEvent(ClassDetailUiEvent.NavigateToClassShare(classId))
@@ -138,6 +143,52 @@ class ClassDetailViewModel(
             )
             _uiState.update { reduce(it, mutation) }
         }
+    }
+
+    private fun startBattle(state: ClassDetailUiState) {
+        if (!state.isBattleClickEnabled) return
+
+        val battle = state.battle ?: return
+
+        viewModelScope.launch {
+            getClassBattleUseCase(classId)
+                .onSuccess { classBattle ->
+                    _uiState.update { reduce(it, ClassDetailMutation.BattleStepLoaded) }
+                    sendEvent(battleEvent(classBattle, battle))
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassDetailMutation.RequestFailed) }
+                    sendEvent(ClassDetailUiEvent.ShowLoadFailedToast)
+                }
+        }
+    }
+
+    private fun battleEvent(
+        classBattle: ClassBattleDetailBoard,
+        battle: ClassBattleUiModel
+    ): ClassDetailUiEvent = when {
+        classBattle.closed -> ClassDetailUiEvent.ShowBattleClosedToast
+        !classBattle.canParticipate -> ClassDetailUiEvent.ShowNotParticipatingToast
+        else -> battleStepEvent(ClassBattleStep.from(classBattle.battle.currentStep), battle)
+    }
+
+    private fun battleStepEvent(
+        step: ClassBattleStep,
+        battle: ClassBattleUiModel
+    ): ClassDetailUiEvent = when (step) {
+        ClassBattleStep.NONE -> ClassDetailUiEvent.NavigateToClassPreVote(classId)
+
+        ClassBattleStep.PRE_VOTE, ClassBattleStep.TTS_LISTENING -> {
+            if (battle.isAiQuestion) {
+                ClassDetailUiEvent.NavigateToClassDebate(classId)
+            } else {
+                ClassDetailUiEvent.NavigateToScenario(battleId = battle.battleId, classId = classId)
+            }
+        }
+
+        ClassBattleStep.POST_VOTE -> ClassDetailUiEvent.NavigateToClassPostVote(classId)
+
+        ClassBattleStep.COMPLETED -> ClassDetailUiEvent.NavigateToClassVoteResult(classId)
     }
 
     private fun deleteClass(state: ClassDetailUiState) {

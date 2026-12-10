@@ -1,10 +1,12 @@
 package com.picke.presentation.ui.perspective.model
 
 data class PerspectiveUiState(
+    val isClassBattle: Boolean = false,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val isRequesting: Boolean = false,
     val battle: PerspectiveBattleUiModel? = null,
+    val isOptionImageVisible: Boolean = true,
     val myPerspective: PerspectiveUiModel? = null,
     val selectedOptionId: Long? = null,
     val sort: PerspectiveSort = PerspectiveSort.POPULAR,

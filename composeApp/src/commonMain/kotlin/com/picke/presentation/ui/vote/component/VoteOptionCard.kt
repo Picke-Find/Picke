@@ -33,7 +33,8 @@ fun VoteOptionCard(
     option: BattleOptionUiModel,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isImageVisible: Boolean = true
 ) {
     val shape = RoundedCornerShape(RadiusTokens.default)
     val backgroundColor =
@@ -56,14 +57,17 @@ fun VoteOptionCard(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ProfileImage(
-            imageUrl = option.imageUrl,
-            size = ComponentNumberTokens.avatarMd,
-            kind = ProfileImageKind.PHILOSOPHER,
-            backgroundColor = PickeTheme.colors.colorSurfaceBeigeDarker
-        )
+        if (isImageVisible) {
+            ProfileImage(
+                imageUrl = option.imageUrl,
+                size = ComponentNumberTokens.avatarMd,
+                kind = ProfileImageKind.PHILOSOPHER,
+                backgroundColor = PickeTheme.colors.colorSurfaceBeigeDarker
+            )
 
-        Spacer(modifier = Modifier.height(SpacingTokens.s12))
+            Spacer(modifier = Modifier.height(SpacingTokens.s12))
+        }
+
         Text(
             text = option.title,
             color = PickeTheme.colors.colorTextBasic,
@@ -80,7 +84,7 @@ fun VoteOptionCard(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "선택함", showBackground = true)
 @Composable
 private fun VoteOptionCardPreview() {
     PickeTheme {
@@ -100,6 +104,19 @@ private fun VoteOptionCardUnselectedPreview() {
             option = DummyData.dummyBattleDetail.options.first(),
             isSelected = false,
             onClick = {}
+        )
+    }
+}
+
+@Preview(name = "이미지 없음", showBackground = true)
+@Composable
+private fun VoteOptionCardNoImagePreview() {
+    PickeTheme {
+        VoteOptionCard(
+            option = DummyData.dummyBattleDetail.options.first(),
+            isSelected = false,
+            onClick = {},
+            isImageVisible = false
         )
     }
 }

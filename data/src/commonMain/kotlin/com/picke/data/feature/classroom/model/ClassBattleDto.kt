@@ -31,3 +31,9 @@ fun ClassBattleDetailResponseDto.toDomainModel(): ClassBattleDetailBoard =
         midVoteEnabled = midVoteEnabled,
         battle = battle.toDomainModel()
     )
+
+@Serializable
+data class ClassMidVoteRequestDto(
+    val checkpointId: Long,
+    val optionId: Long
+)

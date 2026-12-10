@@ -10,4 +10,7 @@ data class ClassDetailUiState(
     val isDeleteDialogVisible: Boolean = false,
     val isLeaveDialogVisible: Boolean = false,
     val isRequesting: Boolean = false
-)
+) {
+    internal val isBattleClickEnabled: Boolean
+        get() = battle != null && !isRequesting
+}

@@ -16,9 +16,12 @@ enum class PerspectiveSort(val apiValue: String) {
 }
 
 sealed interface PerspectiveDialog {
-    val perspectiveId: Long
 
-    data class Delete(override val perspectiveId: Long) : PerspectiveDialog
+    data class Delete(val perspectiveId: Long) : PerspectiveDialog
 
-    data class Report(override val perspectiveId: Long) : PerspectiveDialog
+    data class Report(val perspectiveId: Long) : PerspectiveDialog
+
+    data object SubmitFailed : PerspectiveDialog
+
+    data object ClassClosed : PerspectiveDialog
 }

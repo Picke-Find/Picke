@@ -40,6 +40,7 @@
     <string name="top_app_bar_back">뒤로가기</string>
     <string name="top_app_bar_logo">Picke 로고</string>
     <string name="top_app_bar_share">공유하기</string>
+    <string name="top_app_bar_report">리포트</string>
 
     <!-- 약관 -->
     <string name="terms_sheet_title">픽케 약관 동의서</string>
@@ -169,6 +170,10 @@
     <string name="comment_sort_latest">최신순</string>
     <string name="comment_perspective_delete_message">관점을 삭제하시겠습니까?</string>
     <string name="comment_delete_confirm">삭제하기</string>
+    <string name="comment_class_submit_failed_message">댓글 등록이 완료되지 않았어요\n네트워크 확인 후 다시 시도해주세요</string>
+    <string name="comment_class_submit_failed_retry">다시 시도하기</string>
+    <string name="comment_class_closed_message">참여가 마감되어 댓글을 등록할 수 없어요</string>
+    <string name="class_comment_delete_blocked">의견이 필수인 클래스라 삭제할 수 없어요. 내용을 수정해 주세요.</string>
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
     <string name="comment_reply_title">댓글</string>
@@ -443,6 +448,8 @@
     <string name="class_detail_this_battle">이번 클래스 배틀</string>
     <string name="class_detail_join_battle">배틀 참여</string>
     <string name="class_detail_view_result">결과 보기</string>
+    <string name="class_detail_deadline_passed">참여 기간이 마감되었어요.</string>
+    <string name="class_detail_not_participating">운영자 참여를 켜지 않은 클래스라 배틀에 참여할 수 없어요.</string>
 
     <!-- 클래스 참여 -->
     <string name="class_join_title">클래스 참여</string>
@@ -509,6 +516,23 @@
     <string name="class_share_invite_copied">초대 문구를 복사했어요</string>
     <string name="class_share_code_message">쉽고 재밌는 배틀 앱, 픽케 클래스에 초대합니다. 접속하려면 다음 링크를 클릭하세요.\n링크: %1$s\n클래스명: %2$s\n참여 코드: %3$s</string>
     <string name="class_share_sheet_title">[픽케] \'%1$s\' 클래스 초대</string>
+
+    <!-- 클래스 AI 토론 -->
+    <string name="class_debate_round_format">ROUND %1$d · 입장에 반박해보세요</string>
+    <string name="class_debate_intro_choice">‘%1$s’</string>
+    <string name="class_debate_intro_choice_format_eul">사전투표에서 %1$s을 선택하셨네요.</string>
+    <string name="class_debate_intro_choice_format_reul">사전투표에서 %1$s를 선택하셨네요.</string>
+    <string name="class_debate_intro_opponent">반대 입장의 %1$s</string>
+    <string name="class_debate_intro_start_format_gwa">%1$s과 %2$d라운드 토론을 시작해보세요.</string>
+    <string name="class_debate_intro_start_format_wa">%1$s와 %2$d라운드 토론을 시작해보세요.</string>
+    <string name="class_debate_input_placeholder">%1$d자 이상 내용을 입력하세요</string>
+    <string name="class_debate_generating">생각을 정리하고 있어요</string>
+    <string name="class_debate_failed">응답을 준비하지 못했어요. 다시 시도해 주세요</string>
+    <string name="class_retry">다시 시도</string>
+    <string name="class_debate_ai_badge">AI</string>
+    <string name="class_debate_final_vote">최종투표하기</string>
+    <string name="class_debate_final_vote_dialog_message">최종투표하고 투표 결과를 보시겠습니까?</string>
+    <string name="class_debate_final_vote_dialog_confirm">다시 들어볼래요</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>

@@ -3,7 +3,10 @@ package com.picke.presentation.ui.scenario.model
 import com.picke.presentation.ui.component.AudioPlayerDefaults.PLAYBACK_SPEEDS
 
 data class ScenarioUiState(
+    val isClassBattle: Boolean = false,
+    val isMidVoteEnabled: Boolean = false,
     val isLoading: Boolean = true,
+    val isRequesting: Boolean = false,
     val title: String? = null,
     val pastScripts: List<ScenarioScriptUiModel> = emptyList(),
     val pastChoices: List<ScenarioChoiceUiModel> = emptyList(),
@@ -38,6 +41,9 @@ data class ScenarioUiState(
 
     val isOptionSelectorVisible: Boolean
         get() = isNodeEnded && interactiveOptions.isNotEmpty()
+
+    val isOptionConfirmEnabled: Boolean
+        get() = isOptionSelectorVisible && !isRequesting
 
     val isForwardEnabled: Boolean
         get() = !isNodeEnded && !isAudioErrorVisible && !isFinalVoteDialogVisible
