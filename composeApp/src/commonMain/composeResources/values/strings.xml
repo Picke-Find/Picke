@@ -173,6 +173,7 @@
     <string name="comment_class_submit_failed_message">댓글 등록이 완료되지 않았어요\n네트워크 확인 후 다시 시도해주세요</string>
     <string name="comment_class_submit_failed_retry">다시 시도하기</string>
     <string name="comment_class_closed_message">참여가 마감되어 댓글을 등록할 수 없어요</string>
+    <string name="class_comment_delete_blocked">의견이 필수인 클래스라 삭제할 수 없어요. 내용을 수정해 주세요.</string>
     <string name="comment_empty_all">아직 작성된 관점이 없습니다</string>
     <string name="comment_empty_option">아직 작성된 "%1$s" 관점이 없습니다</string>
     <string name="comment_reply_title">댓글</string>

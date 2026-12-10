@@ -12,6 +12,8 @@ sealed interface PerspectiveUiEvent {
 
     data object ShowOwnPerspectiveLikeToast : PerspectiveUiEvent
 
+    data object ShowPerspectiveRequiredToast : PerspectiveUiEvent
+
     data object ShowReportedToast : PerspectiveUiEvent
 
     data object ShowAlreadyReportedToast : PerspectiveUiEvent

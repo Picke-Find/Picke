@@ -60,6 +60,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.class_comment_delete_blocked
 import com.picke.resources.comment_class_closed_message
 import com.picke.resources.comment_class_submit_failed_message
 import com.picke.resources.comment_class_submit_failed_retry
@@ -115,25 +116,17 @@ fun PerspectiveScreen(
 
                 is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
 
-                PerspectiveUiEvent.ShowLoadFailedToast -> {
-                    toastState.show(getString(Res.string.toast_load_failed))
-                }
+                PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
-                PerspectiveUiEvent.ShowActionFailedToast -> {
-                    toastState.show(getString(Res.string.toast_action_failed))
-                }
+                PerspectiveUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
-                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> {
-                    toastState.show(getString(Res.string.comment_like_own_perspective))
-                }
+                PerspectiveUiEvent.ShowOwnPerspectiveLikeToast -> toastState.show(getString(Res.string.comment_like_own_perspective))
 
-                PerspectiveUiEvent.ShowReportedToast -> {
-                    toastState.show(getString(Res.string.comment_report_success))
-                }
+                PerspectiveUiEvent.ShowPerspectiveRequiredToast -> toastState.show(getString(Res.string.class_comment_delete_blocked))
 
-                PerspectiveUiEvent.ShowAlreadyReportedToast -> {
-                    toastState.show(getString(Res.string.comment_report_duplicate))
-                }
+                PerspectiveUiEvent.ShowReportedToast -> toastState.show(getString(Res.string.comment_report_success))
+
+                PerspectiveUiEvent.ShowAlreadyReportedToast -> toastState.show(getString(Res.string.comment_report_duplicate))
 
                 PerspectiveUiEvent.HideKeyboard -> focusManager.clearFocus()
             }

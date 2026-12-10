@@ -12,6 +12,8 @@ sealed interface CommentUiEvent {
 
     data object ShowOwnCommentLikeToast : CommentUiEvent
 
+    data object ShowPerspectiveRequiredToast : CommentUiEvent
+
     data object ShowReportedToast : CommentUiEvent
 
     data object ShowAlreadyReportedToast : CommentUiEvent

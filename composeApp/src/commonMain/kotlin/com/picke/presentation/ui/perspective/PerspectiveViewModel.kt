@@ -293,12 +293,19 @@ class PerspectiveViewModel(
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)
                 .onSuccess { removePerspective(perspectiveId) }
-                .onFailure {
+                .onFailure { exception ->
                     _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
-                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                    sendEvent(deleteFailedEvent(exception))
                 }
         }
     }
+
+    private fun deleteFailedEvent(exception: Throwable): PerspectiveUiEvent =
+        when ((exception as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_409_PERSPECTIVE_REQUIRED -> PerspectiveUiEvent.ShowPerspectiveRequiredToast
+
+            else -> PerspectiveUiEvent.ShowActionFailedToast
+        }
 
     private fun reportPerspective(state: PerspectiveUiState) {
         if (!state.isReportEnabled) return

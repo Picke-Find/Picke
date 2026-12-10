@@ -46,6 +46,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.class_comment_delete_blocked
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
@@ -87,6 +88,8 @@ fun CommentScreen(
                 CommentUiEvent.ShowOwnPerspectiveLikeToast -> toastState.show(getString(Res.string.comment_like_own_perspective))
 
                 CommentUiEvent.ShowOwnCommentLikeToast -> toastState.show(getString(Res.string.comment_like_own_reply))
+
+                CommentUiEvent.ShowPerspectiveRequiredToast -> toastState.show(getString(Res.string.class_comment_delete_blocked))
 
                 CommentUiEvent.ShowReportedToast -> toastState.show(getString(Res.string.comment_report_success))
 
