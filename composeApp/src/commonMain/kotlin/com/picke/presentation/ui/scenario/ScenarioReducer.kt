@@ -51,8 +51,6 @@ internal fun reduce(
     val reduced = when (mutation) {
         ScenarioMutation.RequestFailed -> state
 
-        is ScenarioMutation.MidVoteSubmitted -> state.withChoice(mutation.option)
-
         is ScenarioMutation.ScenarioLoaded -> {
             state.copy(
                 isMidVoteEnabled = mutation.isMidVoteEnabled,
@@ -62,6 +60,8 @@ internal fun reduce(
         }
 
         ScenarioMutation.ScenarioLoadFailed -> state.copy(isLoading = false, title = null)
+
+        is ScenarioMutation.MidVoteSubmitted -> state.withChoice(mutation.option)
 
         is ScenarioMutation.NodeStarted -> {
             val isNodeChanged = state.scripts.isNotEmpty() && state.currentNodeId != mutation.nodeId

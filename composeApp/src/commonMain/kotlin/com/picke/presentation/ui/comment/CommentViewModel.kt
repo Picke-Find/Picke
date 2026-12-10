@@ -315,7 +315,6 @@ class CommentViewModel(
     private fun perspectiveDeleteFailedEvent(exception: Throwable): CommentUiEvent =
         when ((exception as? ApiErrorException)?.code) {
             ClassErrorCode.CLASS_409_PERSPECTIVE_REQUIRED -> CommentUiEvent.ShowPerspectiveRequiredToast
-
             else -> CommentUiEvent.ShowActionFailedToast
         }
 

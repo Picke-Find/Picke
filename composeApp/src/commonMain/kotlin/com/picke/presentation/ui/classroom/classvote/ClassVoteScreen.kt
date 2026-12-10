@@ -85,6 +85,7 @@ private fun ClassVoteContent(
     } else {
         null
     }
+
     val isResultView = uiState.classVoteType == ClassVoteType.RESULT
     val classInfo = classVote?.let {
         VoteClassInfoUiModel(

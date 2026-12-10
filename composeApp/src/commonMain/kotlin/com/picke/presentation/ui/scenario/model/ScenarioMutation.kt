@@ -6,14 +6,14 @@ internal sealed interface ScenarioMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class MidVoteSubmitted(val option: ScenarioOptionUiModel) : RequestFinished
-
     data class ScenarioLoaded(
         val title: String,
         val isMidVoteEnabled: Boolean
     ) : ScenarioMutation
 
     data object ScenarioLoadFailed : ScenarioMutation
+
+    data class MidVoteSubmitted(val option: ScenarioOptionUiModel) : RequestFinished
 
     data class NodeStarted(
         val nodeId: String,

@@ -45,10 +45,10 @@ class ClassDebateViewModel(
     private val _uiState = MutableStateFlow(ClassDebateUiState())
     val uiState: StateFlow<ClassDebateUiState> = _uiState.asStateFlow()
 
-    val inputFieldState = TextFieldState()
-
     private val _uiEvent = Channel<ClassDebateUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<ClassDebateUiEvent> = _uiEvent.receiveAsFlow()
+
+    val inputFieldState = TextFieldState()
 
     init {
         fetchDebate()

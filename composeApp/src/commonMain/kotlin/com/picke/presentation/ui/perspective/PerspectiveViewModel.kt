@@ -306,7 +306,6 @@ class PerspectiveViewModel(
     private fun deleteFailedEvent(exception: Throwable): PerspectiveUiEvent =
         when ((exception as? ApiErrorException)?.code) {
             ClassErrorCode.CLASS_409_PERSPECTIVE_REQUIRED -> PerspectiveUiEvent.ShowPerspectiveRequiredToast
-
             else -> PerspectiveUiEvent.ShowActionFailedToast
         }
 

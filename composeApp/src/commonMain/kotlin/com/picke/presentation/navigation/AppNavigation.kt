@@ -118,6 +118,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToClassEdit = { classId ->
                 navController.navigate(AppRoute.ClassEdit(classId))
             },
+            onNavigateToClassMember = { classId ->
+                navController.navigate(AppRoute.ClassMember(classId))
+            },
             onNavigateToClassPreVote = { classId ->
                 navController.navigate(AppRoute.ClassPreVote(classId))
             },
@@ -132,9 +135,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             },
             onNavigateToClassVoteResult = { classId ->
                 navController.navigate(AppRoute.ClassVoteResult(classId))
-            },
-            onNavigateToClassMember = { classId ->
-                navController.navigate(AppRoute.ClassMember(classId))
             },
             onNavigateToClassShare = { classId ->
                 navController.navigate(AppRoute.ClassShare(classId))
