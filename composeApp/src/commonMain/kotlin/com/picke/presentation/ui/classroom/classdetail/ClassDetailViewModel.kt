@@ -75,6 +75,10 @@ class ClassDetailViewModel(
 
             ClassDetailUiAction.BattleClick -> startBattle(state)
 
+            ClassDetailUiAction.ResultClick -> {
+                sendEvent(ClassDetailUiEvent.NavigateToClassResult(classId))
+            }
+
             ClassDetailUiAction.ManageShareCodeClick -> {
                 sendEvent(ClassDetailUiEvent.NavigateToClassShare(classId))
             }

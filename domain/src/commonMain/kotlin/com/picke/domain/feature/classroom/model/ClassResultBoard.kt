@@ -5,7 +5,7 @@ data class ClassResultBoard(
     val myRole: String,
     val closeAt: String,
     val closed: Boolean,
-    val viewableUntil: String,
+    val viewableUntil: String?,
     val statsBasis: String,
     val cutoffAt: String?,
     val stats: ClassResultStatsBoard,
@@ -20,16 +20,32 @@ data class ClassResultStatsBoard(
     val commentWriterCount: Int,
     val commentRate: Double,
     val postVoteCount: Int,
-    val options: List<ClassResultOptionBoard>
+    val midVoteEnabled: Boolean,
+    val midVoteCount: Int,
+    val options: List<ClassResultOptionBoard>,
+    val midVoteCheckpoints: List<ClassResultCheckpointBoard>
 )
 
 data class ClassResultOptionBoard(
     val optionId: Long,
     val title: String,
-    val stance: String,
+    val stance: String?,
     val preVoteCount: Int,
     val postVoteCount: Int,
     val postVoteRatio: Double
+)
+
+data class ClassResultCheckpointBoard(
+    val checkpointId: Long,
+    val voteCount: Int,
+    val options: List<ClassResultCheckpointOptionBoard>
+)
+
+data class ClassResultCheckpointOptionBoard(
+    val optionId: Long,
+    val label: String,
+    val voteCount: Int,
+    val ratio: Double
 )
 
 data class ClassResultMyReportBoard(
@@ -90,6 +106,7 @@ data class ClassResultInsightBoard(
     val coverage: String?,
     val excludedCount: Int,
     val evidence: List<ClassResultInsightEvidenceBoard>,
+    val highlights: List<ClassResultInsightEvidenceBoard>,
     val bestComment: String?,
     val mostDebatedComment: String?
 )
@@ -98,7 +115,7 @@ data class ClassResultInsightEvidenceBoard(
     val sourceType: String,
     val id: Long,
     val optionId: Long,
-    val stance: String,
+    val stance: String?,
     val content: String,
     val createdAt: String
 )

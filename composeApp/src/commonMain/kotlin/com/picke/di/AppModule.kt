@@ -44,6 +44,8 @@ import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultInsightUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
 import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
@@ -110,6 +112,7 @@ import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
+import com.picke.presentation.ui.classroom.classresult.ClassResultViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
 import com.picke.presentation.ui.classroom.classvote.ClassVoteViewModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
@@ -231,6 +234,8 @@ private val useCaseModule = module {
     factory { StartClassDebateUseCase(get()) }
     factory { SubmitClassDebateReplyUseCase(get()) }
     factory { RetryClassDebateUseCase(get()) }
+    factory { GetClassResultUseCase(get()) }
+    factory { GetClassResultInsightUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -411,6 +416,15 @@ private val presentationModule = module {
             startClassDebateUseCase = get(),
             submitClassDebateReplyUseCase = get(),
             retryClassDebateUseCase = get()
+        )
+    }
+    viewModel {
+        ClassResultViewModel(
+            savedStateHandle = get(),
+            getClassResultUseCase = get(),
+            getClassResultInsightUseCase = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get()
         )
     }
     viewModel { (classVoteType: ClassVoteType) ->

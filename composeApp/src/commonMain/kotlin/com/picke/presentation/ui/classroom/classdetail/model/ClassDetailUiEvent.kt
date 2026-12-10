@@ -21,6 +21,8 @@ sealed interface ClassDetailUiEvent {
 
     data class NavigateToClassVoteResult(val classId: Long) : ClassDetailUiEvent
 
+    data class NavigateToClassResult(val classId: Long) : ClassDetailUiEvent
+
     data class NavigateToClassShare(val classId: Long) : ClassDetailUiEvent
 
     data object ShowLoadFailedToast : ClassDetailUiEvent

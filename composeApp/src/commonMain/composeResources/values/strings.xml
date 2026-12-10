@@ -534,6 +534,27 @@
     <string name="class_debate_final_vote_dialog_message">최종투표하고 투표 결과를 보시겠습니까?</string>
     <string name="class_debate_final_vote_dialog_confirm">다시 들어볼래요</string>
 
+    <!-- 클래스 결과 -->
+    <string name="class_result_expired_toast">결과 열람 기간이 끝났어요.</string>
+    <string name="class_result_ai_insight">AI 인사이트</string>
+    <string name="class_result_ai_before_close">%1$s 이후 AI 피드백이 제공돼요</string>
+    <string name="class_result_insight_failed">AI 요약을 준비하지 못했어요</string>
+    <string name="class_result_participation">클래스 참여 현황</string>
+    <string name="class_result_battle_rate">배틀 참여율</string>
+    <string name="class_result_battle_members">참여한 멤버</string>
+    <string name="class_result_comment_rate">댓글 작성율</string>
+    <string name="class_result_comment_members">댓글을 남긴 멤버</string>
+    <string name="class_result_rate">%1$s%</string>
+    <string name="class_result_member_ratio">%1$d / %2$d명</string>
+    <string name="class_result_no_participation">아직 참여 없음</string>
+    <string name="class_result_stance">입장 분포</string>
+    <string name="class_result_people_count">%1$d명</string>
+    <string name="class_result_total_label">총 참여</string>
+    <string name="class_result_opinions">주요 의견</string>
+    <string name="class_result_best_comment">BEST 댓글</string>
+    <string name="class_result_most_debated_comment">가장 논쟁이 활발했던 댓글</string>
+    <string name="class_result_quote">“%1$s”</string>
+
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>
     <string name="setting_menu_terms">서비스 약관</string>

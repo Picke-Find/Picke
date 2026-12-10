@@ -262,14 +262,21 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> = apiCall {
+        classroomApi.getClassResult(classId)
+            .toResult("클래스 결과를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun getClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
         TODO(CLASSROOM_NOT_MIGRATED)
 
     override suspend fun getClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.getClassResultInsight(classId)
+                .toResult("클래스 AI 인사이트를 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getClassResultMyActivity(
         classId: Long,

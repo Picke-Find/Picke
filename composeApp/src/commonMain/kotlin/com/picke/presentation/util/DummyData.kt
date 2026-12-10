@@ -9,6 +9,10 @@ import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageU
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassReportState
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultInsightUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultStanceUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultSummaryUiModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
@@ -723,5 +727,22 @@ object DummyData {
             "사진은 그래도 사람이 직접 순간을 골랐습니다.",
             "AI의 그림에서 사람이 고른 것은 결과뿐이라면, 그 과정 없이도 예술이라 할 수 있을까요?"
         )
+    )
+
+    val dummyClassResultSummary = ClassResultSummaryUiModel(
+        memberCount = 32,
+        participatedCount = 28,
+        commentedCount = 24,
+        stances = listOf(
+            ClassResultStanceUiModel(label = "낮춰야 한다", count = 18),
+            ClassResultStanceUiModel(label = "교정이 우선이다", count = 10)
+        )
+    )
+
+    val dummyClassResultInsight = ClassResultInsightUiModel(
+        state = ClassReportState.SUCCEEDED,
+        insightText = "처음에는 처벌을 강화해야 한다는 의견이 많았지만, 대화 후에는 교정과 보호를 함께 봐야 한다는 의견이 늘어났어요.",
+        bestComment = "처벌만 강화하면 아이들이 다시 사회로 돌아올 길이 더 좁아진다고 생각해요.",
+        mostDebatedComment = "피해자의 고통을 생각하면 나이와 상관없이 책임을 지게 해야 한다고 생각해요."
     )
 }
