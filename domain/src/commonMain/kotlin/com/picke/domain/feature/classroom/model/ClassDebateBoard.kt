@@ -27,7 +27,7 @@ data class ClassDebateSideBoard(
     val optionId: Long,
     val position: String,
     val title: String,
-    val stance: String
+    val stance: String?
 )
 
 data class ClassDebateMessageBoard(

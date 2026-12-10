@@ -8,6 +8,7 @@ import com.picke.presentation.navigation.BottomNavItem
 import com.picke.presentation.navigation.TabScreen
 import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewScreen
 import com.picke.presentation.ui.classroom.classcreate.ClassCreateScreen
+import com.picke.presentation.ui.classroom.classdebate.ClassDebateScreen
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.classedit.ClassEditScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
@@ -31,6 +32,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
+    onNavigateToClassPostVoteAfterDebate: (Long) -> Unit,
     onNavigateToClassPerspectiveAfterVote: (battleId: Long, classId: Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
@@ -114,6 +116,13 @@ fun NavGraphBuilder.classGraph(
         ClassShareScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToMyClass = dropUnlessResumed { onNavigateToMyClassAfterShare() }
+        )
+    }
+
+    composable<AppRoute.ClassDebate> {
+        ClassDebateScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToClassPostVote = onNavigateToClassPostVoteAfterDebate
         )
     }
 

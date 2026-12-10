@@ -41,6 +41,7 @@ import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleRecommendationsUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
@@ -51,7 +52,10 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassJoinUseCase
 import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.StartClassDebateUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassDebateReplyUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassMidVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
@@ -100,6 +104,7 @@ import com.picke.presentation.ui.classroom.ClassChangeBus
 import com.picke.presentation.ui.classroom.ClassViewModel
 import com.picke.presentation.ui.classroom.classbattlepreview.ClassBattlePreviewViewModel
 import com.picke.presentation.ui.classroom.classcreate.ClassCreateViewModel
+import com.picke.presentation.ui.classroom.classdebate.ClassDebateViewModel
 import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
@@ -219,6 +224,10 @@ private val useCaseModule = module {
     factory { SubmitClassPostVoteUseCase(get()) }
     factory { CompleteClassTtsUseCase(get()) }
     factory { SubmitClassMidVoteUseCase(get()) }
+    factory { GetClassDebateUseCase(get()) }
+    factory { StartClassDebateUseCase(get()) }
+    factory { SubmitClassDebateReplyUseCase(get()) }
+    factory { RetryClassDebateUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -389,6 +398,16 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get()
+        )
+    }
+    viewModel {
+        ClassDebateViewModel(
+            savedStateHandle = get(),
+            getClassBattleUseCase = get(),
+            getClassDebateUseCase = get(),
+            startClassDebateUseCase = get(),
+            submitClassDebateReplyUseCase = get(),
+            retryClassDebateUseCase = get()
         )
     }
     viewModel {

@@ -6,6 +6,7 @@ import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.model.ClassCreateRequestDto
+import com.picke.data.feature.classroom.model.ClassDebateReplyRequestDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassMidVoteRequestDto
@@ -225,21 +226,39 @@ internal class ClassroomRepositoryImpl(
             .toUnitResult("중간 투표를 하지 못했습니다.")
     }
 
-    override suspend fun getClassDebate(classId: Long): Result<ClassDebateBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassDebate(classId: Long): Result<ClassDebateBoard> = apiCall {
+        classroomApi.getClassDebate(classId)
+            .toResult("AI 토론을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun startClassDebate(classId: Long): Result<ClassDebateBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun startClassDebate(classId: Long): Result<ClassDebateBoard> = apiCall {
+        classroomApi.startClassDebate(classId)
+            .toResult("AI 토론을 시작하지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun submitClassDebateReply(
         classId: Long,
         roundIndex: Int,
         content: String,
         requestKey: String
-    ): Result<ClassDebateBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassDebateBoard> = apiCall {
+        val request = ClassDebateReplyRequestDto(
+            roundIndex = roundIndex,
+            content = content,
+            requestKey = requestKey
+        )
+        classroomApi.submitClassDebateReply(classId, request)
+            .toResult("AI 토론 반박을 보내지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
-    override suspend fun retryClassDebate(classId: Long): Result<ClassDebateBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun retryClassDebate(classId: Long): Result<ClassDebateBoard> = apiCall {
+        classroomApi.retryClassDebate(classId)
+            .toResult("AI 토론 주장을 다시 만들지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> =
         TODO(CLASSROOM_NOT_MIGRATED)

@@ -4,6 +4,8 @@ import com.picke.data.common.model.BaseResponse
 import com.picke.data.feature.classroom.model.ClassBattleDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassBattleRecommendationResponseDto
 import com.picke.data.feature.classroom.model.ClassCreateRequestDto
+import com.picke.data.feature.classroom.model.ClassDebateReplyRequestDto
+import com.picke.data.feature.classroom.model.ClassDebateResponseDto
 import com.picke.data.feature.classroom.model.ClassDetailResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
@@ -165,4 +167,22 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun getClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.get("api/v1/classes/$classId/battle/debate").body()
+
+    suspend fun startClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate").body()
+
+    suspend fun submitClassDebateReply(
+        classId: Long,
+        request: ClassDebateReplyRequestDto
+    ): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate/replies") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun retryClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/debate/retry").body()
 }

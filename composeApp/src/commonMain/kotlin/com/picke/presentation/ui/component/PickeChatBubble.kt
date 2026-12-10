@@ -34,6 +34,7 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import org.jetbrains.compose.resources.DrawableResource
 
 private object PickeChatBubbleDimens {
     val bubbleMaxWidth = 272.dp
@@ -56,6 +57,7 @@ fun PickeChatBubble(
     showAvatarAndName: Boolean,
     modifier: Modifier = Modifier,
     avatarKind: ProfileImageKind = ProfileImageKind.PHILOSOPHER,
+    defaultAvatarRes: DrawableResource? = null,
     isPlaying: Boolean = false,
     isDimmed: Boolean = false,
     nameBadge: String? = null,
@@ -86,6 +88,7 @@ fun PickeChatBubble(
             PickeChatBubbleAvatar(
                 avatarUrl = avatarUrl,
                 kind = avatarKind,
+                defaultImageRes = defaultAvatarRes,
                 isVisible = showAvatarAndName
             )
         }
@@ -147,6 +150,7 @@ fun PickeChatBubble(
             PickeChatBubbleAvatar(
                 avatarUrl = avatarUrl,
                 kind = avatarKind,
+                defaultImageRes = defaultAvatarRes,
                 isVisible = showAvatarAndName
             )
         }
@@ -157,6 +161,7 @@ fun PickeChatBubble(
 private fun PickeChatBubbleAvatar(
     avatarUrl: String?,
     kind: ProfileImageKind,
+    defaultImageRes: DrawableResource?,
     isVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -171,7 +176,8 @@ private fun PickeChatBubbleAvatar(
             imageUrl = avatarUrl,
             size = size,
             modifier = modifier,
-            kind = kind
+            kind = kind,
+            defaultImageRes = defaultImageRes
         )
     } else {
         Spacer(modifier = modifier.width(size))
