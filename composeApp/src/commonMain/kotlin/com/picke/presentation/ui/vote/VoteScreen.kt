@@ -123,6 +123,7 @@ fun VoteContent(
 
     val style = voteScreenStyle(uiState.voteType, classInfo)
     val battleDetail = uiState.battleDetail
+    val isSubmitEnabled = !style.isOptionVisible || uiState.isSubmitEnabled
 
     LaunchedEffect(uiState.isInstagramCaptureRequested) {
         if (uiState.isInstagramCaptureRequested) {
@@ -136,12 +137,12 @@ fun VoteContent(
 
         Box(modifier = modifier.fillMaxSize()) {
             if (battleDetail != null) {
-                VoteBody(
+                VoteBodySection(
                     battleDetail = battleDetail,
                     style = style,
                     captureLayer = captureLayer,
                     selectedOptionId = uiState.selectedOptionId,
-                    isSubmitEnabled = uiState.isSubmitEnabled,
+                    isSubmitEnabled = isSubmitEnabled,
                     onOptionSelect = { optionId -> onAction(VoteUiAction.OptionSelect(optionId)) },
                     onSubmitClick = { onAction(VoteUiAction.SubmitClick) },
                     modifier = Modifier.fillMaxSize()
@@ -224,7 +225,7 @@ private fun VoteNotFoundSection(
 }
 
 @Composable
-private fun VoteBody(
+private fun VoteBodySection(
     battleDetail: BattleDetailUiModel,
     style: VoteScreenStyle,
     captureLayer: GraphicsLayer,
@@ -252,13 +253,15 @@ private fun VoteBody(
                     .weight(1f)
             )
 
-            Spacer(modifier = Modifier.height(SpacingTokens.s40))
-            VoteOptionSection(
-                options = battleDetail.options,
-                selectedOptionId = selectedOptionId,
-                isOptionImageVisible = style.isOptionImageVisible,
-                onOptionSelect = onOptionSelect
-            )
+            if (style.isOptionVisible) {
+                Spacer(modifier = Modifier.height(SpacingTokens.s40))
+                VoteOptionSection(
+                    options = battleDetail.options,
+                    selectedOptionId = selectedOptionId,
+                    isOptionImageVisible = style.isOptionImageVisible,
+                    onOptionSelect = onOptionSelect
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(SpacingTokens.s20))
@@ -409,7 +412,7 @@ private fun VoteOptionSection(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "사전 투표", showBackground = true)
 @Composable
 private fun VoteContentPreview() {
     PickeTheme {
@@ -446,6 +449,17 @@ private fun VoteContentNotFoundPreview() {
     PickeTheme {
         VoteContent(
             uiState = VoteUiState(voteType = VoteType.POST, isLoading = false),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "불러오는 중", showBackground = true)
+@Composable
+private fun VoteContentLoadingPreview() {
+    PickeTheme {
+        VoteContent(
+            uiState = VoteUiState(voteType = VoteType.PRE),
             onAction = {}
         )
     }

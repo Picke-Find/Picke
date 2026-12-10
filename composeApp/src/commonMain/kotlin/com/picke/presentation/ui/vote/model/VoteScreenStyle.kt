@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.resources.Res
+import com.picke.resources.class_detail_view_result
 import com.picke.resources.postvote
 import com.picke.resources.prevote
 import com.picke.resources.vote_post_description
@@ -21,6 +22,7 @@ internal data class VoteScreenStyle(
     val topBarTitle: String? = null,
     val isShareVisible: Boolean = true,
     val isOptionImageVisible: Boolean = true,
+    val isOptionVisible: Boolean = true,
     val deadlineText: String? = null
 )
 
@@ -32,11 +34,19 @@ internal fun voteScreenStyle(
     val style = voteTypeStyle(voteType)
     if (classInfo == null) return style
 
+    val submitText = if (classInfo.isResultView) {
+        Res.string.class_detail_view_result
+    } else {
+        style.submitText
+    }
+
     return style.copy(
+        submitText = submitText,
         fixedDescription = null,
         topBarTitle = classInfo.className,
         isShareVisible = false,
         isOptionImageVisible = !classInfo.isAiBattle,
+        isOptionVisible = !classInfo.isResultView,
         deadlineText = classInfo.deadlineText
     )
 }

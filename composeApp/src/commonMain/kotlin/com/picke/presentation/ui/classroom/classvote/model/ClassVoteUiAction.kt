@@ -11,4 +11,6 @@ sealed interface ClassVoteUiAction {
     data class OptionSelect(val optionId: Long) : StateOnly
 
     data object SubmitClick : ClassVoteUiAction
+
+    data object ResultClick : SideEffectOnly
 }

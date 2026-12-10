@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiAction
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiEvent
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
@@ -15,7 +16,6 @@ import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.vote.VoteContent
 import com.picke.presentation.ui.vote.model.VoteClassInfoUiModel
-import com.picke.presentation.ui.vote.model.VoteType
 import com.picke.presentation.ui.vote.model.VoteUiAction
 import com.picke.presentation.ui.vote.model.VoteUiState
 import com.picke.presentation.util.DummyData
@@ -30,13 +30,13 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun ClassVoteScreen(
-    voteType: VoteType,
+    classVoteType: ClassVoteType,
     onNavigateBack: () -> Unit,
     onNavigateToScenario: (battleId: Long, classId: Long) -> Unit,
     onNavigateToClassDebate: (Long) -> Unit,
     onNavigateToPerspective: (battleId: Long, classId: Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ClassVoteViewModel = koinViewModel(parameters = { parametersOf(voteType) })
+    viewModel: ClassVoteViewModel = koinViewModel(parameters = { parametersOf(classVoteType) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -85,15 +85,17 @@ private fun ClassVoteContent(
     } else {
         null
     }
+    val isResultView = uiState.classVoteType == ClassVoteType.RESULT
     val classInfo = classVote?.let {
         VoteClassInfoUiModel(
             className = it.className,
             deadlineText = deadlineUntilText,
-            isAiBattle = it.isAiBattle
+            isAiBattle = it.isAiBattle,
+            isResultView = isResultView
         )
     }
     val voteUiState = VoteUiState(
-        voteType = uiState.voteType,
+        voteType = uiState.classVoteType.voteType,
         isLoading = uiState.isLoading,
         isRequesting = uiState.isRequesting,
         battleDetail = classVote?.battleDetail,
@@ -108,7 +110,14 @@ private fun ClassVoteContent(
 
                 is VoteUiAction.OptionSelect -> onAction(ClassVoteUiAction.OptionSelect(action.optionId))
 
-                VoteUiAction.SubmitClick -> onAction(ClassVoteUiAction.SubmitClick)
+                VoteUiAction.SubmitClick -> {
+                    val submitAction = if (isResultView) {
+                        ClassVoteUiAction.ResultClick
+                    } else {
+                        ClassVoteUiAction.SubmitClick
+                    }
+                    onAction(submitAction)
+                }
 
                 VoteUiAction.ShareClick,
                 is VoteUiAction.ShareChannelClick,
@@ -129,7 +138,7 @@ private fun ClassVoteContentPreVotePreview() {
     PickeTheme {
         ClassVoteContent(
             uiState = ClassVoteUiState(
-                voteType = VoteType.PRE,
+                classVoteType = ClassVoteType.PRE,
                 isLoading = false,
                 classVote = ClassVoteUiModel(
                     battleId = 1L,
@@ -150,7 +159,7 @@ private fun ClassVoteContentPreview() {
     PickeTheme {
         ClassVoteContent(
             uiState = ClassVoteUiState(
-                voteType = VoteType.POST,
+                classVoteType = ClassVoteType.POST,
                 isLoading = false,
                 classVote = ClassVoteUiModel(
                     battleId = 1L,
@@ -171,7 +180,7 @@ private fun ClassVoteContentAiBattlePreview() {
     PickeTheme {
         ClassVoteContent(
             uiState = ClassVoteUiState(
-                voteType = VoteType.POST,
+                classVoteType = ClassVoteType.POST,
                 isLoading = false,
                 classVote = ClassVoteUiModel(
                     battleId = 1L,
@@ -181,6 +190,27 @@ private fun ClassVoteContentAiBattlePreview() {
                     battleDetail = DummyData.dummyBattleDetail
                 ),
                 selectedOptionId = DummyData.dummyBattleDetail.options.first().optionId
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "결과 보기", showBackground = true)
+@Composable
+private fun ClassVoteContentResultPreview() {
+    PickeTheme {
+        ClassVoteContent(
+            uiState = ClassVoteUiState(
+                classVoteType = ClassVoteType.RESULT,
+                isLoading = false,
+                classVote = ClassVoteUiModel(
+                    battleId = 1L,
+                    className = "1학년 3반 사회 토론",
+                    deadline = DummyData.dummyClassDeadline,
+                    isAiBattle = true,
+                    battleDetail = DummyData.dummyBattleDetail
+                )
             ),
             onAction = {}
         )
