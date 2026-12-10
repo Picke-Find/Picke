@@ -202,4 +202,7 @@ internal class ClassroomApi(
 
     suspend fun getClassResultInsight(classId: Long): BaseResponse<ClassResultInsightResponseDto> =
         httpClient.get("api/v1/classes/$classId/result/insight").body()
+
+    suspend fun retryClassResultInsight(classId: Long): BaseResponse<ClassResultInsightResponseDto> =
+        httpClient.post("api/v1/classes/$classId/result/insight/retry").body()
 }

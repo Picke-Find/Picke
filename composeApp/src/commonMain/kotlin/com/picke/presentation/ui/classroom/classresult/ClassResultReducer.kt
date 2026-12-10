@@ -1,10 +1,22 @@
 package com.picke.presentation.ui.classroom.classresult
 
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultMutation
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultUiAction
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultUiState
 
-internal fun reduce(state: ClassResultUiState, mutation: ClassResultMutation): ClassResultUiState =
-    when (mutation) {
+internal fun reduce(state: ClassResultUiState, action: ClassResultUiAction): ClassResultUiState =
+    when (action) {
+        is ClassResultUiAction.SideEffectOnly -> state
+
+        ClassResultUiAction.InsightRetryClick -> {
+            if (state.isInsightRetryEnabled) state.copy(isRequesting = true) else state
+        }
+    }
+
+internal fun reduce(state: ClassResultUiState, mutation: ClassResultMutation): ClassResultUiState {
+    val reduced = when (mutation) {
+        ClassResultMutation.RequestFailed -> state
+
         is ClassResultMutation.ClassResultLoaded -> state.copy(
             isLoading = false,
             className = mutation.className,
@@ -18,4 +30,8 @@ internal fun reduce(state: ClassResultUiState, mutation: ClassResultMutation): C
         )
 
         ClassResultMutation.ClassResultLoadFailed -> state.copy(isLoading = false)
+
+        is ClassResultMutation.InsightRetried -> state.copy(insight = mutation.insight)
     }
+    return if (mutation is ClassResultMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}

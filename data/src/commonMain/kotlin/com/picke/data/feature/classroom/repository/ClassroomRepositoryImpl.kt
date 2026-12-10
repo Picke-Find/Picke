@@ -284,7 +284,11 @@ internal class ClassroomRepositoryImpl(
     ): Result<ClassResultMyActivityBoard> = TODO(CLASSROOM_NOT_MIGRATED)
 
     override suspend fun retryClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.retryClassResultInsight(classId)
+                .toResult("클래스 AI 인사이트를 다시 만들지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun retryClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
         TODO(CLASSROOM_NOT_MIGRATED)

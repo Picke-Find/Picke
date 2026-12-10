@@ -44,6 +44,7 @@ import com.picke.resources.class_result_participation
 import com.picke.resources.class_result_stance
 import com.picke.resources.my_class_status_ended
 import com.picke.resources.my_class_status_in_progress
+import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -68,6 +69,8 @@ fun ClassResultScreen(
                 ClassResultUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
                 ClassResultUiEvent.ShowResultExpiredToast -> toastState.show(getString(Res.string.class_result_expired_toast))
+
+                ClassResultUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
             }
         }
     }
@@ -124,7 +127,9 @@ private fun ClassResultContent(
                             ClassResultSummarySection(
                                 summary = summary,
                                 insight = uiState.insight,
-                                deadline = uiState.deadline
+                                deadline = uiState.deadline,
+                                isInsightRetryVisible = uiState.isInsightRetryEnabled,
+                                onInsightRetryClick = { onAction(ClassResultUiAction.InsightRetryClick) }
                             )
                         }
                     }
@@ -196,6 +201,8 @@ private fun ClassResultSummarySection(
     summary: ClassResultSummaryUiModel,
     insight: ClassResultInsightUiModel?,
     deadline: LocalDateTime?,
+    isInsightRetryVisible: Boolean,
+    onInsightRetryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val titleStyle = PickeTheme.typography.bodySmSemiBold
@@ -214,7 +221,9 @@ private fun ClassResultSummarySection(
         insight?.let {
             ClassResultAiInsightCard(
                 insight = it,
-                deadline = deadline
+                deadline = deadline,
+                isRetryVisible = isInsightRetryVisible,
+                onRetryClick = onInsightRetryClick
             )
         }
 

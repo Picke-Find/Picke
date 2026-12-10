@@ -9,6 +9,7 @@ import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassResultInsightUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassResultUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassResultInsightUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultMutation
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultUiAction
@@ -33,7 +34,8 @@ class ClassResultViewModel(
     private val getClassResultUseCase: GetClassResultUseCase,
     private val getClassResultInsightUseCase: GetClassResultInsightUseCase,
     private val getClassDetailUseCase: GetClassDetailUseCase,
-    private val getClassBattleUseCase: GetClassBattleUseCase
+    private val getClassBattleUseCase: GetClassBattleUseCase,
+    private val retryClassResultInsightUseCase: RetryClassResultInsightUseCase
 ) : ViewModel() {
 
     private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassResult>().classId
@@ -49,8 +51,16 @@ class ClassResultViewModel(
     }
 
     fun onAction(action: ClassResultUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: ClassResultUiState, action: ClassResultUiAction) {
         when (action) {
             ClassResultUiAction.BackClick -> sendEvent(ClassResultUiEvent.NavigateBack)
+
+            ClassResultUiAction.InsightRetryClick -> retryInsight(state)
         }
     }
 
@@ -96,6 +106,22 @@ class ClassResultViewModel(
                 insight = insight?.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun retryInsight(state: ClassResultUiState) {
+        if (!state.isInsightRetryEnabled) return
+
+        viewModelScope.launch {
+            retryClassResultInsightUseCase(classId)
+                .onSuccess { insight ->
+                    val mutation = ClassResultMutation.InsightRetried(insight.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassResultMutation.RequestFailed) }
+                    sendEvent(ClassResultUiEvent.ShowActionFailedToast)
+                }
         }
     }
 

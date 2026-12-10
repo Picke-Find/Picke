@@ -55,6 +55,7 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.RetryClassDebateUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassResultInsightUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
 import com.picke.domain.feature.classroom.usecase.StartClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassDebateReplyUseCase
@@ -236,6 +237,7 @@ private val useCaseModule = module {
     factory { RetryClassDebateUseCase(get()) }
     factory { GetClassResultUseCase(get()) }
     factory { GetClassResultInsightUseCase(get()) }
+    factory { RetryClassResultInsightUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -424,7 +426,8 @@ private val presentationModule = module {
             getClassResultUseCase = get(),
             getClassResultInsightUseCase = get(),
             getClassDetailUseCase = get(),
-            getClassBattleUseCase = get()
+            getClassBattleUseCase = get(),
+            retryClassResultInsightUseCase = get()
         )
     }
     viewModel { (classVoteType: ClassVoteType) ->

@@ -7,4 +7,6 @@ sealed interface ClassResultUiEvent {
     data object ShowLoadFailedToast : ClassResultUiEvent
 
     data object ShowResultExpiredToast : ClassResultUiEvent
+
+    data object ShowActionFailedToast : ClassResultUiEvent
 }

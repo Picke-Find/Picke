@@ -11,5 +11,9 @@ data class ClassResultUiState(
     val deadline: LocalDateTime? = null,
     val hasSummaryTab: Boolean = false,
     val summary: ClassResultSummaryUiModel? = null,
-    val insight: ClassResultInsightUiModel? = null
-)
+    val insight: ClassResultInsightUiModel? = null,
+    val isRequesting: Boolean = false
+) {
+    internal val isInsightRetryEnabled: Boolean
+        get() = insight?.isRetryVisible == true && !isRequesting
+}

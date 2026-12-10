@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.picke.presentation.ui.classroom.classresult.model.ClassReportState
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultInsightUiModel
+import com.picke.presentation.ui.classroom.component.ClassRetryChip
 import com.picke.presentation.ui.classroom.component.rememberClassDeadlineText
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
@@ -31,6 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ClassResultAiInsightCard(
     insight: ClassResultInsightUiModel,
     deadline: LocalDateTime?,
+    isRetryVisible: Boolean,
+    onRetryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val deadlineText = rememberClassDeadlineText(deadline)
@@ -59,6 +62,10 @@ fun ClassResultAiInsightCard(
             color = PickeTheme.colors.textPrimary,
             style = PickeTheme.typography.captionLgRegular
         )
+
+        if (isRetryVisible) {
+            ClassRetryChip(onClick = onRetryClick)
+        }
     }
 }
 
@@ -102,12 +109,17 @@ private fun ClassResultAiInsightCardFailedPreview() {
 
 @Composable
 private fun ClassResultAiInsightCardStatePreview(state: ClassReportState) {
-    val insight = DummyData.dummyClassResultInsight.copy(state = state)
+    val insight = DummyData.dummyClassResultInsight.copy(
+        state = state,
+        isRetryable = state == ClassReportState.FAILED
+    )
 
     PickeTheme {
         ClassResultAiInsightCard(
             insight = insight,
-            deadline = DummyData.dummyClassDeadline
+            deadline = DummyData.dummyClassDeadline,
+            isRetryVisible = insight.isRetryVisible,
+            onRetryClick = {}
         )
     }
 }
