@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import com.picke.domain.common.model.BattleTarget
+import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.DeletePerspectiveUseCase
 import com.picke.domain.feature.perspective.usecase.GetMyPerspectivesUseCase
@@ -22,6 +23,7 @@ import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
+import com.picke.presentation.ui.classroom.model.ClassBattleType
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveChange
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
@@ -47,6 +49,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PerspectiveViewModel(
+    isClassBattle: Boolean,
     savedStateHandle: SavedStateHandle,
     private val loadPerspectivesUseCase: LoadPerspectivesUseCase,
     private val getMyPerspectivesUseCase: GetMyPerspectivesUseCase,
@@ -57,13 +60,17 @@ class PerspectiveViewModel(
     private val reportPerspectiveUseCase: ReportPerspectiveUseCase,
     private val getVoteStatsUseCase: GetVoteStatsUseCase,
     private val getMyVoteHistoryUseCase: GetMyVoteHistoryUseCase,
+    private val getClassDetailUseCase: GetClassDetailUseCase,
     private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
-    private val battleId: Long = savedStateHandle.toRoute<AppRoute.Perspective>().battleId
-    private val target: BattleTarget = BattleTarget.General(battleId)
+    private val target: BattleTarget = if (isClassBattle) {
+        BattleTarget.Class(savedStateHandle.toRoute<AppRoute.ClassPerspective>().classId)
+    } else {
+        BattleTarget.General(savedStateHandle.toRoute<AppRoute.Perspective>().battleId)
+    }
 
-    private val _uiState = MutableStateFlow(PerspectiveUiState())
+    private val _uiState = MutableStateFlow(PerspectiveUiState(isClassBattle = isClassBattle))
     val uiState: StateFlow<PerspectiveUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<PerspectiveUiEvent>(Channel.BUFFERED)
@@ -144,9 +151,11 @@ class PerspectiveViewModel(
             val voteStatsDeferred = async { getVoteStatsUseCase(target) }
             val myVoteHistoryDeferred = async { getMyVoteHistoryUseCase(target) }
             val myPerspectivesDeferred = async { getMyPerspectivesUseCase(target) }
+            val isOptionImageVisibleDeferred = async { loadIsOptionImageVisible() }
             val voteStats = voteStatsDeferred.await().getOrNull()
             val myVoteHistory = myVoteHistoryDeferred.await().getOrNull()
             val myPerspectives = myPerspectivesDeferred.await().getOrNull()
+            val isOptionImageVisibleResult = isOptionImageVisibleDeferred.await()
 
             if (voteStats == null || myVoteHistory == null || myPerspectives == null) {
                 _uiState.update { reduce(it, PerspectiveMutation.BattleLoadFailed) }
@@ -161,9 +170,11 @@ class PerspectiveViewModel(
             )
             val mutation = PerspectiveMutation.BattleLoaded(
                 battle = battle,
+                isOptionImageVisible = isOptionImageVisibleResult.getOrDefault(true),
                 myPerspective = myPerspectives.firstOrNull()?.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
+            if (isOptionImageVisibleResult.isFailure) sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
         }
     }
 
@@ -179,6 +190,17 @@ class PerspectiveViewModel(
                 .onFailure { sendEvent(PerspectiveUiEvent.ShowLoadFailedToast) }
         }
     }
+
+    private suspend fun loadIsOptionImageVisible(): Result<Boolean> =
+        when (target) {
+            is BattleTarget.General -> Result.success(true)
+
+            is BattleTarget.Class -> {
+                getClassDetailUseCase(target.classId).map { classDetail ->
+                    !ClassBattleType.from(classDetail.battleType).isAiBattle
+                }
+            }
+        }
 
     private fun refresh(state: PerspectiveUiState) {
         if (!state.isRefreshEnabled) return

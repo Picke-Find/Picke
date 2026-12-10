@@ -34,6 +34,7 @@ import com.picke.presentation.ui.component.PickePullToRefreshBox
 import com.picke.presentation.ui.component.PickeSortFilterChip
 import com.picke.presentation.ui.component.PickeTabBar
 import com.picke.presentation.ui.component.PickeTopAppBar
+import com.picke.presentation.ui.component.PickeTopAppBarTextAction
 import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
@@ -70,12 +71,15 @@ import com.picke.resources.comment_report_success
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
+import com.picke.resources.ic_report
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
+import com.picke.resources.top_app_bar_report
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private const val STATS_OPTION_COUNT = 2
 private const val MAX_FIXED_TAB_COUNT = 3
@@ -89,7 +93,8 @@ fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
     onNavigateToComment: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PerspectiveViewModel = koinViewModel()
+    isClassBattle: Boolean = false,
+    viewModel: PerspectiveViewModel = koinViewModel(parameters = { parametersOf(isClassBattle) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val perspectives = viewModel.perspectives.collectAsLazyPagingItems()
@@ -178,7 +183,16 @@ private fun PerspectiveContent(
                 backgroundColor = backgroundColor,
                 modifier = Modifier.statusBarsPadding(),
                 title = PickeTopAppBarTitle.Center(title),
-                onBackClick = { onAction(PerspectiveUiAction.BackClick) }
+                onBackClick = { onAction(PerspectiveUiAction.BackClick) },
+                actions = {
+                    if (uiState.isClassBattle) {
+                        PickeTopAppBarTextAction(
+                            icon = Res.drawable.ic_report,
+                            text = stringResource(Res.string.top_app_bar_report),
+                            onClick = {}
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -203,7 +217,10 @@ private fun PerspectiveContent(
                 uiState.isLoading -> PerspectiveSkeleton(modifier = Modifier.weight(1f))
 
                 battle != null -> {
-                    PerspectiveStatsSection(battle = battle)
+                    PerspectiveStatsSection(
+                        battle = battle,
+                        isOptionImageVisible = uiState.isOptionImageVisible
+                    )
 
                     PerspectiveFilterSection(
                         voteOptions = battle.voteOptions,
@@ -282,6 +299,7 @@ private fun PerspectiveContent(
 @Composable
 private fun PerspectiveStatsSection(
     battle: PerspectiveBattleUiModel,
+    isOptionImageVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
     if (battle.voteOptions.size < STATS_OPTION_COUNT) return
@@ -295,7 +313,7 @@ private fun PerspectiveStatsSection(
             .padding(horizontal = SpacingTokens.s16, vertical = SpacingTokens.s4),
         verticalAlignment = Alignment.Bottom
     ) {
-        PerspectiveStatsOption(option = leftOption)
+        PerspectiveStatsOption(option = leftOption, isImageVisible = isOptionImageVisible)
 
         Column(
             modifier = Modifier
@@ -307,7 +325,7 @@ private fun PerspectiveStatsSection(
             PerspectiveRatioBar(ratio = leftOption.ratio)
         }
 
-        PerspectiveStatsOption(option = rightOption)
+        PerspectiveStatsOption(option = rightOption, isImageVisible = isOptionImageVisible)
     }
 }
 
@@ -420,7 +438,7 @@ private fun PerspectiveListSection(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "일반 배틀", showBackground = true)
 @Composable
 private fun PerspectiveContentPreview() {
     PickeTheme {
@@ -435,6 +453,31 @@ private fun PerspectiveContentPreview() {
                     opinionChanged = true,
                     voteOptions = DummyData.dummyVoteOptions
                 )
+            ),
+            perspectives = perspectives,
+            inputFieldState = rememberTextFieldState(),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "클래스 커스텀 배틀", showBackground = true)
+@Composable
+private fun PerspectiveContentClassPreview() {
+    PickeTheme {
+        val perspectives = flowOf(PagingData.from(DummyData.dummyPerspectives))
+            .collectAsLazyPagingItems()
+
+        PerspectiveContent(
+            uiState = PerspectiveUiState(
+                isClassBattle = true,
+                isLoading = false,
+                battle = PerspectiveBattleUiModel(
+                    battleTitle = "원가 18만 원 명품은 사기다",
+                    opinionChanged = true,
+                    voteOptions = DummyData.dummyVoteOptions
+                ),
+                isOptionImageVisible = false
             ),
             perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),

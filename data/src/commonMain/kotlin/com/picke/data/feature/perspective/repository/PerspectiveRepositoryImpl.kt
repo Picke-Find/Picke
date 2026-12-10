@@ -42,7 +42,15 @@ internal class PerspectiveRepositoryImpl(
                 )
             }
 
-            is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+            is BattleTarget.Class -> {
+                perspectiveApi.getClassPerspectives(
+                    classId = target.classId,
+                    cursor = cursor,
+                    size = size,
+                    optionId = optionId,
+                    sort = sort
+                )
+            }
         }
         response
             .toResult("관점 목록을 불러오지 못했습니다.")
@@ -54,7 +62,7 @@ internal class PerspectiveRepositoryImpl(
             val response = when (target) {
                 is BattleTarget.General -> perspectiveApi.getMyPerspectives(target.battleId)
 
-                is BattleTarget.Class -> TODO(CLASS_PERSPECTIVE_NOT_MIGRATED)
+                is BattleTarget.Class -> perspectiveApi.getClassMyPerspectives(target.classId)
             }
             response
                 .toResult("내 관점을 불러오지 못했습니다.")

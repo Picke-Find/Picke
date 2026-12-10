@@ -14,6 +14,7 @@ import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
 import com.picke.presentation.ui.classroom.classmember.ClassMemberScreen
 import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
 import com.picke.presentation.ui.classroom.myclass.MyClassScreen
+import com.picke.presentation.ui.perspective.PerspectiveScreen
 
 fun NavGraphBuilder.classGraph(
     onNavigateBack: () -> Unit,
@@ -30,6 +31,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassMember: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
+    onNavigateToComment: (Long) -> Unit,
     onTabClick: (BottomNavItem) -> Unit
 ) {
     composable<AppRoute.Class> {
@@ -112,6 +114,14 @@ fun NavGraphBuilder.classGraph(
         ClassShareScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToMyClass = dropUnlessResumed { onNavigateToMyClassAfterShare() }
+        )
+    }
+
+    composable<AppRoute.ClassPerspective> {
+        PerspectiveScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToComment = onNavigateToComment,
+            isClassBattle = true
         )
     }
 }

@@ -8,6 +8,7 @@ internal sealed interface PerspectiveMutation {
 
     data class BattleLoaded(
         val battle: PerspectiveBattleUiModel,
+        val isOptionImageVisible: Boolean,
         val myPerspective: PerspectiveUiModel?
     ) : PerspectiveMutation
 

@@ -40,6 +40,7 @@
     <string name="top_app_bar_back">뒤로가기</string>
     <string name="top_app_bar_logo">Picke 로고</string>
     <string name="top_app_bar_share">공유하기</string>
+    <string name="top_app_bar_report">리포트</string>
 
     <!-- 약관 -->
     <string name="terms_sheet_title">픽케 약관 동의서</string>

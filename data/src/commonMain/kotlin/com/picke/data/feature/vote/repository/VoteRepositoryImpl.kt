@@ -10,8 +10,6 @@ import com.picke.domain.feature.vote.model.MyVoteBoard
 import com.picke.domain.feature.vote.model.VoteStatsBoard
 import com.picke.domain.feature.vote.repository.VoteRepository
 
-private const val CLASS_VOTE_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
-
 internal class VoteRepositoryImpl(
     private val voteApi: VoteApi
 ) : VoteRepository {
@@ -20,7 +18,7 @@ internal class VoteRepositoryImpl(
         val response = when (target) {
             is BattleTarget.General -> voteApi.getVoteStats(target.battleId)
 
-            is BattleTarget.Class -> TODO(CLASS_VOTE_NOT_MIGRATED)
+            is BattleTarget.Class -> voteApi.getClassVoteStats(target.classId)
         }
         response
             .toResult("투표 통계를 불러오지 못했습니다.")
@@ -31,7 +29,7 @@ internal class VoteRepositoryImpl(
         val response = when (target) {
             is BattleTarget.General -> voteApi.getMyVoteHistory(target.battleId)
 
-            is BattleTarget.Class -> TODO(CLASS_VOTE_NOT_MIGRATED)
+            is BattleTarget.Class -> voteApi.getClassMyVoteHistory(target.classId)
         }
         response
             .toResult("내 투표 내역을 불러오지 못했습니다.")

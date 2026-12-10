@@ -38,4 +38,10 @@ internal class VoteApi(
         contentType(ContentType.Application.Json)
         setBody(request)
     }.body()
+
+    suspend fun getClassVoteStats(classId: Long): BaseResponse<VoteStatsDto> =
+        httpClient.get("api/v1/classes/$classId/battle/vote-stats").body()
+
+    suspend fun getClassMyVoteHistory(classId: Long): BaseResponse<MyVoteResponseDto> =
+        httpClient.get("api/v1/classes/$classId/battle/votes/me").body()
 }

@@ -75,4 +75,23 @@ internal class PerspectiveApi(
 
     suspend fun reportPerspective(perspectiveId: Long): BaseResponse<String> =
         httpClient.post("api/v1/perspectives/$perspectiveId/reports").body()
+
+    suspend fun getClassPerspectives(
+        classId: Long,
+        cursor: String?,
+        size: Int,
+        optionId: Long?,
+        sort: String
+    ): BaseResponse<PerspectivePageDto> =
+        httpClient.get("api/v1/classes/$classId/battle/perspectives") {
+            parameter("cursor", cursor)
+            parameter("size", size)
+            parameter("optionId", optionId)
+            parameter("sort", sort)
+        }.body()
+
+    suspend fun getClassMyPerspectives(
+        classId: Long
+    ): BaseResponse<List<MyPerspectiveResponseDto>> =
+        httpClient.get("api/v1/classes/$classId/battle/perspectives/me").body()
 }
