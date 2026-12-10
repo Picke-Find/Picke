@@ -31,6 +31,11 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassDetail: (Long) -> Unit,
     onNavigateToClassEdit: (Long) -> Unit,
     onNavigateToClassMember: (Long) -> Unit,
+    onNavigateToClassPreVote: (Long) -> Unit,
+    onNavigateToScenario: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassDebate: (Long) -> Unit,
+    onNavigateToClassPostVote: (Long) -> Unit,
+    onNavigateToClassVoteResult: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
     onNavigateToScenarioAfterVote: (battleId: Long, classId: Long) -> Unit,
@@ -94,6 +99,11 @@ fun NavGraphBuilder.classGraph(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToClassEdit = onNavigateToClassEdit,
                 onNavigateToClassMember = onNavigateToClassMember,
+                onNavigateToClassPreVote = onNavigateToClassPreVote,
+                onNavigateToScenario = onNavigateToScenario,
+                onNavigateToClassDebate = onNavigateToClassDebate,
+                onNavigateToClassPostVote = onNavigateToClassPostVote,
+                onNavigateToClassVoteResult = onNavigateToClassVoteResult,
                 onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
             )

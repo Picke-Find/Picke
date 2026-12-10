@@ -10,6 +10,8 @@ internal fun reduce(state: ClassDetailUiState, action: ClassDetailUiAction): Cla
 
         ClassDetailUiAction.MoreClick -> state.copy(isManageSheetVisible = true)
 
+        ClassDetailUiAction.BattleClick -> if (state.isBattleClickEnabled) state.copy(isRequesting = true) else state
+
         ClassDetailUiAction.ManageEditClick -> state.copy(isManageSheetVisible = false)
 
         ClassDetailUiAction.ManageShareCodeClick -> state.copy(isManageSheetVisible = false)
@@ -48,6 +50,8 @@ internal fun reduce(state: ClassDetailUiState, mutation: ClassDetailMutation): C
         ClassDetailMutation.ClassDetailLoadFailed -> {
             state.copy(isLoading = false, classInfo = null, battle = null)
         }
+
+        ClassDetailMutation.BattleStepLoaded -> state
 
         ClassDetailMutation.MemberRemoved -> {
             val memberCount = (state.classInfo?.activeMemberCount ?: 0) - 1
