@@ -8,6 +8,7 @@ import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.model.ClassCreateRequestDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
+import com.picke.data.feature.classroom.model.ClassMidVoteRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTopicDraftRequestDto
 import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
@@ -218,7 +219,11 @@ internal class ClassroomRepositoryImpl(
         classId: Long,
         checkpointId: Long,
         optionId: Long
-    ): Result<Unit> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<Unit> = apiCall {
+        val request = ClassMidVoteRequestDto(checkpointId = checkpointId, optionId = optionId)
+        classroomApi.submitClassMidVote(classId, request)
+            .toUnitResult("중간 투표를 하지 못했습니다.")
+    }
 
     override suspend fun getClassDebate(classId: Long): Result<ClassDebateBoard> =
         TODO(CLASSROOM_NOT_MIGRATED)

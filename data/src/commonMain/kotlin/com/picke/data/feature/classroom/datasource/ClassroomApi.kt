@@ -9,6 +9,7 @@ import com.picke.data.feature.classroom.model.ClassJoinPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberResponseDto
+import com.picke.data.feature.classroom.model.ClassMidVoteRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -155,4 +156,13 @@ internal class ClassroomApi(
 
     suspend fun completeClassTts(classId: Long): BaseResponse<Unit> =
         httpClient.post("api/v1/classes/$classId/battle/votes/tts-complete").body()
+
+    suspend fun submitClassMidVote(
+        classId: Long,
+        request: ClassMidVoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/mid") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 }

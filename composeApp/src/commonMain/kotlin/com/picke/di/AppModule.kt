@@ -52,6 +52,7 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassMidVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
@@ -217,6 +218,7 @@ private val useCaseModule = module {
     factory { RegisterClassTicketUseCase(get()) }
     factory { SubmitClassPostVoteUseCase(get()) }
     factory { CompleteClassTtsUseCase(get()) }
+    factory { SubmitClassMidVoteUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -229,7 +231,8 @@ private val useCaseModule = module {
     factory { GetWeeklyAttendanceUseCase(get()) }
     factory { CheckAttendanceUseCase(get()) }
     factory { FetchTodayBattlesUseCase(get()) }
-    factory { ScenarioUseCases(fetchBattleScenarioUseCase = FetchBattleScenarioUseCase(get())) }
+    factory { FetchBattleScenarioUseCase(get()) }
+    factory { ScenarioUseCases(fetchBattleScenarioUseCase = get()) }
 }
 
 private val presentationModule = module {
@@ -433,7 +436,9 @@ private val presentationModule = module {
         ScenarioViewModel(
             audioPlayer = audioPlayer,
             savedStateHandle = get(),
-            scenarioUseCases = get(),
+            fetchBattleScenarioUseCase = get(),
+            getClassBattleUseCase = get(),
+            submitClassMidVoteUseCase = get(),
             completeClassTtsUseCase = get()
         )
     }

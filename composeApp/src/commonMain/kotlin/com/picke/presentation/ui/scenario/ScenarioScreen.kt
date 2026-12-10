@@ -277,7 +277,8 @@ private fun ScenarioScriptSection(
                 ScenarioOptionSelector(
                     options = uiState.interactiveOptions,
                     selectedOptionId = null,
-                    onOptionConfirm = onOptionConfirm
+                    onOptionConfirm = onOptionConfirm,
+                    isConfirmEnabled = uiState.isOptionConfirmEnabled
                 )
             }
         }

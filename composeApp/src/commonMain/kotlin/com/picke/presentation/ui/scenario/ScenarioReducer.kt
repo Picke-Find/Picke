@@ -2,6 +2,7 @@ package com.picke.presentation.ui.scenario
 
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioMutation
+import com.picke.presentation.ui.scenario.model.ScenarioOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioUiAction
 import com.picke.presentation.ui.scenario.model.ScenarioUiState
 
@@ -12,18 +13,12 @@ internal fun reduce(
     is ScenarioUiAction.SideEffectOnly -> state
 
     is ScenarioUiAction.OptionConfirm -> {
-        if (state.isOptionSelectorVisible) {
-            val pastChoice = ScenarioChoiceUiModel(
-                scriptIndex = state.pastScripts.size + state.scripts.lastIndex,
-                options = state.interactiveOptions,
-                selectedOptionId = action.option.optionId
-            )
-            state.copy(
-                pastChoices = state.pastChoices + pastChoice,
-                interactiveOptions = emptyList()
-            )
-        } else {
-            state
+        when {
+            !state.isOptionConfirmEnabled -> state
+
+            state.isMidVoteEnabled -> state.copy(isRequesting = true)
+
+            else -> state.withChoice(action.option)
         }
     }
 
@@ -56,7 +51,15 @@ internal fun reduce(
     val reduced = when (mutation) {
         ScenarioMutation.RequestFailed -> state
 
-        is ScenarioMutation.ScenarioLoaded -> state.copy(isLoading = false, title = mutation.title)
+        is ScenarioMutation.MidVoteSubmitted -> state.withChoice(mutation.option)
+
+        is ScenarioMutation.ScenarioLoaded -> {
+            state.copy(
+                isMidVoteEnabled = mutation.isMidVoteEnabled,
+                isLoading = false,
+                title = mutation.title
+            )
+        }
 
         ScenarioMutation.ScenarioLoadFailed -> state.copy(isLoading = false, title = null)
 
@@ -76,10 +79,7 @@ internal fun reduce(
         is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
 
         ScenarioMutation.ScenarioFinished -> {
-            state.copy(
-                isFinished = true,
-                isFinalVoteDialogVisible = true
-            )
+            state.copy(isFinished = true, isFinalVoteDialogVisible = true)
         }
 
         is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
@@ -95,4 +95,16 @@ internal fun reduce(
         }
     }
     return if (mutation is ScenarioMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+}
+
+private fun ScenarioUiState.withChoice(option: ScenarioOptionUiModel): ScenarioUiState {
+    val pastChoice = ScenarioChoiceUiModel(
+        scriptIndex = pastScripts.size + scripts.lastIndex,
+        options = interactiveOptions,
+        selectedOptionId = option.optionId
+    )
+    return copy(
+        pastChoices = pastChoices + pastChoice,
+        interactiveOptions = emptyList()
+    )
 }
