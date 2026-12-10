@@ -132,9 +132,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                 }
             },
-            onNavigateToComment = { perspectiveId ->
-                navController.navigate(AppRoute.Comment(perspectiveId))
-            },
             onTabClick = onTabClick
         )
 

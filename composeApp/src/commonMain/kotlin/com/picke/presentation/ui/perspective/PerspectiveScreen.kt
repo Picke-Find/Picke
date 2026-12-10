@@ -86,7 +86,6 @@ import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 private const val STATS_OPTION_COUNT = 2
 private const val MAX_FIXED_TAB_COUNT = 3
@@ -100,8 +99,7 @@ fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
     onNavigateToComment: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    isClassBattle: Boolean = false,
-    viewModel: PerspectiveViewModel = koinViewModel(parameters = { parametersOf(isClassBattle) })
+    viewModel: PerspectiveViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val perspectives = viewModel.perspectives.collectAsLazyPagingItems()

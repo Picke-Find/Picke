@@ -52,7 +52,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PerspectiveViewModel(
-    isClassBattle: Boolean,
     savedStateHandle: SavedStateHandle,
     private val loadPerspectivesUseCase: LoadPerspectivesUseCase,
     private val getMyPerspectivesUseCase: GetMyPerspectivesUseCase,
@@ -67,13 +66,17 @@ class PerspectiveViewModel(
     private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
-    private val target: BattleTarget = if (isClassBattle) {
-        BattleTarget.Class(savedStateHandle.toRoute<AppRoute.ClassPerspective>().classId)
+    private val route = savedStateHandle.toRoute<AppRoute.Perspective>()
+
+    private val target: BattleTarget = if (route.classId != null) {
+        BattleTarget.Class(route.classId)
     } else {
-        BattleTarget.General(savedStateHandle.toRoute<AppRoute.Perspective>().battleId)
+        BattleTarget.General(route.battleId)
     }
 
-    private val _uiState = MutableStateFlow(PerspectiveUiState(isClassBattle = isClassBattle))
+    private val _uiState = MutableStateFlow(
+        PerspectiveUiState(isClassBattle = target is BattleTarget.Class)
+    )
     val uiState: StateFlow<PerspectiveUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<PerspectiveUiEvent>(Channel.BUFFERED)

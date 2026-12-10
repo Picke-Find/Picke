@@ -86,9 +86,6 @@ sealed interface AppRoute {
     data class ClassShare(val classId: Long) : AppRoute
 
     @Serializable
-    data class ClassPerspective(val classId: Long) : AppRoute
-
-    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable
@@ -110,7 +107,10 @@ sealed interface AppRoute {
     data class PostVote(val battleId: Long) : AppRoute
 
     @Serializable
-    data class Perspective(val battleId: Long) : AppRoute
+    data class Perspective(
+        val battleId: Long,
+        val classId: Long? = null
+    ) : AppRoute
 
     @Serializable
     data class Comment(

@@ -423,9 +423,8 @@ private val presentationModule = module {
             scenarioUseCases = get()
         )
     }
-    viewModel { (isClassBattle: Boolean) ->
+    viewModel {
         PerspectiveViewModel(
-            isClassBattle = isClassBattle,
             savedStateHandle = get(),
             loadPerspectivesUseCase = get(),
             getMyPerspectivesUseCase = get(),
