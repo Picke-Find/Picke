@@ -45,6 +45,8 @@ import com.picke.domain.feature.classroom.usecase.GetClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassResultInsightUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultMyActivityUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultMyReportUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassResultUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
@@ -236,7 +238,9 @@ private val useCaseModule = module {
     factory { SubmitClassDebateReplyUseCase(get()) }
     factory { RetryClassDebateUseCase(get()) }
     factory { GetClassResultUseCase(get()) }
+    factory { GetClassResultMyReportUseCase(get()) }
     factory { GetClassResultInsightUseCase(get()) }
+    factory { GetClassResultMyActivityUseCase(get()) }
     factory { RetryClassResultInsightUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
@@ -424,7 +428,9 @@ private val presentationModule = module {
         ClassResultViewModel(
             savedStateHandle = get(),
             getClassResultUseCase = get(),
+            getClassResultMyReportUseCase = get(),
             getClassResultInsightUseCase = get(),
+            getClassResultMyActivityUseCase = get(),
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get(),
             retryClassResultInsightUseCase = get()

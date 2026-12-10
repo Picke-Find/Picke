@@ -8,6 +8,8 @@ internal fun reduce(state: ClassResultUiState, action: ClassResultUiAction): Cla
     when (action) {
         is ClassResultUiAction.SideEffectOnly -> state
 
+        is ClassResultUiAction.TabSelect -> state.copy(selectedTab = action.tab)
+
         ClassResultUiAction.InsightRetryClick -> {
             if (state.isInsightRetryEnabled) state.copy(isRequesting = true) else state
         }
@@ -17,17 +19,22 @@ internal fun reduce(state: ClassResultUiState, mutation: ClassResultMutation): C
     val reduced = when (mutation) {
         ClassResultMutation.RequestFailed -> state
 
-        is ClassResultMutation.ClassResultLoaded -> state.copy(
-            isLoading = false,
-            className = mutation.className,
-            isInProgress = mutation.isInProgress,
-            tag = mutation.tag,
-            battleTitle = mutation.battleTitle,
-            deadline = mutation.deadline,
-            hasSummaryTab = mutation.hasSummaryTab,
-            summary = mutation.summary,
-            insight = mutation.insight
-        )
+        is ClassResultMutation.ClassResultLoaded -> {
+            state.copy(
+                isLoading = false,
+                className = mutation.className,
+                isInProgress = mutation.isInProgress,
+                tag = mutation.tag,
+                battleTitle = mutation.battleTitle,
+                deadline = mutation.deadline,
+                hasSummaryTab = mutation.tabContent.hasSummaryTab,
+                hasReportTab = mutation.tabContent.hasReportTab,
+                summary = mutation.summary,
+                insight = mutation.tabContent.insight,
+                report = mutation.tabContent.report,
+                receivedLikeCount = mutation.tabContent.receivedLikeCount
+            )
+        }
 
         ClassResultMutation.ClassResultLoadFailed -> state.copy(isLoading = false)
 

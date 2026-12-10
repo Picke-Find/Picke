@@ -51,9 +51,10 @@ data class ClassResultCheckpointOptionBoard(
 data class ClassResultMyReportBoard(
     val classId: Long,
     val state: String,
-    val retryable: Boolean?,
-    val closeAt: String,
+    val retryable: Boolean,
+    val closeAt: String?,
     val preOption: ClassResultReportOptionBoard?,
+    val midVotes: List<ClassResultMidVoteBoard>,
     val postOption: ClassResultReportOptionBoard?,
     val perspectiveCount: Int,
     val commentCount: Int,
@@ -64,15 +65,21 @@ data class ClassResultMyReportBoard(
 data class ClassResultReportOptionBoard(
     val optionId: Long,
     val title: String,
-    val stance: String
+    val stance: String?
+)
+
+data class ClassResultMidVoteBoard(
+    val checkpointId: Long,
+    val optionId: Long,
+    val label: String
 )
 
 data class ClassResultFeedbackBoard(
     val headline: String,
     val judgmentBasis: String,
-    val strength: ClassResultFeedbackPointBoard?,
-    val nextFocus: ClassResultFeedbackPointBoard?,
-    val nextQuestion: String?,
+    val strength: ClassResultFeedbackPointBoard,
+    val nextFocus: ClassResultFeedbackPointBoard,
+    val nextQuestion: String,
     val evidence: List<ClassResultFeedbackEvidenceBoard>,
     val analysisStatus: String,
     val limitedReason: String?,
@@ -133,7 +140,7 @@ data class ClassResultMyActivityCommentBoard(
     val commentId: Long,
     val perspectiveId: Long,
     val perspectiveTitle: String,
-    val stance: String,
+    val stance: String?,
     val content: String,
     val likeCount: Int,
     val createdAt: String

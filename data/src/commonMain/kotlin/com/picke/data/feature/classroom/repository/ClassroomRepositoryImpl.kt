@@ -269,7 +269,11 @@ internal class ClassroomRepositoryImpl(
     }
 
     override suspend fun getClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.getClassResultMyReport(classId)
+                .toResult("클래스 내 리포트를 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
         apiCall {
@@ -281,7 +285,11 @@ internal class ClassroomRepositoryImpl(
     override suspend fun getClassResultMyActivity(
         classId: Long,
         cursor: String?
-    ): Result<ClassResultMyActivityBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassResultMyActivityBoard> = apiCall {
+        classroomApi.getClassResultMyActivity(classId, cursor)
+            .toResult("클래스 내 활동을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun retryClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
         apiCall {

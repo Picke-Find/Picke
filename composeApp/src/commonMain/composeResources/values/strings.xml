@@ -554,6 +554,28 @@
     <string name="class_result_best_comment">BEST 댓글</string>
     <string name="class_result_most_debated_comment">가장 논쟁이 활발했던 댓글</string>
     <string name="class_result_quote">“%1$s”</string>
+    <string name="class_result_summary_tab">클래스 요약</string>
+    <string name="class_result_report_tab">내 리포트</string>
+    <string name="class_result_my_vote">내 투표 결과</string>
+    <string name="class_result_pre_vote">사전 선택</string>
+    <string name="class_result_post_vote">사후 선택</string>
+    <string name="class_result_stance_changed">입장 변경</string>
+    <string name="class_result_stance_kept">입장 유지</string>
+    <string name="class_result_comment_count">댓글</string>
+    <string name="class_result_reply_count">대댓글</string>
+    <string name="class_result_received_like_count">받은 추천</string>
+    <string name="class_result_count_placeholder">-</string>
+    <string name="class_result_ai_feedback">AI 피드백</string>
+    <string name="class_result_report_not_eligible">참여를 완료하면 AI 피드백을 받을 수 있어요</string>
+    <string name="class_result_report_failed_title">리포트를 불러오지 못했어요.</string>
+    <string name="class_result_report_failed_message">일시적인 오류로 분석 결과를 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="class_result_report_limited">판단의 이유를 살펴볼 글이 아직 충분하지 않아요</string>
+    <string name="class_result_report_partial">이번 피드백은 일부 발언을 기준으로 작성했어요</string>
+    <string name="class_result_judgment_basis">내 판단의 기준</string>
+    <string name="class_result_strength">이번에 잘한 점</string>
+    <string name="class_result_next_focus">한 가지 더 살펴볼 점</string>
+    <string name="class_result_next_question">다음 생각 한 걸음</string>
+    <string name="class_result_my_opinion_link">내가 남긴 의견 %1$d개 보기</string>
 
     <!-- 설정 -->
     <string name="setting_menu_privacy">개인정보 처리방침</string>

@@ -14,9 +14,8 @@ internal sealed interface ClassResultMutation {
         val tag: String?,
         val battleTitle: String,
         val deadline: LocalDateTime?,
-        val hasSummaryTab: Boolean,
         val summary: ClassResultSummaryUiModel,
-        val insight: ClassResultInsightUiModel?
+        val tabContent: ClassResultTabContentUiModel
     ) : ClassResultMutation
 
     data object ClassResultLoadFailed : ClassResultMutation

@@ -1,12 +1,21 @@
 package com.picke.data.feature.classroom.model
 
+import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
 import com.picke.domain.feature.classroom.model.ClassResultBoard
 import com.picke.domain.feature.classroom.model.ClassResultCheckpointBoard
 import com.picke.domain.feature.classroom.model.ClassResultCheckpointOptionBoard
+import com.picke.domain.feature.classroom.model.ClassResultFeedbackBoard
+import com.picke.domain.feature.classroom.model.ClassResultFeedbackEvidenceBoard
+import com.picke.domain.feature.classroom.model.ClassResultFeedbackPointBoard
 import com.picke.domain.feature.classroom.model.ClassResultInsightBoard
 import com.picke.domain.feature.classroom.model.ClassResultInsightEvidenceBoard
+import com.picke.domain.feature.classroom.model.ClassResultMidVoteBoard
+import com.picke.domain.feature.classroom.model.ClassResultMyActivityBoard
+import com.picke.domain.feature.classroom.model.ClassResultMyActivityCommentBoard
+import com.picke.domain.feature.classroom.model.ClassResultMyReportBoard
 import com.picke.domain.feature.classroom.model.ClassResultOptionBoard
+import com.picke.domain.feature.classroom.model.ClassResultReportOptionBoard
 import com.picke.domain.feature.classroom.model.ClassResultStatsBoard
 import kotlinx.serialization.Serializable
 
@@ -64,6 +73,67 @@ data class ClassResultCheckpointOptionDto(
 )
 
 @Serializable
+data class ClassResultMyReportResponseDto(
+    val classId: Long,
+    val state: String,
+    val retryable: Boolean,
+    val closeAt: String?,
+    val preOption: ClassResultReportOptionDto?,
+    val midVotes: List<ClassResultMidVoteDto>,
+    val postOption: ClassResultReportOptionDto?,
+    val perspectiveCount: Int,
+    val commentCount: Int,
+    val feedback: ClassResultFeedbackDto?,
+    val generatedAt: String?
+)
+
+@Serializable
+data class ClassResultReportOptionDto(
+    val optionId: Long,
+    val title: String,
+    val stance: String?
+)
+
+@Serializable
+data class ClassResultMidVoteDto(
+    val checkpointId: Long,
+    val optionId: Long,
+    val label: String
+)
+
+@Serializable
+data class ClassResultFeedbackDto(
+    val headline: String?,
+    val judgmentBasis: String?,
+    val strength: ClassResultFeedbackPointDto,
+    val nextFocus: ClassResultFeedbackPointDto,
+    val nextQuestion: String,
+    val evidence: List<ClassResultFeedbackEvidenceDto>,
+    val analysisStatus: String,
+    val limitedReason: String?,
+    val limitedMessage: String?,
+    val limitedNotice: String?,
+    val coverage: String,
+    val excludedCount: Int
+)
+
+@Serializable
+data class ClassResultFeedbackPointDto(
+    val title: String,
+    val body: String
+)
+
+@Serializable
+data class ClassResultFeedbackEvidenceDto(
+    val field: String,
+    val sourceType: String,
+    val sourceId: Long,
+    val quote: String,
+    val content: String,
+    val createdAt: String
+)
+
+@Serializable
 data class ClassResultInsightResponseDto(
     val classId: Long,
     val state: String,
@@ -86,6 +156,27 @@ data class ClassResultInsightEvidenceDto(
     val optionId: Long,
     val stance: String?,
     val content: String,
+    val createdAt: String
+)
+
+@Serializable
+data class ClassResultMyActivityResponseDto(
+    val classId: Long,
+    val receivedLikeCount: Int,
+    val commentCount: Int,
+    val comments: List<ClassResultMyActivityCommentDto>,
+    val nextCursor: String?,
+    val hasNext: Boolean
+)
+
+@Serializable
+data class ClassResultMyActivityCommentDto(
+    val commentId: Long,
+    val perspectiveId: Long,
+    val perspectiveTitle: String?,
+    val stance: String?,
+    val content: String?,
+    val likeCount: Int,
     val createdAt: String
 )
 
@@ -139,6 +230,65 @@ fun ClassResultCheckpointOptionDto.toDomainModel(): ClassResultCheckpointOptionB
         ratio = ratio
     )
 
+fun ClassResultMyReportResponseDto.toDomainModel(): ClassResultMyReportBoard =
+    ClassResultMyReportBoard(
+        classId = classId,
+        state = state,
+        retryable = retryable,
+        closeAt = closeAt,
+        preOption = preOption?.toDomainModel(),
+        midVotes = midVotes.map { it.toDomainModel() },
+        postOption = postOption?.toDomainModel(),
+        perspectiveCount = perspectiveCount,
+        commentCount = commentCount,
+        feedback = feedback?.toDomainModel(),
+        generatedAt = generatedAt
+    )
+
+fun ClassResultReportOptionDto.toDomainModel(): ClassResultReportOptionBoard =
+    ClassResultReportOptionBoard(
+        optionId = optionId,
+        title = title,
+        stance = stance
+    )
+
+fun ClassResultMidVoteDto.toDomainModel(): ClassResultMidVoteBoard = ClassResultMidVoteBoard(
+    checkpointId = checkpointId,
+    optionId = optionId,
+    label = label
+)
+
+fun ClassResultFeedbackDto.toDomainModel(): ClassResultFeedbackBoard = ClassResultFeedbackBoard(
+    headline = headline.requireField("ClassResultFeedbackDto.headline"),
+    judgmentBasis = judgmentBasis.requireField("ClassResultFeedbackDto.judgmentBasis"),
+    strength = strength.toDomainModel(),
+    nextFocus = nextFocus.toDomainModel(),
+    nextQuestion = nextQuestion,
+    evidence = evidence.map { it.toDomainModel() },
+    analysisStatus = analysisStatus,
+    limitedReason = limitedReason,
+    limitedMessage = limitedMessage,
+    limitedNotice = limitedNotice,
+    coverage = coverage,
+    excludedCount = excludedCount
+)
+
+fun ClassResultFeedbackPointDto.toDomainModel(): ClassResultFeedbackPointBoard =
+    ClassResultFeedbackPointBoard(
+        title = title,
+        body = body
+    )
+
+fun ClassResultFeedbackEvidenceDto.toDomainModel(): ClassResultFeedbackEvidenceBoard =
+    ClassResultFeedbackEvidenceBoard(
+        field = field,
+        sourceType = sourceType,
+        sourceId = sourceId,
+        quote = quote,
+        content = content,
+        createdAt = createdAt
+    )
+
 fun ClassResultInsightResponseDto.toDomainModel(): ClassResultInsightBoard =
     ClassResultInsightBoard(
         classId = classId,
@@ -162,5 +312,26 @@ fun ClassResultInsightEvidenceDto.toDomainModel(): ClassResultInsightEvidenceBoa
         optionId = optionId,
         stance = stance,
         content = content,
+        createdAt = createdAt
+    )
+
+fun ClassResultMyActivityResponseDto.toDomainModel(): ClassResultMyActivityBoard =
+    ClassResultMyActivityBoard(
+        classId = classId,
+        receivedLikeCount = receivedLikeCount,
+        commentCount = commentCount,
+        comments = comments.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
+        nextCursor = nextCursor,
+        hasNext = hasNext
+    )
+
+fun ClassResultMyActivityCommentDto.toDomainModel(): ClassResultMyActivityCommentBoard =
+    ClassResultMyActivityCommentBoard(
+        commentId = commentId,
+        perspectiveId = perspectiveId,
+        perspectiveTitle = perspectiveTitle.requireField("ClassResultMyActivityCommentDto.perspectiveTitle"),
+        stance = stance,
+        content = content.requireField("ClassResultMyActivityCommentDto.content"),
+        likeCount = likeCount,
         createdAt = createdAt
     )
