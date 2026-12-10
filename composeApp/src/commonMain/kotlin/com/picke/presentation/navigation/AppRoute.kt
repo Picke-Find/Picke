@@ -104,7 +104,10 @@ sealed interface AppRoute {
     data class PreVote(val battleId: Long) : AppRoute
 
     @Serializable
-    data class Scenario(val battleId: Long) : AppRoute
+    data class Scenario(
+        val battleId: Long,
+        val classId: Long? = null
+    ) : AppRoute
 
     @Serializable
     data class PostVote(val battleId: Long) : AppRoute

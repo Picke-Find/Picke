@@ -35,6 +35,7 @@ import com.picke.domain.feature.auth.usecase.WithdrawUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
 import com.picke.domain.feature.battleproposal.usecase.SubmitBattleProposalUseCase
+import com.picke.domain.feature.classroom.usecase.CompleteClassTtsUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassTopicDraftUseCase
 import com.picke.domain.feature.classroom.usecase.CreateClassUseCase
 import com.picke.domain.feature.classroom.usecase.DeleteClassUseCase
@@ -215,6 +216,7 @@ private val useCaseModule = module {
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
     factory { SubmitClassPostVoteUseCase(get()) }
+    factory { CompleteClassTtsUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -431,7 +433,8 @@ private val presentationModule = module {
         ScenarioViewModel(
             audioPlayer = audioPlayer,
             savedStateHandle = get(),
-            scenarioUseCases = get()
+            scenarioUseCases = get(),
+            completeClassTtsUseCase = get()
         )
     }
     viewModel {

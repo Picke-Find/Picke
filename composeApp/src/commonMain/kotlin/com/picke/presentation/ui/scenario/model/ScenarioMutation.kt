@@ -2,6 +2,10 @@ package com.picke.presentation.ui.scenario.model
 
 internal sealed interface ScenarioMutation {
 
+    sealed interface RequestFinished : ScenarioMutation
+
+    data object RequestFailed : RequestFinished
+
     data class ScenarioLoaded(val title: String) : ScenarioMutation
 
     data object ScenarioLoadFailed : ScenarioMutation

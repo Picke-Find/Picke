@@ -27,6 +27,8 @@ internal fun reduce(
         }
     }
 
+    ScenarioUiAction.FinalVoteClick -> state.copy(isRequesting = state.isRequesting || state.isClassBattle)
+
     ScenarioUiAction.SpeedClick -> state.copy(playbackSpeed = state.nextPlaybackSpeed)
 
     ScenarioUiAction.ReviewConfirm -> {
@@ -37,7 +39,12 @@ internal fun reduce(
         )
     }
 
-    ScenarioUiAction.FinalVoteConfirm -> state.copy(isFinalVoteDialogVisible = false)
+    ScenarioUiAction.FinalVoteConfirm -> {
+        state.copy(
+            isRequesting = state.isRequesting || state.isClassBattle,
+            isFinalVoteDialogVisible = false
+        )
+    }
 
     ScenarioUiAction.FinalVoteDialogDismiss -> state.copy(isFinalVoteDialogVisible = false)
 }
@@ -45,42 +52,47 @@ internal fun reduce(
 internal fun reduce(
     state: ScenarioUiState,
     mutation: ScenarioMutation
-): ScenarioUiState = when (mutation) {
-    is ScenarioMutation.ScenarioLoaded -> state.copy(isLoading = false, title = mutation.title)
+): ScenarioUiState {
+    val reduced = when (mutation) {
+        ScenarioMutation.RequestFailed -> state
 
-    ScenarioMutation.ScenarioLoadFailed -> state.copy(isLoading = false, title = null)
+        is ScenarioMutation.ScenarioLoaded -> state.copy(isLoading = false, title = mutation.title)
 
-    is ScenarioMutation.NodeStarted -> {
-        val isNodeChanged = state.scripts.isNotEmpty() && state.currentNodeId != mutation.nodeId
-        val pastScripts =
-            if (isNodeChanged) state.pastScripts + state.scripts else state.pastScripts
-        state.copy(
-            pastScripts = pastScripts,
-            scripts = mutation.scripts,
-            interactiveOptions = emptyList(),
-            currentNodeId = mutation.nodeId,
-            nodeEndTimeMs = mutation.nodeEndTimeMs
-        )
+        ScenarioMutation.ScenarioLoadFailed -> state.copy(isLoading = false, title = null)
+
+        is ScenarioMutation.NodeStarted -> {
+            val isNodeChanged = state.scripts.isNotEmpty() && state.currentNodeId != mutation.nodeId
+            val pastScripts =
+                if (isNodeChanged) state.pastScripts + state.scripts else state.pastScripts
+            state.copy(
+                pastScripts = pastScripts,
+                scripts = mutation.scripts,
+                interactiveOptions = emptyList(),
+                currentNodeId = mutation.nodeId,
+                nodeEndTimeMs = mutation.nodeEndTimeMs
+            )
+        }
+
+        is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
+
+        ScenarioMutation.ScenarioFinished -> {
+            state.copy(
+                isFinished = true,
+                isFinalVoteDialogVisible = true
+            )
+        }
+
+        is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
+
+        is ScenarioMutation.PlaybackErrorChanged -> state.copy(isAudioErrorVisible = mutation.hasError)
+
+        is ScenarioMutation.PlaybackSynced -> {
+            state.copy(
+                currentPositionMs = mutation.positionMs,
+                maxListenedPositionMs = maxOf(state.maxListenedPositionMs, mutation.positionMs),
+                totalDurationMs = mutation.totalDurationMs
+            )
+        }
     }
-
-    is ScenarioMutation.OptionsShown -> state.copy(interactiveOptions = mutation.options)
-
-    ScenarioMutation.ScenarioFinished -> {
-        state.copy(
-            isFinished = true,
-            isFinalVoteDialogVisible = true
-        )
-    }
-
-    is ScenarioMutation.PlayingChanged -> state.copy(isPlaying = mutation.isPlaying)
-
-    is ScenarioMutation.PlaybackErrorChanged -> state.copy(isAudioErrorVisible = mutation.hasError)
-
-    is ScenarioMutation.PlaybackSynced -> {
-        state.copy(
-            currentPositionMs = mutation.positionMs,
-            maxListenedPositionMs = maxOf(state.maxListenedPositionMs, mutation.positionMs),
-            totalDurationMs = mutation.totalDurationMs
-        )
-    }
+    return if (mutation is ScenarioMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
 }

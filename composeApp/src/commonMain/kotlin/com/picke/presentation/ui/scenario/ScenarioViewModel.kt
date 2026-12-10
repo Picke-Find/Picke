@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.picke.config.AppConfig
+import com.picke.domain.feature.classroom.usecase.CompleteClassTtsUseCase
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
 import com.picke.presentation.audio.AudioPlayer
 import com.picke.presentation.navigation.AppRoute
@@ -37,12 +38,15 @@ import kotlin.time.Duration.Companion.seconds
 class ScenarioViewModel(
     private val audioPlayer: AudioPlayer,
     savedStateHandle: SavedStateHandle,
-    private val scenarioUseCases: ScenarioUseCases
+    private val scenarioUseCases: ScenarioUseCases,
+    private val completeClassTtsUseCase: CompleteClassTtsUseCase
 ) : ViewModel() {
 
-    private val battleId: Long = savedStateHandle.toRoute<AppRoute.Scenario>().battleId
+    private val route = savedStateHandle.toRoute<AppRoute.Scenario>()
+    private val battleId: Long = route.battleId
+    private val classId: Long? = route.classId
 
-    private val _uiState = MutableStateFlow(ScenarioUiState())
+    private val _uiState = MutableStateFlow(ScenarioUiState(isClassBattle = classId != null))
     val uiState: StateFlow<ScenarioUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<ScenarioUiEvent>(Channel.BUFFERED)
@@ -76,7 +80,7 @@ class ScenarioViewModel(
 
             is ScenarioUiAction.OptionConfirm -> selectOption(state, action.option)
 
-            ScenarioUiAction.FinalVoteClick -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            ScenarioUiAction.FinalVoteClick -> moveToFinalVote(state)
 
             is ScenarioUiAction.Seek -> seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
 
@@ -92,7 +96,7 @@ class ScenarioViewModel(
 
             ScenarioUiAction.ReviewConfirm -> seekAndPlay(0L)
 
-            ScenarioUiAction.FinalVoteConfirm -> sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+            ScenarioUiAction.FinalVoteConfirm -> moveToFinalVote(state)
 
             ScenarioUiAction.ScreenStop -> audioPlayer.pause()
         }
@@ -143,6 +147,27 @@ class ScenarioViewModel(
         if (!state.isOptionSelectorVisible) return
 
         startNode(option.nextNodeId)
+    }
+
+    private fun moveToFinalVote(state: ScenarioUiState) {
+        if (state.isRequesting) return
+
+        if (classId == null) {
+            sendEvent(ScenarioUiEvent.NavigateToNextStep(battleId))
+        } else {
+            completeClassTts(classId)
+        }
+    }
+
+    private fun completeClassTts(classId: Long) {
+        viewModelScope.launch {
+            completeClassTtsUseCase(classId)
+                .onSuccess { sendEvent(ScenarioUiEvent.NavigateToClassPostVote(classId)) }
+                .onFailure {
+                    _uiState.update { reduce(it, ScenarioMutation.RequestFailed) }
+                    sendEvent(ScenarioUiEvent.ShowActionFailedToast)
+                }
+        }
     }
 
     private fun togglePlayPause() {

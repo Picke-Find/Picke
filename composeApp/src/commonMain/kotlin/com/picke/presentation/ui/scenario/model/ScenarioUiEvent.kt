@@ -6,5 +6,9 @@ sealed interface ScenarioUiEvent {
 
     data class NavigateToNextStep(val battleId: Long) : ScenarioUiEvent
 
+    data class NavigateToClassPostVote(val classId: Long) : ScenarioUiEvent
+
     data object ShowLoadFailedToast : ScenarioUiEvent
+
+    data object ShowActionFailedToast : ScenarioUiEvent
 }

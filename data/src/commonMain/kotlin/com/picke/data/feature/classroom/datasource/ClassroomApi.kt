@@ -152,4 +152,7 @@ internal class ClassroomApi(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    suspend fun completeClassTts(classId: Long): BaseResponse<Unit> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/tts-complete").body()
 }

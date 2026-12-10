@@ -209,8 +209,10 @@ internal class ClassroomRepositoryImpl(
             .toUnitResult("최종 투표를 하지 못했습니다.")
     }
 
-    override suspend fun completeClassTts(classId: Long): Result<Unit> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun completeClassTts(classId: Long): Result<Unit> = apiCall {
+        classroomApi.completeClassTts(classId)
+            .toUnitResult("TTS 청취 완료를 기록하지 못했습니다.")
+    }
 
     override suspend fun submitClassMidVote(
         classId: Long,
