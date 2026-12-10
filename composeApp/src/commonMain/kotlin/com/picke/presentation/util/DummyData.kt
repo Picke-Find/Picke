@@ -9,6 +9,7 @@ import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageU
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiModel
+import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleUiModel
@@ -42,6 +43,7 @@ import com.picke.presentation.ui.my.setting.alarm.model.NotificationSettingsUiMo
 import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -68,6 +70,12 @@ object DummyData {
             imageUrl = null,
             ratio = 40.5f
         )
+    )
+
+    val dummyPerspectiveBattle = PerspectiveBattleUiModel(
+        battleTitle = "원가 18만 원 명품은 사기다",
+        opinionChanged = true,
+        voteOptions = dummyVoteOptions
     )
 
     val dummyPerspectives = listOf(
@@ -666,6 +674,14 @@ object DummyData {
             ),
             candidateId = null
         )
+    )
+
+    val dummyClassVote = ClassVoteUiModel(
+        battleId = 1L,
+        className = dummyMyClasses.first().title,
+        deadline = dummyClassDeadline,
+        isAiBattle = false,
+        battleDetail = dummyBattleDetail
     )
 
     const val dummyClassDebateTitle = "AI가 그린 그림도 예술일까?"

@@ -9,7 +9,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiAction
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiEvent
-import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiState
 import com.picke.presentation.ui.classroom.component.rememberClassDeadlineText
 import com.picke.presentation.ui.component.LocalPickeToastState
@@ -141,13 +140,7 @@ private fun ClassVoteContentPreVotePreview() {
             uiState = ClassVoteUiState(
                 classVoteType = ClassVoteType.PRE,
                 isLoading = false,
-                classVote = ClassVoteUiModel(
-                    battleId = 1L,
-                    className = "1학년 3반 사회 토론",
-                    deadline = DummyData.dummyClassDeadline,
-                    isAiBattle = false,
-                    battleDetail = DummyData.dummyBattleDetail
-                )
+                classVote = DummyData.dummyClassVote
             ),
             onAction = {}
         )
@@ -162,13 +155,7 @@ private fun ClassVoteContentPreview() {
             uiState = ClassVoteUiState(
                 classVoteType = ClassVoteType.POST,
                 isLoading = false,
-                classVote = ClassVoteUiModel(
-                    battleId = 1L,
-                    className = "1학년 3반 사회 토론",
-                    deadline = DummyData.dummyClassDeadline,
-                    isAiBattle = false,
-                    battleDetail = DummyData.dummyBattleDetail
-                )
+                classVote = DummyData.dummyClassVote
             ),
             onAction = {}
         )
@@ -183,13 +170,7 @@ private fun ClassVoteContentAiBattlePreview() {
             uiState = ClassVoteUiState(
                 classVoteType = ClassVoteType.POST,
                 isLoading = false,
-                classVote = ClassVoteUiModel(
-                    battleId = 1L,
-                    className = "1학년 3반 사회 토론",
-                    deadline = DummyData.dummyClassDeadline,
-                    isAiBattle = true,
-                    battleDetail = DummyData.dummyBattleDetail
-                ),
+                classVote = DummyData.dummyClassVote.copy(isAiBattle = true),
                 selectedOptionId = DummyData.dummyBattleDetail.options.first().optionId
             ),
             onAction = {}
@@ -205,13 +186,7 @@ private fun ClassVoteContentResultPreview() {
             uiState = ClassVoteUiState(
                 classVoteType = ClassVoteType.RESULT,
                 isLoading = false,
-                classVote = ClassVoteUiModel(
-                    battleId = 1L,
-                    className = "1학년 3반 사회 토론",
-                    deadline = DummyData.dummyClassDeadline,
-                    isAiBattle = true,
-                    battleDetail = DummyData.dummyBattleDetail
-                )
+                classVote = DummyData.dummyClassVote.copy(isAiBattle = true)
             ),
             onAction = {}
         )

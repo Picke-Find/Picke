@@ -27,7 +27,7 @@ data class ClassDebateUiState(
     val isReplyEnabled: Boolean
         get() = debate?.canReply == true && !isRequesting
 
-    internal fun isReplySendable(content: String): Boolean {
+    fun isReplySendable(content: String): Boolean {
         val replyMinLength = debate?.replyMinLength ?: return false
         return isReplyEnabled && content.length >= replyMinLength
     }

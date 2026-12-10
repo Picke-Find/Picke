@@ -1,6 +1,5 @@
 package com.picke.presentation.ui.classroom.classdebate
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,24 +13,18 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picke.presentation.ui.classroom.classdebate.component.ClassDebateIntro
 import com.picke.presentation.ui.classroom.classdebate.component.ClassDebateRoundProgress
 import com.picke.presentation.ui.classroom.classdebate.component.ClassRetryChip
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageUiModel
@@ -52,11 +45,8 @@ import com.picke.presentation.ui.component.ProfileImageKind
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.theme.PickeTheme
-import com.picke.presentation.ui.theme.tokens.RadiusTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
-import com.picke.presentation.util.appendHighlighted
-import com.picke.presentation.util.hasFinalConsonant
 import com.picke.resources.Res
 import com.picke.resources.class_debate_ai_badge
 import com.picke.resources.class_debate_failed
@@ -65,12 +55,6 @@ import com.picke.resources.class_debate_final_vote_dialog_confirm
 import com.picke.resources.class_debate_final_vote_dialog_message
 import com.picke.resources.class_debate_generating
 import com.picke.resources.class_debate_input_placeholder
-import com.picke.resources.class_debate_intro_choice
-import com.picke.resources.class_debate_intro_choice_format_eul
-import com.picke.resources.class_debate_intro_choice_format_reul
-import com.picke.resources.class_debate_intro_opponent
-import com.picke.resources.class_debate_intro_start_format_gwa
-import com.picke.resources.class_debate_intro_start_format_wa
 import com.picke.resources.class_member_me
 import com.picke.resources.illust_owl
 import com.picke.resources.toast_action_failed
@@ -263,7 +247,11 @@ private fun ClassDebateChatSection(
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s6)
     ) {
         item {
-            ClassDebateIntroSection(myChoice = myChoice, opponentName = opponentName)
+            ClassDebateIntro(
+                myChoice = myChoice,
+                opponentName = opponentName,
+                totalRounds = ClassDebateUiState.TOTAL_ROUNDS
+            )
         }
 
         itemsIndexed(
@@ -336,48 +324,6 @@ private fun ClassDebateChatSection(
             }
         }
     }
-}
-
-@Composable
-private fun ClassDebateIntroSection(
-    myChoice: String,
-    opponentName: String,
-    modifier: Modifier = Modifier
-) {
-    val choiceText = stringResource(Res.string.class_debate_intro_choice, myChoice)
-    val opponentText = stringResource(Res.string.class_debate_intro_opponent, opponentName)
-    val choiceLine = if (myChoice.hasFinalConsonant()) {
-        stringResource(Res.string.class_debate_intro_choice_format_eul, choiceText)
-    } else {
-        stringResource(Res.string.class_debate_intro_choice_format_reul, choiceText)
-    }
-    val startLineRes = if (opponentName.hasFinalConsonant()) {
-        Res.string.class_debate_intro_start_format_gwa
-    } else {
-        Res.string.class_debate_intro_start_format_wa
-    }
-    val startLine = stringResource(startLineRes, opponentText, ClassDebateUiState.TOTAL_ROUNDS)
-
-    val highlightStyle =
-        SpanStyle(color = PickeTheme.colors.textDefault, fontWeight = FontWeight.Bold)
-    val introText = remember(choiceLine, startLine, highlightStyle) {
-        buildAnnotatedString {
-            appendHighlighted(text = choiceLine, highlight = choiceText, style = highlightStyle)
-            append("\n")
-            appendHighlighted(text = startLine, highlight = opponentText, style = highlightStyle)
-        }
-    }
-
-    Text(
-        text = introText,
-        modifier = modifier
-            .fillMaxWidth()
-            .background(PickeTheme.colors.beige500, RoundedCornerShape(RadiusTokens.default))
-            .padding(vertical = SpacingTokens.s12),
-        color = PickeTheme.colors.textDefault,
-        textAlign = TextAlign.Center,
-        style = PickeTheme.typography.captionMdMedium
-    )
 }
 
 @Preview(name = "진행 중", showBackground = true)

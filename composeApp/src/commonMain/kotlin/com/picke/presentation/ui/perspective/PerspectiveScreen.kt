@@ -466,11 +466,7 @@ private fun PerspectiveContentPreview() {
         PerspectiveContent(
             uiState = PerspectiveUiState(
                 isLoading = false,
-                battle = PerspectiveBattleUiModel(
-                    battleTitle = "원가 18만 원 명품은 사기다",
-                    opinionChanged = true,
-                    voteOptions = DummyData.dummyVoteOptions
-                )
+                battle = DummyData.dummyPerspectiveBattle
             ),
             perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),
@@ -490,11 +486,7 @@ private fun PerspectiveContentClassPreview() {
             uiState = PerspectiveUiState(
                 isClassBattle = true,
                 isLoading = false,
-                battle = PerspectiveBattleUiModel(
-                    battleTitle = "원가 18만 원 명품은 사기다",
-                    opinionChanged = true,
-                    voteOptions = DummyData.dummyVoteOptions
-                ),
+                battle = DummyData.dummyPerspectiveBattle,
                 isOptionImageVisible = false
             ),
             perspectives = perspectives,

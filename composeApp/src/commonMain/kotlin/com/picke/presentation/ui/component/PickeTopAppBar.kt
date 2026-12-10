@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
+import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.ic_arrow_left
 import com.picke.resources.ic_report
@@ -249,7 +250,7 @@ private fun PickeTopAppBarTextActionPreview() {
     PickeTheme {
         PickeTopAppBar(
             backgroundColor = PickeTheme.colors.backgroundBeige,
-            title = PickeTopAppBarTitle.Center("원가 18만 원 명품은 사기다"),
+            title = PickeTopAppBarTitle.Center(DummyData.dummyPerspectiveBattle.battleTitle),
             onBackClick = {},
             actions = {
                 PickeTopAppBarTextAction(

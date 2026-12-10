@@ -7,6 +7,6 @@ data class ClassVoteUiState(
     val classVote: ClassVoteUiModel? = null,
     val selectedOptionId: Long? = null
 ) {
-    val isSubmitEnabled: Boolean
+    internal val isSubmitEnabled: Boolean
         get() = selectedOptionId != null && !isRequesting
 }

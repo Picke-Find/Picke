@@ -88,13 +88,15 @@ class ScenarioViewModel(
             ScenarioUiAction.FinalVoteClick -> moveToFinalVote(state)
 
             is ScenarioUiAction.Seek -> {
-                seekWithinListened(state, (state.totalDurationMs * action.ratio).toLong())
+                val seekPositionMs = (state.totalDurationMs * action.ratio).toLong()
+                seekWithinListened(state, seekPositionMs)
             }
 
             ScenarioUiAction.SpeedClick -> audioPlayer.setPlaybackSpeed(state.nextPlaybackSpeed)
 
             ScenarioUiAction.RewindClick -> {
-                seekAndPlay(maxOf(0L, audioPlayer.currentPosition - SKIP_INTERVAL_MS))
+                val rewindPositionMs = audioPlayer.currentPosition - SKIP_INTERVAL_MS
+                seekAndPlay(maxOf(0L, rewindPositionMs))
             }
 
             ScenarioUiAction.PlayPauseClick -> togglePlayPause()

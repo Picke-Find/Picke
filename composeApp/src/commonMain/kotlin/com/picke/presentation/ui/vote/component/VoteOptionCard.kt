@@ -84,7 +84,7 @@ fun VoteOptionCard(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "선택함", showBackground = true)
 @Composable
 private fun VoteOptionCardPreview() {
     PickeTheme {
