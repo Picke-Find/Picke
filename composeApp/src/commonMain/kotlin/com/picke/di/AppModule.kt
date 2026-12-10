@@ -51,6 +51,7 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
+import com.picke.domain.feature.classroom.usecase.SubmitClassPostVoteUseCase
 import com.picke.domain.feature.classroom.usecase.SuggestClassTopicsUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateClassUseCase
 import com.picke.domain.feature.classroom.usecase.UpdateMyDisplayNameUseCase
@@ -102,6 +103,7 @@ import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
+import com.picke.presentation.ui.classroom.classvote.ClassVoteViewModel
 import com.picke.presentation.ui.classroom.myclass.MyClassViewModel
 import com.picke.presentation.ui.comment.CommentViewModel
 import com.picke.presentation.ui.explore.ExploreViewModel
@@ -212,6 +214,7 @@ private val useCaseModule = module {
     factory { PreviewClassJoinUseCase(get()) }
     factory { PreviewClassTicketUseCase(get()) }
     factory { RegisterClassTicketUseCase(get()) }
+    factory { SubmitClassPostVoteUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -381,6 +384,14 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             getClassDetailUseCase = get(),
             getClassBattleUseCase = get()
+        )
+    }
+    viewModel {
+        ClassVoteViewModel(
+            savedStateHandle = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            submitClassPostVoteUseCase = get()
         )
     }
     viewModel { TicketViewModel(getMyClassTicketUseCase = get()) }

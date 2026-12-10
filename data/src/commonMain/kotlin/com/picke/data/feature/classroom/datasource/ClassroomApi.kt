@@ -18,6 +18,8 @@ import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
 import com.picke.data.feature.classroom.model.ClassTopicVersionResponseDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.MyClassResponseDto
+import com.picke.data.feature.vote.model.VoteRequestDto
+import com.picke.data.feature.vote.model.VoteResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -141,4 +143,13 @@ internal class ClassroomApi(
 
     suspend fun removeMember(classId: Long, memberId: Long): BaseResponse<Unit> =
         httpClient.delete("api/v1/classes/$classId/members/$memberId").body()
+
+    suspend fun submitClassPostVote(
+        classId: Long,
+        request: VoteRequestDto
+    ): BaseResponse<VoteResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/votes/post") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 }

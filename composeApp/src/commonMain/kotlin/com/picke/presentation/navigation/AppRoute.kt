@@ -86,6 +86,9 @@ sealed interface AppRoute {
     data class ClassShare(val classId: Long) : AppRoute
 
     @Serializable
+    data class ClassPostVote(val classId: Long) : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable

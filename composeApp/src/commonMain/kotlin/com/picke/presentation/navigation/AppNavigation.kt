@@ -132,6 +132,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                 }
             },
+            onNavigateToClassPerspectiveAfterVote = { battleId, classId ->
+                val perspectiveRoute = AppRoute.Perspective(battleId = battleId, classId = classId)
+                navController.navigate(perspectiveRoute) {
+                    popUpTo<AppRoute.ClassPostVote> { inclusive = true }
+                }
+            },
             onTabClick = onTabClick
         )
 

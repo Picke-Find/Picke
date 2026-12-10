@@ -17,11 +17,32 @@ internal data class VoteScreenStyle(
     val fixedDescription: StringResource?,
     val shimmerBaseColor: Color?,
     val shimmerHighlightColor: Color?,
-    val loadingBackIconColor: Color
+    val loadingBackIconColor: Color,
+    val topBarTitle: String? = null,
+    val isShareVisible: Boolean = true,
+    val isOptionImageVisible: Boolean = true,
+    val deadlineText: String? = null
 )
 
 @Composable
-internal fun voteScreenStyle(voteType: VoteType): VoteScreenStyle = when (voteType) {
+internal fun voteScreenStyle(
+    voteType: VoteType,
+    classInfo: VoteClassInfoUiModel? = null
+): VoteScreenStyle {
+    val style = voteTypeStyle(voteType)
+    if (classInfo == null) return style
+
+    return style.copy(
+        fixedDescription = null,
+        topBarTitle = classInfo.className,
+        isShareVisible = false,
+        isOptionImageVisible = !classInfo.isAiBattle,
+        deadlineText = classInfo.deadlineText
+    )
+}
+
+@Composable
+private fun voteTypeStyle(voteType: VoteType): VoteScreenStyle = when (voteType) {
     VoteType.PRE -> {
         VoteScreenStyle(
             submitText = Res.string.prevote,

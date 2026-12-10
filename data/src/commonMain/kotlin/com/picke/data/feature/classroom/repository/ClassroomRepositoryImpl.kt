@@ -13,6 +13,7 @@ import com.picke.data.feature.classroom.model.ClassTopicDraftRequestDto
 import com.picke.data.feature.classroom.model.ClassTopicSelectRequestDto
 import com.picke.data.feature.classroom.model.ClassUpdateRequestDto
 import com.picke.data.feature.classroom.model.toDomainModel
+import com.picke.data.feature.vote.model.VoteRequestDto
 import com.picke.domain.feature.classroom.model.ClassBattleDetailBoard
 import com.picke.domain.feature.classroom.model.ClassBattleRecommendationBoard
 import com.picke.domain.feature.classroom.model.ClassDebateBoard
@@ -200,8 +201,13 @@ internal class ClassroomRepositoryImpl(
     override suspend fun submitClassPreVote(classId: Long, optionId: Long): Result<Unit> =
         TODO(CLASSROOM_NOT_MIGRATED)
 
-    override suspend fun submitClassPostVote(classId: Long, optionId: Long): Result<Unit> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun submitClassPostVote(
+        classId: Long,
+        optionId: Long
+    ): Result<Unit> = apiCall {
+        classroomApi.submitClassPostVote(classId, VoteRequestDto(optionId))
+            .toUnitResult("최종 투표를 하지 못했습니다.")
+    }
 
     override suspend fun completeClassTts(classId: Long): Result<Unit> =
         TODO(CLASSROOM_NOT_MIGRATED)
