@@ -37,5 +37,7 @@ sealed interface PerspectiveUiAction {
 
     data object ReportConfirm : PerspectiveUiAction
 
+    data class SubmitRetryConfirm(val content: String) : PerspectiveUiAction
+
     data object DialogDismiss : StateOnly
 }

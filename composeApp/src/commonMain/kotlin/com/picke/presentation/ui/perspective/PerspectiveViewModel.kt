@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
+import com.picke.domain.common.exception.ApiErrorException
 import com.picke.domain.common.model.BattleTarget
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.perspective.usecase.CreatePerspectiveUseCase
@@ -24,8 +25,10 @@ import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
 import com.picke.presentation.ui.classroom.model.ClassBattleType
+import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveChange
+import com.picke.presentation.ui.perspective.model.PerspectiveDialog
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
 import com.picke.presentation.ui.perspective.model.PerspectiveStatus
@@ -127,6 +130,8 @@ class PerspectiveViewModel(
             PerspectiveUiAction.DeleteConfirm -> deletePerspective(state)
 
             PerspectiveUiAction.ReportConfirm -> reportPerspective(state)
+
+            is PerspectiveUiAction.SubmitRetryConfirm -> submitPerspective(state, action.content)
         }
     }
 
@@ -253,17 +258,37 @@ class PerspectiveViewModel(
                     sendEvent(PerspectiveUiEvent.HideKeyboard)
                     fetchMyPerspective(isEdited = editingPerspectiveId != null)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
-                    sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                .onFailure { exception ->
+                    val dialog = submitFailedDialog(exception, editingPerspectiveId)
+                    if (dialog != null) {
+                        val mutation = PerspectiveMutation.PerspectiveSubmitFailed(dialog)
+                        _uiState.update { reduce(it, mutation) }
+                    } else {
+                        _uiState.update { reduce(it, PerspectiveMutation.RequestFailed) }
+                        sendEvent(PerspectiveUiEvent.ShowActionFailedToast)
+                    }
                 }
+        }
+    }
+
+    private fun submitFailedDialog(
+        exception: Throwable,
+        editingPerspectiveId: Long?
+    ): PerspectiveDialog? {
+        if (target is BattleTarget.General || editingPerspectiveId != null) return null
+
+        return when ((exception as? ApiErrorException)?.code) {
+            ClassErrorCode.CLASS_409_CLOSED,
+            ClassErrorCode.CLASS_409_TICKET_ENDED -> PerspectiveDialog.ClassClosed
+
+            else -> PerspectiveDialog.SubmitFailed
         }
     }
 
     private fun deletePerspective(state: PerspectiveUiState) {
         if (!state.isDeleteEnabled) return
 
-        val perspectiveId = state.dialog?.perspectiveId ?: return
+        val perspectiveId = (state.dialog as? PerspectiveDialog.Delete)?.perspectiveId ?: return
 
         viewModelScope.launch {
             deletePerspectiveUseCase(perspectiveId)
@@ -278,7 +303,7 @@ class PerspectiveViewModel(
     private fun reportPerspective(state: PerspectiveUiState) {
         if (!state.isReportEnabled) return
 
-        val perspectiveId = state.dialog?.perspectiveId ?: return
+        val perspectiveId = (state.dialog as? PerspectiveDialog.Report)?.perspectiveId ?: return
 
         viewModelScope.launch {
             reportPerspectiveUseCase(perspectiveId)

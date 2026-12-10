@@ -39,6 +39,8 @@ import com.picke.presentation.ui.component.PickeTopAppBarTitle
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialog
 import com.picke.presentation.ui.component.dialog.PickeConfirmDialogStyle
 import com.picke.presentation.ui.component.dialog.PickeReportDialog
+import com.picke.presentation.ui.component.dialog.PickeSingleActionDialog
+import com.picke.presentation.ui.component.dialog.PickeSingleActionDialogStyle
 import com.picke.presentation.ui.component.pagingItems
 import com.picke.presentation.ui.perspective.component.PerspectiveItemCard
 import com.picke.presentation.ui.perspective.component.PerspectiveListSkeleton
@@ -58,6 +60,9 @@ import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
+import com.picke.resources.comment_class_closed_message
+import com.picke.resources.comment_class_submit_failed_message
+import com.picke.resources.comment_class_submit_failed_retry
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_empty_all
 import com.picke.resources.comment_empty_option
@@ -71,6 +76,7 @@ import com.picke.resources.comment_report_success
 import com.picke.resources.comment_sort_latest
 import com.picke.resources.comment_sort_popular
 import com.picke.resources.comment_tab_all
+import com.picke.resources.dialog_ok
 import com.picke.resources.ic_report
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
@@ -292,6 +298,27 @@ private fun PerspectiveContent(
         PickeReportDialog(
             onConfirm = { onAction(PerspectiveUiAction.ReportConfirm) },
             onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) }
+        )
+    }
+
+    if (uiState.dialog is PerspectiveDialog.SubmitFailed) {
+        PickeConfirmDialog(
+            message = stringResource(Res.string.comment_class_submit_failed_message),
+            onConfirm = {
+                onAction(PerspectiveUiAction.SubmitRetryConfirm(inputFieldState.text.toString()))
+            },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
+            confirmText = stringResource(Res.string.comment_class_submit_failed_retry)
+        )
+    }
+
+    if (uiState.dialog is PerspectiveDialog.ClassClosed) {
+        PickeSingleActionDialog(
+            message = stringResource(Res.string.comment_class_closed_message),
+            buttonText = stringResource(Res.string.dialog_ok),
+            onConfirm = { onAction(PerspectiveUiAction.DialogDismiss) },
+            onDismiss = { onAction(PerspectiveUiAction.DialogDismiss) },
+            style = PickeSingleActionDialogStyle.BODY
         )
     }
 }

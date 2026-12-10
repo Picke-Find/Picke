@@ -94,4 +94,13 @@ internal class PerspectiveApi(
         classId: Long
     ): BaseResponse<List<MyPerspectiveResponseDto>> =
         httpClient.get("api/v1/classes/$classId/battle/perspectives/me").body()
+
+    suspend fun createClassPerspective(
+        classId: Long,
+        request: PerspectiveRequestDto
+    ): BaseResponse<PerspectiveCreateResponseDto> =
+        httpClient.post("api/v1/classes/$classId/battle/perspectives") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
 }

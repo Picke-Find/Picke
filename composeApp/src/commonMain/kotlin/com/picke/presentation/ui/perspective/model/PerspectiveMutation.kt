@@ -20,6 +20,8 @@ internal sealed interface PerspectiveMutation {
 
     data object PerspectiveSubmitted : RequestFinished
 
+    data class PerspectiveSubmitFailed(val dialog: PerspectiveDialog) : RequestFinished
+
     data class PerspectiveDeleted(val perspectiveId: Long) : RequestFinished
 
     data object PerspectiveReported : RequestFinished
