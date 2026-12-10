@@ -184,6 +184,8 @@ private fun ClassResultContent(
                                         receivedLikeCount = uiState.receivedLikeCount,
                                         deadline = uiState.deadline,
                                         topPadding = sectionTopPadding,
+                                        isReportRetryVisible = uiState.isReportRetryEnabled,
+                                        onReportRetryClick = { onAction(ClassResultUiAction.ReportRetryClick) },
                                         onMyOpinionClick = {}
                                     )
                                 }
@@ -323,6 +325,8 @@ private fun ClassResultReportSection(
     receivedLikeCount: Int?,
     deadline: LocalDateTime?,
     topPadding: Dp,
+    isReportRetryVisible: Boolean,
+    onReportRetryClick: () -> Unit,
     onMyOpinionClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -356,6 +360,8 @@ private fun ClassResultReportSection(
             ClassResultFeedbackCard(
                 report = report,
                 deadline = deadline,
+                isRetryVisible = isReportRetryVisible,
+                onRetryClick = onReportRetryClick,
                 onMyOpinionClick = onMyOpinionClick
             )
         }

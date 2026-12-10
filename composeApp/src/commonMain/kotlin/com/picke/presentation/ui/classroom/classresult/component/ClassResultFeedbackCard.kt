@@ -22,6 +22,7 @@ import com.picke.presentation.ui.classroom.classresult.model.ClassFeedbackCovera
 import com.picke.presentation.ui.classroom.classresult.model.ClassReportState
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultLimitedUiModel
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultReportUiModel
+import com.picke.presentation.ui.classroom.component.ClassRetryChip
 import com.picke.presentation.ui.classroom.component.rememberClassDeadlineText
 import com.picke.presentation.ui.theme.PickeTheme
 import com.picke.presentation.ui.theme.tokens.ComponentNumberTokens
@@ -47,6 +48,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ClassResultFeedbackCard(
     report: ClassResultReportUiModel,
     deadline: LocalDateTime?,
+    isRetryVisible: Boolean,
+    onRetryClick: () -> Unit,
     onMyOpinionClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -103,7 +106,10 @@ fun ClassResultFeedbackCard(
                 }
 
                 report.state == ClassReportState.FAILED -> {
-                    ClassResultFailedNotice()
+                    ClassResultFailedNotice(
+                        isRetryVisible = isRetryVisible,
+                        onRetryClick = onRetryClick
+                    )
 
                     HorizontalDivider(
                         thickness = ComponentNumberTokens.borderWidthRegular,
@@ -195,7 +201,11 @@ private fun ClassResultLimitedNotice(
 }
 
 @Composable
-private fun ClassResultFailedNotice(modifier: Modifier = Modifier) {
+private fun ClassResultFailedNotice(
+    isRetryVisible: Boolean,
+    onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SpacingTokens.s6)
@@ -210,6 +220,10 @@ private fun ClassResultFailedNotice(modifier: Modifier = Modifier) {
             color = PickeTheme.colors.textSubtle,
             style = PickeTheme.typography.bodyXsRegular
         )
+
+        if (isRetryVisible) {
+            ClassRetryChip(onClick = onRetryClick)
+        }
     }
 }
 
@@ -289,6 +303,7 @@ private fun ClassResultFeedbackCardFailedPreview() {
     ClassResultFeedbackCardStatePreview(
         report = DummyData.dummyClassResultReport.copy(
             state = ClassReportState.FAILED,
+            isRetryable = true,
             judgmentBasis = null,
             feedbackItems = emptyList()
         )
@@ -313,6 +328,8 @@ private fun ClassResultFeedbackCardStatePreview(report: ClassResultReportUiModel
         ClassResultFeedbackCard(
             report = report,
             deadline = DummyData.dummyClassDeadline,
+            isRetryVisible = report.isRetryVisible,
+            onRetryClick = {},
             onMyOpinionClick = {}
         )
     }

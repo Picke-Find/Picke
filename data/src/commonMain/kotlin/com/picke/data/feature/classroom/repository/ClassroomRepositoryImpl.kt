@@ -33,8 +33,6 @@ import com.picke.domain.feature.classroom.model.ClassTopicVersionBoard
 import com.picke.domain.feature.classroom.model.MyClassBoard
 import com.picke.domain.feature.classroom.repository.ClassroomRepository
 
-private const val CLASSROOM_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
-
 internal class ClassroomRepositoryImpl(
     private val classroomApi: ClassroomApi
 ) : ClassroomRepository {
@@ -299,5 +297,9 @@ internal class ClassroomRepositoryImpl(
         }
 
     override suspend fun retryClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.retryClassResultMyReport(classId)
+                .toResult("클래스 내 리포트를 다시 만들지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 }

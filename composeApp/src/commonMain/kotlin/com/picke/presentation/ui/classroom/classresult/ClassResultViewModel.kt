@@ -13,6 +13,7 @@ import com.picke.domain.feature.classroom.usecase.GetClassResultMyActivityUseCas
 import com.picke.domain.feature.classroom.usecase.GetClassResultMyReportUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassResultUseCase
 import com.picke.domain.feature.classroom.usecase.RetryClassResultInsightUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassResultMyReportUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultMutation
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultTabContentUiModel
@@ -42,7 +43,8 @@ class ClassResultViewModel(
     private val getClassResultMyActivityUseCase: GetClassResultMyActivityUseCase,
     private val getClassDetailUseCase: GetClassDetailUseCase,
     private val getClassBattleUseCase: GetClassBattleUseCase,
-    private val retryClassResultInsightUseCase: RetryClassResultInsightUseCase
+    private val retryClassResultInsightUseCase: RetryClassResultInsightUseCase,
+    private val retryClassResultMyReportUseCase: RetryClassResultMyReportUseCase
 ) : ViewModel() {
 
     private val classId: Long = savedStateHandle.toRoute<AppRoute.ClassResult>().classId
@@ -70,6 +72,8 @@ class ClassResultViewModel(
             ClassResultUiAction.BackClick -> sendEvent(ClassResultUiEvent.NavigateBack)
 
             ClassResultUiAction.InsightRetryClick -> retryInsight(state)
+
+            ClassResultUiAction.ReportRetryClick -> retryReport(state)
         }
     }
 
@@ -153,6 +157,22 @@ class ClassResultViewModel(
             retryClassResultInsightUseCase(classId)
                 .onSuccess { insight ->
                     val mutation = ClassResultMutation.InsightRetried(insight.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ClassResultMutation.RequestFailed) }
+                    sendEvent(ClassResultUiEvent.ShowActionFailedToast)
+                }
+        }
+    }
+
+    private fun retryReport(state: ClassResultUiState) {
+        if (!state.isReportRetryEnabled) return
+
+        viewModelScope.launch {
+            retryClassResultMyReportUseCase(classId)
+                .onSuccess { report ->
+                    val mutation = ClassResultMutation.ReportRetried(report.toUiModel())
                     _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {

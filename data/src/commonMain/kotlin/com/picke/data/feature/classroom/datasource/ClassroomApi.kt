@@ -218,4 +218,7 @@ internal class ClassroomApi(
 
     suspend fun retryClassResultInsight(classId: Long): BaseResponse<ClassResultInsightResponseDto> =
         httpClient.post("api/v1/classes/$classId/result/insight/retry").body()
+
+    suspend fun retryClassResultMyReport(classId: Long): BaseResponse<ClassResultMyReportResponseDto> =
+        httpClient.post("api/v1/classes/$classId/result/my-report/retry").body()
 }
