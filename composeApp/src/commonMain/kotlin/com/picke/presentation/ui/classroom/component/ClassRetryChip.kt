@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.classroom.classdebate.component
+package com.picke.presentation.ui.classroom.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
