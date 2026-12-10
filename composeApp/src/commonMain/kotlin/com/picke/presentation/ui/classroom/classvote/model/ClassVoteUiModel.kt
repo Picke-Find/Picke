@@ -16,7 +16,7 @@ data class ClassVoteUiModel(
     val battleDetail: BattleDetailUiModel
 )
 
-fun ClassBattleDetailBoard.toClassVoteUiModel(classDetail: ClassDetailBoard): ClassVoteUiModel =
+fun ClassBattleDetailBoard.toUiModel(classDetail: ClassDetailBoard): ClassVoteUiModel =
     ClassVoteUiModel(
         battleId = classDetail.battleId,
         className = classDetail.name,

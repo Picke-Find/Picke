@@ -15,7 +15,7 @@ import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiAction
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiEvent
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiState
-import com.picke.presentation.ui.classroom.classvote.model.toClassVoteUiModel
+import com.picke.presentation.ui.classroom.classvote.model.toUiModel
 import com.picke.presentation.ui.vote.model.VoteType
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -87,7 +87,7 @@ class ClassVoteViewModel(
                 return@launch
             }
 
-            val classVote = classBattle.toClassVoteUiModel(classDetail)
+            val classVote = classBattle.toUiModel(classDetail)
             _uiState.update { reduce(it, ClassVoteMutation.ClassVoteLoaded(classVote)) }
         }
     }
