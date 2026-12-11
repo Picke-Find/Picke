@@ -6,6 +6,11 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.toRoute
+import com.picke.presentation.util.decodeUriComponent
+import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.readSessionValue
+import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.saveSessionValue
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -21,17 +26,6 @@ private fun locationHash(): String = js("window.location.hash")
 
 private fun clearHistoryState(): Unit =
     js("window.history.replaceState(null, '', window.location.href)")
-
-private fun encodeUriComponent(value: String): String = js("encodeURIComponent(value)")
-
-private fun decodeUriComponent(value: String): String = js("decodeURIComponent(value)")
-
-private fun saveSessionValue(key: String, value: String): Unit =
-    js("window.sessionStorage.setItem(key, value)")
-
-private fun readSessionValue(key: String): String = js("window.sessionStorage.getItem(key) || ''")
-
-private fun removeSessionValue(key: String): Unit = js("window.sessionStorage.removeItem(key)")
 
 private fun addAddressInputListener(onAddressInput: () -> Unit): JsAny = js(
     """(() => {

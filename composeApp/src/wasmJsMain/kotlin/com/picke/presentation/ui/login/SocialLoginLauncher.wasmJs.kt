@@ -9,6 +9,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.picke.config.AppConfig
 import com.picke.presentation.ui.login.model.Provider
 import com.picke.presentation.ui.login.model.SocialLoginResult
+import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.readSessionValue
+import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.saveSessionValue
 
 private const val KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
 private const val KAKAO_REDIRECT_PATH = "/oauth/kakao"
@@ -42,17 +46,8 @@ private fun navigateTo(url: String): Unit = js("window.location.assign(url)")
 
 private fun replacePath(path: String): Unit = js("window.history.replaceState(null, '', path)")
 
-private fun encodeUriComponent(value: String): String = js("encodeURIComponent(value)")
-
 private fun createRandomState(): String =
     js("Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')")
-
-private fun saveSessionValue(key: String, value: String): Unit =
-    js("window.sessionStorage.setItem(key, value)")
-
-private fun readSessionValue(key: String): String = js("window.sessionStorage.getItem(key) || ''")
-
-private fun removeSessionValue(key: String): Unit = js("window.sessionStorage.removeItem(key)")
 
 private fun addPageRestoreListener(onRestore: () -> Unit): JsAny =
     js("(() => { const listener = (event) => { if (event.persisted) onRestore(); }; window.addEventListener('pageshow', listener); return listener; })()")
