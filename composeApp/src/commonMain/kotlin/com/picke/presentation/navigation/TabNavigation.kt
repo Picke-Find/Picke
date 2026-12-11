@@ -6,7 +6,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import kotlin.reflect.KClass
 
-private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
+private val tabByBottomBarRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
     AppRoute.Home::class to BottomNavItem.Home,
     AppRoute.Explore::class to BottomNavItem.Explore,
     AppRoute.MyClass::class to BottomNavItem.Class,
@@ -29,7 +29,7 @@ private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapO
     AppRoute.NoticeEventDetail::class to BottomNavItem.My
 )
 
-private val noBottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
+private val tabByNoBottomBarRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
     AppRoute.TodayBattle::class to BottomNavItem.TodayBattle,
     AppRoute.Class::class to BottomNavItem.Class,
     AppRoute.ClassCreate::class to BottomNavItem.Class,
@@ -45,7 +45,7 @@ private val noBottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = ma
 )
 
 private val tabByRoute: Map<KClass<out AppRoute>, BottomNavItem> =
-    bottomBarTabByRoute + noBottomBarTabByRoute
+    tabByBottomBarRoute + tabByNoBottomBarRoute
 
 fun NavController.navigateToTab(item: BottomNavItem) {
     popUpToTabScreen()
@@ -76,4 +76,4 @@ internal fun NavDestination.restoreTab(): BottomNavItem =
     tabByRoute.entries.firstOrNull { (route, _) -> hasRoute(route) }?.value ?: BottomNavItem.Home
 
 internal fun NavBackStackEntry.bottomBarTab(): BottomNavItem? =
-    bottomBarTabByRoute.entries.firstOrNull { (route, _) -> destination.hasRoute(route) }?.value
+    tabByBottomBarRoute.entries.firstOrNull { (route, _) -> destination.hasRoute(route) }?.value
