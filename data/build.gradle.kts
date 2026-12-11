@@ -47,6 +47,9 @@ kotlin {
             }
         }
         wasmJsMain {
+            languageSettings {
+                optIn("kotlin.js.ExperimentalWasmJsInterop")
+            }
             dependencies {
                 implementation(libs.ktor.client.js)
             }
