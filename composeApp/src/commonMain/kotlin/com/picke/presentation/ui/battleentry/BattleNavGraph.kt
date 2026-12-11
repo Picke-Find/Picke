@@ -98,8 +98,9 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
             onNavigateToClassResult = { classId ->
                 navController.navigate(AppRoute.ClassResult(classId))
             },
-            onNavigateToComment = { perspectiveId ->
-                navController.navigate(AppRoute.Comment(perspectiveId))
+            onNavigateToComment = { perspectiveId, classId ->
+                val route = AppRoute.Comment(perspectiveId = perspectiveId, classId = classId)
+                navController.navigate(route)
             }
         )
     }

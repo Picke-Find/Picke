@@ -531,6 +531,7 @@ private val presentationModule = module {
             deleteCommentUseCase = get(),
             toggleCommentLikeUseCase = get(),
             reportCommentUseCase = get(),
+            getClassDetailUseCase = get(),
             perspectiveChangeBus = get()
         )
     }

@@ -6,7 +6,10 @@ sealed interface PerspectiveUiEvent {
 
     data class NavigateToClassResult(val classId: Long) : PerspectiveUiEvent
 
-    data class NavigateToComment(val perspectiveId: Long) : PerspectiveUiEvent
+    data class NavigateToComment(
+        val perspectiveId: Long,
+        val classId: Long?
+    ) : PerspectiveUiEvent
 
     data object ShowLoadFailedToast : PerspectiveUiEvent
 

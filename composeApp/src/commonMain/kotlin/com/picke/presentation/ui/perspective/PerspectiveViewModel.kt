@@ -123,7 +123,7 @@ class PerspectiveViewModel(
             PerspectiveUiAction.Refresh -> refresh(state)
 
             is PerspectiveUiAction.PerspectiveClick -> {
-                sendEvent(PerspectiveUiEvent.NavigateToComment(action.perspectiveId))
+                sendEvent(PerspectiveUiEvent.NavigateToComment(action.perspectiveId, route.classId))
             }
 
             is PerspectiveUiAction.LikeClick -> toggleLike(state, action)

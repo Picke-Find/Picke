@@ -100,7 +100,7 @@ private object PerspectiveScreenDimens {
 fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
     onNavigateToClassResult: (Long) -> Unit,
-    onNavigateToComment: (Long) -> Unit,
+    onNavigateToComment: (Long, Long?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PerspectiveViewModel = koinViewModel()
 ) {
@@ -117,7 +117,9 @@ fun PerspectiveScreen(
 
                 is PerspectiveUiEvent.NavigateToClassResult -> onNavigateToClassResult(event.classId)
 
-                is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
+                is PerspectiveUiEvent.NavigateToComment -> {
+                    onNavigateToComment(event.perspectiveId, event.classId)
+                }
 
                 PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 

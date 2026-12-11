@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import com.picke.domain.common.exception.ApiErrorException
+import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.comment.usecase.CreateCommentUseCase
 import com.picke.domain.feature.comment.usecase.DeleteCommentUseCase
 import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
@@ -38,6 +39,7 @@ import com.picke.presentation.ui.comment.model.toUiModel
 import com.picke.presentation.ui.perspective.PerspectiveChangeBus
 import com.picke.presentation.ui.perspective.model.PerspectiveChange
 import com.picke.presentation.ui.perspective.model.toUiModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +64,7 @@ class CommentViewModel(
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase,
     private val reportCommentUseCase: ReportCommentUseCase,
+    private val getClassDetailUseCase: GetClassDetailUseCase,
     private val perspectiveChangeBus: PerspectiveChangeBus
 ) : ViewModel() {
 
@@ -69,6 +72,7 @@ class CommentViewModel(
 
     private val perspectiveId: Long = route.perspectiveId
     private val scrollTargetCommentId: Long? = route.commentId
+    private val classId: Long? = route.classId
 
     private val _uiState =
         MutableStateFlow(CommentUiState(scrollTargetCommentId = scrollTargetCommentId))
@@ -143,17 +147,29 @@ class CommentViewModel(
 
     private fun fetchPerspective() {
         viewModelScope.launch {
-            loadMainPerspectiveUseCase(perspectiveId)
-                .onSuccess { perspective ->
-                    val mutation = CommentMutation.PerspectiveLoaded(perspective.toUiModel())
-                    _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, CommentMutation.PerspectiveLoadFailed) }
-                    sendEvent(CommentUiEvent.ShowLoadFailedToast)
-                }
+            val perspectiveDeferred = async { loadMainPerspectiveUseCase(perspectiveId) }
+            val isClassClosedDeferred = async { loadIsClassClosed() }
+            val perspective = perspectiveDeferred.await().getOrElse {
+                _uiState.update { reduce(it, CommentMutation.PerspectiveLoadFailed) }
+                sendEvent(CommentUiEvent.ShowLoadFailedToast)
+                return@launch
+            }
+            val isClassClosedResult = isClassClosedDeferred.await()
+
+            val mutation = CommentMutation.PerspectiveLoaded(
+                perspective = perspective.toUiModel(),
+                isClassClosed = isClassClosedResult.getOrDefault(false)
+            )
+            _uiState.update { reduce(it, mutation) }
+            if (isClassClosedResult.isFailure) sendEvent(CommentUiEvent.ShowLoadFailedToast)
         }
     }
+
+    private suspend fun loadIsClassClosed(): Result<Boolean> =
+        when (classId) {
+            null -> Result.success(false)
+            else -> getClassDetailUseCase(classId).map { it.closed }
+        }
 
     private fun searchScrollTarget(page: CursorPage<CommentUiModel>?) {
         val targetCommentId = _uiState.value.scrollTargetCommentId ?: return

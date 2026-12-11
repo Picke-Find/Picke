@@ -136,6 +136,7 @@ sealed interface AppRoute {
     @Serializable
     data class Comment(
         val perspectiveId: Long,
-        val commentId: Long? = null
+        val commentId: Long? = null,
+        val classId: Long? = null
     ) : AppRoute
 }
