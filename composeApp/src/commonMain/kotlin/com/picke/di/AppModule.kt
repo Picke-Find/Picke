@@ -116,6 +116,7 @@ import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
+import com.picke.presentation.ui.classroom.classmyopinion.ClassMyOpinionViewModel
 import com.picke.presentation.ui.classroom.classresult.ClassResultViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
 import com.picke.presentation.ui.classroom.classvote.ClassVoteViewModel
@@ -437,6 +438,14 @@ private val presentationModule = module {
             getClassBattleUseCase = get(),
             retryClassResultInsightUseCase = get(),
             retryClassResultMyReportUseCase = get()
+        )
+    }
+    viewModel {
+        ClassMyOpinionViewModel(
+            savedStateHandle = get(),
+            getMyPerspectivesUseCase = get(),
+            getClassMembersUseCase = get(),
+            getClassResultMyActivityUseCase = get()
         )
     }
     viewModel { (classVoteType: ClassVoteType) ->

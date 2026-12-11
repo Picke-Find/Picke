@@ -13,6 +13,7 @@ import com.picke.presentation.ui.classroom.classdetail.ClassDetailScreen
 import com.picke.presentation.ui.classroom.classedit.ClassEditScreen
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinScreen
 import com.picke.presentation.ui.classroom.classmember.ClassMemberScreen
+import com.picke.presentation.ui.classroom.classmyopinion.ClassMyOpinionScreen
 import com.picke.presentation.ui.classroom.classresult.ClassResultScreen
 import com.picke.presentation.ui.classroom.classshare.ClassShareScreen
 import com.picke.presentation.ui.classroom.classvote.ClassVoteScreen
@@ -38,6 +39,7 @@ fun NavGraphBuilder.classGraph(
     onNavigateToClassPostVote: (Long) -> Unit,
     onNavigateToClassVoteResult: (Long) -> Unit,
     onNavigateToClassResult: (Long) -> Unit,
+    onNavigateToClassMyOpinion: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     onNavigateToMyClassAfterShare: () -> Unit,
     onNavigateToScenarioAfterVote: (battleId: Long, classId: Long) -> Unit,
@@ -179,6 +181,19 @@ fun NavGraphBuilder.classGraph(
             onTabClick = onTabClick
         ) { contentModifier ->
             ClassResultScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToClassMyOpinion = onNavigateToClassMyOpinion,
+                modifier = contentModifier
+            )
+        }
+    }
+
+    composable<AppRoute.ClassMyOpinion> { backStackEntry ->
+        TabScreen(
+            backStackEntry = backStackEntry,
+            onTabClick = onTabClick
+        ) { contentModifier ->
+            ClassMyOpinionScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 modifier = contentModifier
             )

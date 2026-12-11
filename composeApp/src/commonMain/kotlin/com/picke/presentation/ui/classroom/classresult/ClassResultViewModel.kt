@@ -74,6 +74,8 @@ class ClassResultViewModel(
             ClassResultUiAction.InsightRetryClick -> retryInsight(state)
 
             ClassResultUiAction.ReportRetryClick -> retryReport(state)
+
+            ClassResultUiAction.MyOpinionClick -> sendEvent(ClassResultUiEvent.NavigateToClassMyOpinion(classId))
         }
     }
 

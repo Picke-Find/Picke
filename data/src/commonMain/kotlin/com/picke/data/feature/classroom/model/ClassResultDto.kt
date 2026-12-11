@@ -2,6 +2,7 @@ package com.picke.data.feature.classroom.model
 
 import com.picke.data.common.error.mapItemOrNull
 import com.picke.data.common.error.requireField
+import com.picke.domain.common.model.CursorPageBoard
 import com.picke.domain.feature.classroom.model.ClassResultBoard
 import com.picke.domain.feature.classroom.model.ClassResultCheckpointBoard
 import com.picke.domain.feature.classroom.model.ClassResultCheckpointOptionBoard
@@ -320,9 +321,11 @@ fun ClassResultMyActivityResponseDto.toDomainModel(): ClassResultMyActivityBoard
         classId = classId,
         receivedLikeCount = receivedLikeCount,
         commentCount = commentCount,
-        comments = comments.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
-        nextCursor = nextCursor,
-        hasNext = hasNext
+        comments = CursorPageBoard(
+            items = comments.mapNotNull { item -> mapItemOrNull { item.toDomainModel() } },
+            nextCursor = nextCursor,
+            hasNext = hasNext
+        )
     )
 
 fun ClassResultMyActivityCommentDto.toDomainModel(): ClassResultMyActivityCommentBoard =

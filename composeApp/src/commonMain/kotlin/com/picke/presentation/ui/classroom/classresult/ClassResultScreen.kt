@@ -70,6 +70,7 @@ private const val TAB_ITEM_INDEX = 1
 @Composable
 fun ClassResultScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassMyOpinion: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassResultViewModel = koinViewModel()
 ) {
@@ -81,6 +82,8 @@ fun ClassResultScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 ClassResultUiEvent.NavigateBack -> onNavigateBack()
+
+                is ClassResultUiEvent.NavigateToClassMyOpinion -> onNavigateToClassMyOpinion(event.classId)
 
                 ClassResultUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
 
@@ -186,7 +189,7 @@ private fun ClassResultContent(
                                         topPadding = sectionTopPadding,
                                         isReportRetryVisible = uiState.isReportRetryEnabled,
                                         onReportRetryClick = { onAction(ClassResultUiAction.ReportRetryClick) },
-                                        onMyOpinionClick = {}
+                                        onMyOpinionClick = { onAction(ClassResultUiAction.MyOpinionClick) }
                                     )
                                 }
                             }

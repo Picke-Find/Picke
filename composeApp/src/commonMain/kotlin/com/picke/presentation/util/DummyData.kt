@@ -9,6 +9,8 @@ import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageU
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiModel
+import com.picke.presentation.ui.classroom.classmyopinion.model.ClassMyCommentUiModel
+import com.picke.presentation.ui.classroom.classmyopinion.model.ClassMyPerspectiveUiModel
 import com.picke.presentation.ui.classroom.classresult.model.ClassFeedbackCoverage
 import com.picke.presentation.ui.classroom.classresult.model.ClassReportState
 import com.picke.presentation.ui.classroom.classresult.model.ClassResultFeedbackItemUiModel
@@ -785,5 +787,40 @@ object DummyData {
         headline = "작성된 의견이 없어요.",
         message = "배틀에 참여했지만 작성된 의견이 없어 사고 과정 분석을 제공하지 않습니다.",
         notice = "참여 여부와 투표 결과는 확인할 수 있습니다."
+    )
+
+    val dummyClassMyPerspectives = listOf(
+        ClassMyPerspectiveUiModel(
+            perspectiveId = 1L,
+            optionTitle = "교정이 우선이다",
+            content = "어린 나이에 저지른 잘못은 처벌보다 다시 사회로 돌아올 기회를 주는 교정이 더 효과적이라고 생각해요.",
+            likeCount = 12,
+            commentCount = 3
+        ),
+        ClassMyPerspectiveUiModel(
+            perspectiveId = 2L,
+            optionTitle = "교정이 우선이다",
+            content = "처벌만 강해지면 같은 잘못을 반복하지 않게 하는 방법은 오히려 줄어들 수 있어요.",
+            likeCount = 4,
+            commentCount = 0
+        )
+    )
+
+    val dummyClassMyComments = listOf(
+        ClassMyCommentUiModel(
+            commentId = 1L,
+            perspectiveTitle = "낮춰야 한다",
+            content = "피해자 입장에서는 처벌이 약하다고 느낄 수 있다는 점도 함께 봐야 할 것 같아요."
+        ),
+        ClassMyCommentUiModel(
+            commentId = 2L,
+            perspectiveTitle = "교정이 우선이다",
+            content = "교정 프로그램이 실제로 재범을 줄였다는 사례가 있으면 더 설득력 있을 것 같아요."
+        ),
+        ClassMyCommentUiModel(
+            commentId = 3L,
+            perspectiveTitle = "낮춰야 한다",
+            content = "나이 기준을 낮추면 어떤 범죄까지 처벌 대상이 되는지 궁금해요."
+        )
     )
 }

@@ -1,5 +1,7 @@
 package com.picke.domain.feature.classroom.model
 
+import com.picke.domain.common.model.CursorPageBoard
+
 data class ClassResultBoard(
     val classId: Long,
     val myRole: String,
@@ -131,9 +133,7 @@ data class ClassResultMyActivityBoard(
     val classId: Long,
     val receivedLikeCount: Int,
     val commentCount: Int,
-    val comments: List<ClassResultMyActivityCommentBoard>,
-    val nextCursor: String?,
-    val hasNext: Boolean
+    val comments: CursorPageBoard<ClassResultMyActivityCommentBoard>
 )
 
 data class ClassResultMyActivityCommentBoard(
