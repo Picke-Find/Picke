@@ -5,10 +5,12 @@ import com.picke.presentation.ui.classroom.model.ClassBattleType
 
 data class PerspectiveClassSettingUiModel(
     val isAiBattle: Boolean,
-    val isCommentRequired: Boolean
+    val isCommentRequired: Boolean,
+    val isClosed: Boolean
 )
 
 fun ClassDetailBoard.toUiModel(): PerspectiveClassSettingUiModel = PerspectiveClassSettingUiModel(
     isAiBattle = ClassBattleType.from(battleType).isAiBattle,
-    isCommentRequired = commentRequired
+    isCommentRequired = commentRequired,
+    isClosed = closed
 )

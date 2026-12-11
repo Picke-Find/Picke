@@ -95,7 +95,8 @@ object DummyData {
 
     val dummyPerspectiveClassSetting = PerspectiveClassSettingUiModel(
         isAiBattle = true,
-        isCommentRequired = true
+        isCommentRequired = true,
+        isClosed = false
     )
 
     val dummyPerspectives = listOf(

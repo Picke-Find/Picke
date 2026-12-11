@@ -84,6 +84,7 @@ import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import com.picke.resources.top_app_bar_report
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -169,11 +170,12 @@ private fun PerspectiveContent(
     } else {
         stringResource(Res.string.comment_empty_all)
     }
-    val inputHint = if (uiState.editingPerspectiveId != null) {
-        stringResource(Res.string.comment_input_hint_edit)
-    } else {
-        stringResource(Res.string.comment_input_hint_perspective)
-    }
+    val isClassClosed = uiState.classSetting?.isClosed == true
+    val inputHintRes = perspectiveInputHintRes(
+        isClassClosed = isClassClosed,
+        isEditing = uiState.editingPerspectiveId != null
+    )
+    val inputHint = stringResource(inputHintRes)
 
     LaunchedEffect(uiState.myPerspective) {
         listState.scrollToItem(0)
@@ -205,7 +207,8 @@ private fun PerspectiveContent(
                 onSubmit = {
                     onAction(PerspectiveUiAction.SubmitClick(inputFieldState.text.toString()))
                 },
-                editingId = uiState.editingPerspectiveId
+                editingId = uiState.editingPerspectiveId,
+                enabled = !isClassClosed
             )
         },
         containerColor = backgroundColor,
@@ -240,6 +243,7 @@ private fun PerspectiveContent(
                         myReviewingPerspective = uiState.myReviewingPerspective,
                         emptyMessage = emptyMessage,
                         isRefreshing = uiState.isRefreshing,
+                        isClosed = isClassClosed,
                         listState = listState,
                         onRefresh = { onAction(PerspectiveUiAction.Refresh) },
                         onPerspectiveClick = { perspectiveId ->
@@ -409,6 +413,7 @@ private fun PerspectiveListSection(
     myReviewingPerspective: PerspectiveUiModel?,
     emptyMessage: String,
     isRefreshing: Boolean,
+    isClosed: Boolean,
     listState: LazyListState,
     onRefresh: () -> Unit,
     onPerspectiveClick: (Long) -> Unit,
@@ -431,6 +436,7 @@ private fun PerspectiveListSection(
                 item {
                     PerspectiveItemCard(
                         item = myReviewingPerspective,
+                        isReadOnly = isClosed,
                         onEditClick = { onEditClick(myReviewingPerspective) },
                         onDeleteClick = { onDeleteClick(myReviewingPerspective.perspectiveId) }
                     )
@@ -451,6 +457,7 @@ private fun PerspectiveListSection(
             ) { item ->
                 PerspectiveItemCard(
                     item = item,
+                    isReadOnly = isClosed,
                     onClick = { onPerspectiveClick(item.perspectiveId) },
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
@@ -461,6 +468,13 @@ private fun PerspectiveListSection(
         }
     }
 }
+
+private fun perspectiveInputHintRes(isClassClosed: Boolean, isEditing: Boolean): StringResource =
+    when {
+        isClassClosed -> Res.string.comment_class_closed_message
+        isEditing -> Res.string.comment_input_hint_edit
+        else -> Res.string.comment_input_hint_perspective
+    }
 
 @Preview(name = "일반 배틀", showBackground = true)
 @Composable
