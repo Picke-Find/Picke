@@ -24,6 +24,12 @@ private const val ERROR_ACCESS_DENIED = "access_denied"
 private const val PROMPT_LOGIN = "login"
 private const val PROMPT_SELECT_ACCOUNT = "select_account"
 private const val ACCESS_TYPE_OFFLINE = "offline"
+private const val KAKAOTALK_USER_AGENT = "KAKAOTALK"
+private const val KAKAOTALK_OPEN_EXTERNAL_URL = "kakaotalk://web/openExternal?url="
+
+private fun userAgent(): String = js("window.navigator.userAgent")
+
+private fun locationHref(): String = js("window.location.href")
 
 private fun locationOrigin(): String = js("window.location.origin")
 
@@ -59,6 +65,12 @@ private class BrowserSocialLoginLauncher(
 ) : SocialLoginLauncher {
 
     override fun launch(provider: Provider) {
+        if (provider == Provider.GOOGLE && isKakaoTalkInAppBrowser()) {
+            val externalBrowserUrl =
+                KAKAOTALK_OPEN_EXTERNAL_URL + encodeUriComponent(locationHref())
+            return navigateTo(externalBrowserUrl)
+        }
+
         val clientId = clientId(provider)
         if (clientId.isEmpty()) return onResult(SocialLoginResult.Failure(provider))
 
@@ -97,6 +109,9 @@ private class BrowserSocialLoginLauncher(
         }
     }
 
+    private fun isKakaoTalkInAppBrowser(): Boolean =
+        userAgent().contains(KAKAOTALK_USER_AGENT, ignoreCase = true)
+
     private fun clientId(provider: Provider): String = when (provider) {
         Provider.KAKAO -> AppConfig.KAKAO_REST_API_KEY
         Provider.GOOGLE -> AppConfig.GOOGLE_WEB_CLIENT_ID
@@ -104,17 +119,17 @@ private class BrowserSocialLoginLauncher(
 
     private fun authorizeUrl(provider: Provider, clientId: String, state: String): String {
         val query = "response_type=code" +
-                "&client_id=${encodeUriComponent(clientId)}" +
-                "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
-                "&state=$state"
+            "&client_id=${encodeUriComponent(clientId)}" +
+            "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
+            "&state=$state"
         return when (provider) {
             Provider.KAKAO -> "$KAKAO_AUTHORIZE_URL?$query&prompt=$PROMPT_LOGIN"
 
             Provider.GOOGLE -> {
                 "$GOOGLE_AUTHORIZE_URL?$query" +
-                        "&scope=${encodeUriComponent(GOOGLE_SCOPE)}" +
-                        "&prompt=$PROMPT_SELECT_ACCOUNT" +
-                        "&access_type=$ACCESS_TYPE_OFFLINE"
+                    "&scope=${encodeUriComponent(GOOGLE_SCOPE)}" +
+                    "&prompt=$PROMPT_SELECT_ACCOUNT" +
+                    "&access_type=$ACCESS_TYPE_OFFLINE"
             }
         }
     }
@@ -134,7 +149,7 @@ actual fun rememberSocialLoginLauncher(onResult: (SocialLoginResult) -> Unit): S
     LaunchedEffect(launcher) {
         launcher.consumeRedirectResult()?.let { result -> currentOnResult(result) }
     }
-    
+
     DisposableEffect(Unit) {
         val listener = addPageRestoreListener { currentOnResult(SocialLoginResult.Cancelled) }
         onDispose { removePageRestoreListener(listener) }
