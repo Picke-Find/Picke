@@ -170,10 +170,22 @@ class ClassDetailViewModel(
     private fun battleEvent(
         classBattle: ClassBattleDetailBoard,
         battle: ClassBattleUiModel
-    ): ClassDetailUiEvent = when {
-        classBattle.closed -> ClassDetailUiEvent.ShowBattleClosedToast
-        !classBattle.canParticipate -> ClassDetailUiEvent.ShowNotParticipatingToast
-        else -> battleStepEvent(ClassBattleStep.from(classBattle.battle.currentStep), battle)
+    ): ClassDetailUiEvent {
+        val step = ClassBattleStep.from(classBattle.battle.currentStep)
+        return when {
+            classBattle.closed && step == ClassBattleStep.COMPLETED -> {
+                ClassDetailUiEvent.NavigateToClassPerspective(
+                    battleId = battle.battleId,
+                    classId = classId
+                )
+            }
+
+            classBattle.closed -> ClassDetailUiEvent.ShowBattleClosedToast
+
+            !classBattle.canParticipate -> ClassDetailUiEvent.ShowNotParticipatingToast
+
+            else -> battleStepEvent(step, battle)
+        }
     }
 
     private fun battleStepEvent(

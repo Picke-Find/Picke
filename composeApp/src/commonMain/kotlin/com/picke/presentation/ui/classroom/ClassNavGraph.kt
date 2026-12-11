@@ -108,6 +108,7 @@ fun NavGraphBuilder.classGraph(
                 onNavigateToClassDebate = onNavigateToClassDebate,
                 onNavigateToClassPostVote = onNavigateToClassPostVote,
                 onNavigateToClassVoteResult = onNavigateToClassVoteResult,
+                onNavigateToClassPerspective = onNavigateToClassPerspective,
                 onNavigateToClassResult = onNavigateToClassResult,
                 onNavigateToClassShare = onNavigateToClassShare,
                 modifier = contentModifier
