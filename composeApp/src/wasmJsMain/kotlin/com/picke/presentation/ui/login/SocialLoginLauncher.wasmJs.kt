@@ -9,6 +9,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.picke.config.AppConfig
 import com.picke.presentation.ui.login.model.Provider
 import com.picke.presentation.ui.login.model.SocialLoginResult
+import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.readSessionValue
+import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.saveSessionValue
 
 private const val KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
 private const val KAKAO_REDIRECT_PATH = "/oauth/kakao"
@@ -24,6 +28,12 @@ private const val ERROR_ACCESS_DENIED = "access_denied"
 private const val PROMPT_LOGIN = "login"
 private const val PROMPT_SELECT_ACCOUNT = "select_account"
 private const val ACCESS_TYPE_OFFLINE = "offline"
+private const val KAKAOTALK_USER_AGENT = "KAKAOTALK"
+private const val KAKAOTALK_OPEN_EXTERNAL_URL = "kakaotalk://web/openExternal?url="
+
+private fun userAgent(): String = js("window.navigator.userAgent")
+
+private fun locationHref(): String = js("window.location.href")
 
 private fun locationOrigin(): String = js("window.location.origin")
 
@@ -36,17 +46,8 @@ private fun navigateTo(url: String): Unit = js("window.location.assign(url)")
 
 private fun replacePath(path: String): Unit = js("window.history.replaceState(null, '', path)")
 
-private fun encodeUriComponent(value: String): String = js("encodeURIComponent(value)")
-
 private fun createRandomState(): String =
     js("Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')")
-
-private fun saveSessionValue(key: String, value: String): Unit =
-    js("window.sessionStorage.setItem(key, value)")
-
-private fun readSessionValue(key: String): String = js("window.sessionStorage.getItem(key) || ''")
-
-private fun removeSessionValue(key: String): Unit = js("window.sessionStorage.removeItem(key)")
 
 private fun addPageRestoreListener(onRestore: () -> Unit): JsAny =
     js("(() => { const listener = (event) => { if (event.persisted) onRestore(); }; window.addEventListener('pageshow', listener); return listener; })()")
@@ -59,6 +60,12 @@ private class BrowserSocialLoginLauncher(
 ) : SocialLoginLauncher {
 
     override fun launch(provider: Provider) {
+        if (provider == Provider.GOOGLE && isKakaoTalkInAppBrowser()) {
+            val externalBrowserUrl =
+                KAKAOTALK_OPEN_EXTERNAL_URL + encodeUriComponent(locationHref())
+            return navigateTo(externalBrowserUrl)
+        }
+
         val clientId = clientId(provider)
         if (clientId.isEmpty()) return onResult(SocialLoginResult.Failure(provider))
 
@@ -97,6 +104,9 @@ private class BrowserSocialLoginLauncher(
         }
     }
 
+    private fun isKakaoTalkInAppBrowser(): Boolean =
+        userAgent().contains(KAKAOTALK_USER_AGENT, ignoreCase = true)
+
     private fun clientId(provider: Provider): String = when (provider) {
         Provider.KAKAO -> AppConfig.KAKAO_REST_API_KEY
         Provider.GOOGLE -> AppConfig.GOOGLE_WEB_CLIENT_ID
@@ -104,17 +114,17 @@ private class BrowserSocialLoginLauncher(
 
     private fun authorizeUrl(provider: Provider, clientId: String, state: String): String {
         val query = "response_type=code" +
-                "&client_id=${encodeUriComponent(clientId)}" +
-                "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
-                "&state=$state"
+            "&client_id=${encodeUriComponent(clientId)}" +
+            "&redirect_uri=${encodeUriComponent(redirectUri(provider))}" +
+            "&state=$state"
         return when (provider) {
             Provider.KAKAO -> "$KAKAO_AUTHORIZE_URL?$query&prompt=$PROMPT_LOGIN"
 
             Provider.GOOGLE -> {
                 "$GOOGLE_AUTHORIZE_URL?$query" +
-                        "&scope=${encodeUriComponent(GOOGLE_SCOPE)}" +
-                        "&prompt=$PROMPT_SELECT_ACCOUNT" +
-                        "&access_type=$ACCESS_TYPE_OFFLINE"
+                    "&scope=${encodeUriComponent(GOOGLE_SCOPE)}" +
+                    "&prompt=$PROMPT_SELECT_ACCOUNT" +
+                    "&access_type=$ACCESS_TYPE_OFFLINE"
             }
         }
     }
@@ -134,7 +144,7 @@ actual fun rememberSocialLoginLauncher(onResult: (SocialLoginResult) -> Unit): S
     LaunchedEffect(launcher) {
         launcher.consumeRedirectResult()?.let { result -> currentOnResult(result) }
     }
-    
+
     DisposableEffect(Unit) {
         val listener = addPageRestoreListener { currentOnResult(SocialLoginResult.Cancelled) }
         onDispose { removePageRestoreListener(listener) }

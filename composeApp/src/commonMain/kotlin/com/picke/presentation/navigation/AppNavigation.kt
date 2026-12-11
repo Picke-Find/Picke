@@ -4,6 +4,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -190,5 +191,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         battleGraph(navController = navController)
 
         sharedPhilosopherTypeGraph(navController = navController)
+    }
+
+    LaunchedEffect(navController) {
+        navController.bindBrowserNavigation()
     }
 }

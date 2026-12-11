@@ -12,8 +12,6 @@ import io.ktor.client.request.post
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 internal class TokenRefresher(
     baseUrl: String,
@@ -29,18 +27,17 @@ internal class TokenRefresher(
         }
     }
 
-    private val mutex = Mutex()
     private var rejectedRefreshToken: String? = null
 
-    suspend fun refresh(staleAccessToken: String?): String? = mutex.withLock {
+    suspend fun refresh(staleAccessToken: String?): String? = withTokenRefreshLock {
         val savedAccessToken = preferencesManager.getAccessToken()
         if (!savedAccessToken.isNullOrEmpty() && savedAccessToken != staleAccessToken) {
-            return@withLock savedAccessToken
+            return@withTokenRefreshLock savedAccessToken
         }
 
         val refreshToken = preferencesManager.getRefreshToken()
         if (refreshToken.isNullOrEmpty() || refreshToken == rejectedRefreshToken) {
-            return@withLock null
+            return@withTokenRefreshLock null
         }
 
         val refreshResponse = refreshClient.post(AUTH_REFRESH_PATH) {
@@ -50,7 +47,7 @@ internal class TokenRefresher(
             if (refreshResponse.status == HttpStatusCode.Unauthorized) {
                 rejectedRefreshToken = refreshToken
             }
-            return@withLock null
+            return@withTokenRefreshLock null
         }
 
         val parsed = refreshResponse.body<BaseResponse<AuthResponseDto>>()

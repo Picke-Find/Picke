@@ -2,10 +2,11 @@ package com.picke.presentation.navigation
 
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import kotlin.reflect.KClass
 
-private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
+private val tabByBottomBarRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
     AppRoute.Home::class to BottomNavItem.Home,
     AppRoute.Explore::class to BottomNavItem.Explore,
     AppRoute.MyClass::class to BottomNavItem.Class,
@@ -27,6 +28,24 @@ private val bottomBarTabByRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapO
     AppRoute.NoticeEvent::class to BottomNavItem.My,
     AppRoute.NoticeEventDetail::class to BottomNavItem.My
 )
+
+private val tabByNoBottomBarRoute: Map<KClass<out AppRoute>, BottomNavItem> = mapOf(
+    AppRoute.TodayBattle::class to BottomNavItem.TodayBattle,
+    AppRoute.Class::class to BottomNavItem.Class,
+    AppRoute.ClassCreate::class to BottomNavItem.Class,
+    AppRoute.ClassBattlePreview::class to BottomNavItem.Class,
+    AppRoute.ClassJoin::class to BottomNavItem.Class,
+    AppRoute.ClassEdit::class to BottomNavItem.Class,
+    AppRoute.ClassShare::class to BottomNavItem.Class,
+    AppRoute.ClassDebate::class to BottomNavItem.Class,
+    AppRoute.ClassPreVote::class to BottomNavItem.Class,
+    AppRoute.ClassPostVote::class to BottomNavItem.Class,
+    AppRoute.ClassVoteResult::class to BottomNavItem.Class,
+    AppRoute.Withdraw::class to BottomNavItem.My
+)
+
+private val tabByRoute: Map<KClass<out AppRoute>, BottomNavItem> =
+    tabByBottomBarRoute + tabByNoBottomBarRoute
 
 fun NavController.navigateToTab(item: BottomNavItem) {
     popUpToTabScreen()
@@ -53,7 +72,8 @@ fun NavController.navigateToTabScreen() {
     }
 }
 
+internal fun NavDestination.restoreTab(): BottomNavItem =
+    tabByRoute.entries.firstOrNull { (route, _) -> hasRoute(route) }?.value ?: BottomNavItem.Home
+
 internal fun NavBackStackEntry.bottomBarTab(): BottomNavItem? =
-    bottomBarTabByRoute.entries
-        .firstOrNull { (route, _) -> destination.hasRoute(route) }
-        ?.value
+    tabByBottomBarRoute.entries.firstOrNull { (route, _) -> destination.hasRoute(route) }?.value
