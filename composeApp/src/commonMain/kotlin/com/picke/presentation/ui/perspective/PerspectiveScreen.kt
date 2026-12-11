@@ -61,6 +61,7 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_comment_delete_blocked
+import com.picke.resources.class_comment_required
 import com.picke.resources.comment_class_closed_message
 import com.picke.resources.comment_class_submit_failed_message
 import com.picke.resources.comment_class_submit_failed_retry
@@ -97,6 +98,7 @@ private object PerspectiveScreenDimens {
 @Composable
 fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToClassResult: (Long) -> Unit,
     onNavigateToComment: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PerspectiveViewModel = koinViewModel()
@@ -112,9 +114,13 @@ fun PerspectiveScreen(
             when (event) {
                 PerspectiveUiEvent.NavigateBack -> onNavigateBack()
 
+                is PerspectiveUiEvent.NavigateToClassResult -> onNavigateToClassResult(event.classId)
+
                 is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
 
                 PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                PerspectiveUiEvent.ShowCommentRequiredToast -> toastState.show(getString(Res.string.class_comment_required))
 
                 PerspectiveUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
@@ -186,7 +192,7 @@ private fun PerspectiveContent(
                         PickeTopAppBarTextAction(
                             icon = Res.drawable.ic_report,
                             text = stringResource(Res.string.top_app_bar_report),
-                            onClick = {}
+                            onClick = { onAction(PerspectiveUiAction.ClassReportClick) }
                         )
                     }
                 }
@@ -216,7 +222,7 @@ private fun PerspectiveContent(
                 battle != null -> {
                     PerspectiveStatsSection(
                         battle = battle,
-                        isOptionImageVisible = uiState.isOptionImageVisible
+                        isOptionImageVisible = uiState.classSetting?.isAiBattle != true
                     )
 
                     PerspectiveFilterSection(
@@ -487,7 +493,7 @@ private fun PerspectiveContentClassPreview() {
                 isClassBattle = true,
                 isLoading = false,
                 battle = DummyData.dummyPerspectiveBattle,
-                isOptionImageVisible = false
+                classSetting = DummyData.dummyPerspectiveClassSetting
             ),
             perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),

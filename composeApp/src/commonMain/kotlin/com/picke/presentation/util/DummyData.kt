@@ -54,6 +54,7 @@ import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveClassSettingUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -90,6 +91,11 @@ object DummyData {
         battleTitle = "원가 18만 원 명품은 사기다",
         opinionChanged = true,
         voteOptions = dummyVoteOptions
+    )
+
+    val dummyPerspectiveClassSetting = PerspectiveClassSettingUiModel(
+        isAiBattle = true,
+        isCommentRequired = true
     )
 
     val dummyPerspectives = listOf(

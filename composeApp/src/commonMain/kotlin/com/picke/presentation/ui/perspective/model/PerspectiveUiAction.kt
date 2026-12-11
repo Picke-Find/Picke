@@ -8,6 +8,8 @@ sealed interface PerspectiveUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data object ClassReportClick : SideEffectOnly
+
     data class OptionTabSelect(val optionId: Long?) : StateOnly
 
     data class SortSelect(val sort: PerspectiveSort) : StateOnly

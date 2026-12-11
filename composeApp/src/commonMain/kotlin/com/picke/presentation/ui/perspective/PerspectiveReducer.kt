@@ -63,7 +63,7 @@ internal fun reduce(state: PerspectiveUiState, mutation: PerspectiveMutation): P
                 isLoading = false,
                 isRefreshing = false,
                 battle = mutation.battle,
-                isOptionImageVisible = mutation.isOptionImageVisible,
+                classSetting = mutation.classSetting,
                 myPerspective = mutation.myPerspective
             )
         }
