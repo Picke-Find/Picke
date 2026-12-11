@@ -95,8 +95,12 @@ fun NavGraphBuilder.battleGraph(navController: NavController) {
                     navController.popBackStack()
                 }
             },
-            onNavigateToComment = { perspectiveId ->
-                navController.navigate(AppRoute.Comment(perspectiveId))
+            onNavigateToClassResult = { classId ->
+                navController.navigate(AppRoute.ClassResult(classId))
+            },
+            onNavigateToComment = { perspectiveId, classId ->
+                val route = AppRoute.Comment(perspectiveId = perspectiveId, classId = classId)
+                navController.navigate(route)
             }
         )
     }

@@ -6,7 +6,7 @@ data class PerspectiveUiState(
     val isRefreshing: Boolean = false,
     val isRequesting: Boolean = false,
     val battle: PerspectiveBattleUiModel? = null,
-    val isOptionImageVisible: Boolean = true,
+    val classSetting: PerspectiveClassSettingUiModel? = null,
     val myPerspective: PerspectiveUiModel? = null,
     val selectedOptionId: Long? = null,
     val sort: PerspectiveSort = PerspectiveSort.POPULAR,

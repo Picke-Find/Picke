@@ -12,6 +12,10 @@ import com.picke.data.feature.classroom.model.ClassJoinRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberNameUpdateRequestDto
 import com.picke.data.feature.classroom.model.ClassMemberResponseDto
 import com.picke.data.feature.classroom.model.ClassMidVoteRequestDto
+import com.picke.data.feature.classroom.model.ClassResultInsightResponseDto
+import com.picke.data.feature.classroom.model.ClassResultMyActivityResponseDto
+import com.picke.data.feature.classroom.model.ClassResultMyReportResponseDto
+import com.picke.data.feature.classroom.model.ClassResultResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketPreviewResponseDto
 import com.picke.data.feature.classroom.model.ClassTicketRegisterRequestDto
 import com.picke.data.feature.classroom.model.ClassTicketResponseDto
@@ -194,4 +198,27 @@ internal class ClassroomApi(
 
     suspend fun retryClassDebate(classId: Long): BaseResponse<ClassDebateResponseDto> =
         httpClient.post("api/v1/classes/$classId/battle/debate/retry").body()
+
+    suspend fun getClassResult(classId: Long): BaseResponse<ClassResultResponseDto> =
+        httpClient.get("api/v1/classes/$classId/result").body()
+
+    suspend fun getClassResultMyReport(classId: Long): BaseResponse<ClassResultMyReportResponseDto> =
+        httpClient.get("api/v1/classes/$classId/result/my-report").body()
+
+    suspend fun getClassResultInsight(classId: Long): BaseResponse<ClassResultInsightResponseDto> =
+        httpClient.get("api/v1/classes/$classId/result/insight").body()
+
+    suspend fun getClassResultMyActivity(
+        classId: Long,
+        cursor: String?
+    ): BaseResponse<ClassResultMyActivityResponseDto> =
+        httpClient.get("api/v1/classes/$classId/result/my-activity") {
+            parameter("cursor", cursor)
+        }.body()
+
+    suspend fun retryClassResultInsight(classId: Long): BaseResponse<ClassResultInsightResponseDto> =
+        httpClient.post("api/v1/classes/$classId/result/insight/retry").body()
+
+    suspend fun retryClassResultMyReport(classId: Long): BaseResponse<ClassResultMyReportResponseDto> =
+        httpClient.post("api/v1/classes/$classId/result/my-report/retry").body()
 }

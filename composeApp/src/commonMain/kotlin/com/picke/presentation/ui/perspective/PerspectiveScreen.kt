@@ -61,6 +61,7 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_comment_delete_blocked
+import com.picke.resources.class_comment_required
 import com.picke.resources.comment_class_closed_message
 import com.picke.resources.comment_class_submit_failed_message
 import com.picke.resources.comment_class_submit_failed_retry
@@ -83,6 +84,7 @@ import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import com.picke.resources.top_app_bar_report
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -97,7 +99,8 @@ private object PerspectiveScreenDimens {
 @Composable
 fun PerspectiveScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToComment: (Long) -> Unit,
+    onNavigateToClassResult: (Long) -> Unit,
+    onNavigateToComment: (Long, Long?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PerspectiveViewModel = koinViewModel()
 ) {
@@ -112,9 +115,15 @@ fun PerspectiveScreen(
             when (event) {
                 PerspectiveUiEvent.NavigateBack -> onNavigateBack()
 
-                is PerspectiveUiEvent.NavigateToComment -> onNavigateToComment(event.perspectiveId)
+                is PerspectiveUiEvent.NavigateToClassResult -> onNavigateToClassResult(event.classId)
+
+                is PerspectiveUiEvent.NavigateToComment -> {
+                    onNavigateToComment(event.perspectiveId, event.classId)
+                }
 
                 PerspectiveUiEvent.ShowLoadFailedToast -> toastState.show(getString(Res.string.toast_load_failed))
+
+                PerspectiveUiEvent.ShowCommentRequiredToast -> toastState.show(getString(Res.string.class_comment_required))
 
                 PerspectiveUiEvent.ShowActionFailedToast -> toastState.show(getString(Res.string.toast_action_failed))
 
@@ -163,11 +172,12 @@ private fun PerspectiveContent(
     } else {
         stringResource(Res.string.comment_empty_all)
     }
-    val inputHint = if (uiState.editingPerspectiveId != null) {
-        stringResource(Res.string.comment_input_hint_edit)
-    } else {
-        stringResource(Res.string.comment_input_hint_perspective)
-    }
+    val isClassClosed = uiState.classSetting?.isClosed == true
+    val inputHintRes = perspectiveInputHintRes(
+        isClassClosed = isClassClosed,
+        isEditing = uiState.editingPerspectiveId != null
+    )
+    val inputHint = stringResource(inputHintRes)
 
     LaunchedEffect(uiState.myPerspective) {
         listState.scrollToItem(0)
@@ -186,7 +196,7 @@ private fun PerspectiveContent(
                         PickeTopAppBarTextAction(
                             icon = Res.drawable.ic_report,
                             text = stringResource(Res.string.top_app_bar_report),
-                            onClick = {}
+                            onClick = { onAction(PerspectiveUiAction.ClassReportClick) }
                         )
                     }
                 }
@@ -199,7 +209,8 @@ private fun PerspectiveContent(
                 onSubmit = {
                     onAction(PerspectiveUiAction.SubmitClick(inputFieldState.text.toString()))
                 },
-                editingId = uiState.editingPerspectiveId
+                editingId = uiState.editingPerspectiveId,
+                enabled = !isClassClosed
             )
         },
         containerColor = backgroundColor,
@@ -216,7 +227,7 @@ private fun PerspectiveContent(
                 battle != null -> {
                     PerspectiveStatsSection(
                         battle = battle,
-                        isOptionImageVisible = uiState.isOptionImageVisible
+                        isOptionImageVisible = uiState.classSetting?.isAiBattle != true
                     )
 
                     PerspectiveFilterSection(
@@ -234,6 +245,7 @@ private fun PerspectiveContent(
                         myReviewingPerspective = uiState.myReviewingPerspective,
                         emptyMessage = emptyMessage,
                         isRefreshing = uiState.isRefreshing,
+                        isClosed = isClassClosed,
                         listState = listState,
                         onRefresh = { onAction(PerspectiveUiAction.Refresh) },
                         onPerspectiveClick = { perspectiveId ->
@@ -403,6 +415,7 @@ private fun PerspectiveListSection(
     myReviewingPerspective: PerspectiveUiModel?,
     emptyMessage: String,
     isRefreshing: Boolean,
+    isClosed: Boolean,
     listState: LazyListState,
     onRefresh: () -> Unit,
     onPerspectiveClick: (Long) -> Unit,
@@ -425,6 +438,7 @@ private fun PerspectiveListSection(
                 item {
                     PerspectiveItemCard(
                         item = myReviewingPerspective,
+                        isReadOnly = isClosed,
                         onEditClick = { onEditClick(myReviewingPerspective) },
                         onDeleteClick = { onDeleteClick(myReviewingPerspective.perspectiveId) }
                     )
@@ -445,6 +459,7 @@ private fun PerspectiveListSection(
             ) { item ->
                 PerspectiveItemCard(
                     item = item,
+                    isReadOnly = isClosed,
                     onClick = { onPerspectiveClick(item.perspectiveId) },
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
@@ -455,6 +470,13 @@ private fun PerspectiveListSection(
         }
     }
 }
+
+private fun perspectiveInputHintRes(isClassClosed: Boolean, isEditing: Boolean): StringResource =
+    when {
+        isClassClosed -> Res.string.comment_class_closed_message
+        isEditing -> Res.string.comment_input_hint_edit
+        else -> Res.string.comment_input_hint_perspective
+    }
 
 @Preview(name = "일반 배틀", showBackground = true)
 @Composable
@@ -487,7 +509,7 @@ private fun PerspectiveContentClassPreview() {
                 isClassBattle = true,
                 isLoading = false,
                 battle = DummyData.dummyPerspectiveBattle,
-                isOptionImageVisible = false
+                classSetting = DummyData.dummyPerspectiveClassSetting
             ),
             perspectives = perspectives,
             inputFieldState = rememberTextFieldState(),

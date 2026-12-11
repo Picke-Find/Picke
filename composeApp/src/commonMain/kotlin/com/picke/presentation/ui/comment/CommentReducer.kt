@@ -65,7 +65,8 @@ internal fun reduce(state: CommentUiState, mutation: CommentMutation): CommentUi
             state.copy(
                 isLoading = false,
                 isRefreshing = false,
-                perspective = mutation.perspective
+                perspective = mutation.perspective,
+                isClassClosed = mutation.isClassClosed
             )
         }
 

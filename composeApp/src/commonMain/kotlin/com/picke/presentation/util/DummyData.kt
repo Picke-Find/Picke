@@ -9,6 +9,16 @@ import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageU
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiModel
+import com.picke.presentation.ui.classroom.classmyopinion.model.ClassMyCommentUiModel
+import com.picke.presentation.ui.classroom.classmyopinion.model.ClassMyPerspectiveUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassFeedbackCoverage
+import com.picke.presentation.ui.classroom.classresult.model.ClassReportState
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultFeedbackItemUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultInsightUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultLimitedUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultReportUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultStanceUiModel
+import com.picke.presentation.ui.classroom.classresult.model.ClassResultSummaryUiModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteUiModel
 import com.picke.presentation.ui.classroom.classmember.model.ClassMemberUiModel
 import com.picke.presentation.ui.classroom.model.ClassBattleOptionUiModel
@@ -44,6 +54,7 @@ import com.picke.presentation.ui.my.ticket.model.ClassTicketStatus
 import com.picke.presentation.ui.my.ticket.model.TicketUiModel
 import com.picke.presentation.ui.my.ticket.ticketregister.model.TicketPreviewUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
+import com.picke.presentation.ui.perspective.model.PerspectiveClassSettingUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveVoteOptionUiModel
 import com.picke.presentation.ui.scenario.model.ScenarioChoiceUiModel
@@ -53,6 +64,10 @@ import com.picke.presentation.ui.todaybattle.model.TodayBattleOptionUiModel
 import com.picke.presentation.ui.todaybattle.model.TodayBattleUiModel
 import com.picke.presentation.ui.vote.model.BattleDetailUiModel
 import com.picke.presentation.ui.vote.model.BattleOptionUiModel
+import com.picke.resources.Res
+import com.picke.resources.class_result_next_focus
+import com.picke.resources.class_result_next_question
+import com.picke.resources.class_result_strength
 import kotlinx.datetime.LocalDateTime
 
 object DummyData {
@@ -76,6 +91,12 @@ object DummyData {
         battleTitle = "원가 18만 원 명품은 사기다",
         opinionChanged = true,
         voteOptions = dummyVoteOptions
+    )
+
+    val dummyPerspectiveClassSetting = PerspectiveClassSettingUiModel(
+        isAiBattle = true,
+        isCommentRequired = true,
+        isClosed = false
     )
 
     val dummyPerspectives = listOf(
@@ -722,6 +743,91 @@ object DummyData {
         bubbles = listOf(
             "사진은 그래도 사람이 직접 순간을 골랐습니다.",
             "AI의 그림에서 사람이 고른 것은 결과뿐이라면, 그 과정 없이도 예술이라 할 수 있을까요?"
+        )
+    )
+
+    val dummyClassResultSummary = ClassResultSummaryUiModel(
+        memberCount = 32,
+        participatedCount = 28,
+        commentedCount = 24,
+        stances = listOf(
+            ClassResultStanceUiModel(label = "낮춰야 한다", count = 18),
+            ClassResultStanceUiModel(label = "교정이 우선이다", count = 10)
+        )
+    )
+
+    val dummyClassResultInsight = ClassResultInsightUiModel(
+        state = ClassReportState.SUCCEEDED,
+        insightText = "처음에는 처벌을 강화해야 한다는 의견이 많았지만, 대화 후에는 교정과 보호를 함께 봐야 한다는 의견이 늘어났어요.",
+        isRetryable = false,
+        bestComment = "처벌만 강화하면 아이들이 다시 사회로 돌아올 길이 더 좁아진다고 생각해요.",
+        mostDebatedComment = "피해자의 고통을 생각하면 나이와 상관없이 책임을 지게 해야 한다고 생각해요."
+    )
+
+    val dummyClassResultReport = ClassResultReportUiModel(
+        state = ClassReportState.SUCCEEDED,
+        isRetryable = false,
+        preVoteStance = "낮춰야 한다",
+        postVoteStance = "교정이 우선이다",
+        perspectiveCount = 2,
+        commentCount = 3,
+        judgmentBasis = "처음에는 처벌의 효과를 기준으로 판단했지만, 토론 뒤에는 다시 사회로 돌아올 기회를 더 중요하게 봤어요.",
+        feedbackItems = listOf(
+            ClassResultFeedbackItemUiModel(
+                titleRes = Res.string.class_result_strength,
+                content = "상대 입장의 근거를 먼저 정리한 뒤 내 생각을 덧붙여 대화가 이어지게 했어요."
+            ),
+            ClassResultFeedbackItemUiModel(
+                titleRes = Res.string.class_result_next_focus,
+                content = "피해자의 입장에서 교정 중심 제도가 어떻게 보일지도 함께 생각해 보세요."
+            ),
+            ClassResultFeedbackItemUiModel(
+                titleRes = Res.string.class_result_next_question,
+                content = "처벌과 교정이 함께 이루어지려면 어떤 조건이 필요할까요?"
+            )
+        ),
+        coverage = ClassFeedbackCoverage.FULL,
+        limited = null
+    )
+
+    val dummyClassResultLimited = ClassResultLimitedUiModel(
+        headline = "작성된 의견이 없어요.",
+        message = "배틀에 참여했지만 작성된 의견이 없어 사고 과정 분석을 제공하지 않습니다.",
+        notice = "참여 여부와 투표 결과는 확인할 수 있습니다."
+    )
+
+    val dummyClassMyPerspectives = listOf(
+        ClassMyPerspectiveUiModel(
+            perspectiveId = 1L,
+            optionTitle = "교정이 우선이다",
+            content = "어린 나이에 저지른 잘못은 처벌보다 다시 사회로 돌아올 기회를 주는 교정이 더 효과적이라고 생각해요.",
+            likeCount = 12,
+            commentCount = 3
+        ),
+        ClassMyPerspectiveUiModel(
+            perspectiveId = 2L,
+            optionTitle = "교정이 우선이다",
+            content = "처벌만 강해지면 같은 잘못을 반복하지 않게 하는 방법은 오히려 줄어들 수 있어요.",
+            likeCount = 4,
+            commentCount = 0
+        )
+    )
+
+    val dummyClassMyComments = listOf(
+        ClassMyCommentUiModel(
+            commentId = 1L,
+            perspectiveTitle = "낮춰야 한다",
+            content = "피해자 입장에서는 처벌이 약하다고 느낄 수 있다는 점도 함께 봐야 할 것 같아요."
+        ),
+        ClassMyCommentUiModel(
+            commentId = 2L,
+            perspectiveTitle = "교정이 우선이다",
+            content = "교정 프로그램이 실제로 재범을 줄였다는 사례가 있으면 더 설득력 있을 것 같아요."
+        ),
+        ClassMyCommentUiModel(
+            commentId = 3L,
+            perspectiveTitle = "낮춰야 한다",
+            content = "나이 기준을 낮추면 어떤 범죄까지 처벌 대상이 되는지 궁금해요."
         )
     )
 }

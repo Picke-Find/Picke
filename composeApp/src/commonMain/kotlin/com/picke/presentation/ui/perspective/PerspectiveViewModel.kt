@@ -24,10 +24,10 @@ import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.presentation.navigation.AppRoute
 import com.picke.presentation.paging.CursorPagingCache
 import com.picke.presentation.paging.toCursorPage
-import com.picke.presentation.ui.classroom.model.ClassBattleType
 import com.picke.presentation.ui.classroom.model.ClassErrorCode
 import com.picke.presentation.ui.perspective.model.PerspectiveBattleUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveChange
+import com.picke.presentation.ui.perspective.model.PerspectiveClassSettingUiModel
 import com.picke.presentation.ui.perspective.model.PerspectiveDialog
 import com.picke.presentation.ui.perspective.model.PerspectiveMutation
 import com.picke.presentation.ui.perspective.model.PerspectiveSort
@@ -118,10 +118,12 @@ class PerspectiveViewModel(
 
             PerspectiveUiAction.BackClick -> sendEvent(PerspectiveUiEvent.NavigateBack)
 
+            PerspectiveUiAction.ClassReportClick -> openClassResult(state)
+
             PerspectiveUiAction.Refresh -> refresh(state)
 
             is PerspectiveUiAction.PerspectiveClick -> {
-                sendEvent(PerspectiveUiEvent.NavigateToComment(action.perspectiveId))
+                sendEvent(PerspectiveUiEvent.NavigateToComment(action.perspectiveId, route.classId))
             }
 
             is PerspectiveUiAction.LikeClick -> toggleLike(state, action)
@@ -159,11 +161,11 @@ class PerspectiveViewModel(
             val voteStatsDeferred = async { getVoteStatsUseCase(target) }
             val myVoteHistoryDeferred = async { getMyVoteHistoryUseCase(target) }
             val myPerspectivesDeferred = async { getMyPerspectivesUseCase(target) }
-            val isOptionImageVisibleDeferred = async { loadIsOptionImageVisible() }
+            val classSettingDeferred = async { loadClassSetting() }
             val voteStats = voteStatsDeferred.await().getOrNull()
             val myVoteHistory = myVoteHistoryDeferred.await().getOrNull()
             val myPerspectives = myPerspectivesDeferred.await().getOrNull()
-            val isOptionImageVisibleResult = isOptionImageVisibleDeferred.await()
+            val classSettingResult = classSettingDeferred.await()
 
             if (voteStats == null || myVoteHistory == null || myPerspectives == null) {
                 _uiState.update { reduce(it, PerspectiveMutation.BattleLoadFailed) }
@@ -178,11 +180,11 @@ class PerspectiveViewModel(
             )
             val mutation = PerspectiveMutation.BattleLoaded(
                 battle = battle,
-                isOptionImageVisible = isOptionImageVisibleResult.getOrDefault(true),
+                classSetting = classSettingResult.getOrNull(),
                 myPerspective = myPerspectives.firstOrNull()?.toUiModel()
             )
             _uiState.update { reduce(it, mutation) }
-            if (isOptionImageVisibleResult.isFailure) sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
+            if (classSettingResult.isFailure) sendEvent(PerspectiveUiEvent.ShowLoadFailedToast)
         }
     }
 
@@ -199,16 +201,24 @@ class PerspectiveViewModel(
         }
     }
 
-    private suspend fun loadIsOptionImageVisible(): Result<Boolean> =
+    private suspend fun loadClassSetting(): Result<PerspectiveClassSettingUiModel?> =
         when (target) {
-            is BattleTarget.General -> Result.success(true)
+            is BattleTarget.General -> Result.success(null)
 
-            is BattleTarget.Class -> {
-                getClassDetailUseCase(target.classId).map { classDetail ->
-                    !ClassBattleType.from(classDetail.battleType).isAiBattle
-                }
-            }
+            is BattleTarget.Class -> getClassDetailUseCase(target.classId).map { it.toUiModel() }
         }
+
+    private fun openClassResult(state: PerspectiveUiState) {
+        val classId = route.classId ?: return
+
+        val classSetting = state.classSetting
+        val event = when {
+            classSetting == null -> PerspectiveUiEvent.ShowLoadFailedToast
+            classSetting.isCommentRequired && state.myPerspective == null -> PerspectiveUiEvent.ShowCommentRequiredToast
+            else -> PerspectiveUiEvent.NavigateToClassResult(classId)
+        }
+        sendEvent(event)
+    }
 
     private fun refresh(state: PerspectiveUiState) {
         if (!state.isRefreshEnabled) return

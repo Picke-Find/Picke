@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picke.presentation.ui.classroom.classdebate.component.ClassDebateIntro
 import com.picke.presentation.ui.classroom.classdebate.component.ClassDebateRoundProgress
-import com.picke.presentation.ui.classroom.classdebate.component.ClassRetryChip
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateMessageUiModel
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateSpeaker
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateStatus
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiAction
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiEvent
 import com.picke.presentation.ui.classroom.classdebate.model.ClassDebateUiState
+import com.picke.presentation.ui.classroom.component.ClassRetryChip
 import com.picke.presentation.ui.component.LocalPickeToastState
 import com.picke.presentation.ui.component.PickeButton
 import com.picke.presentation.ui.component.PickeChatBubble

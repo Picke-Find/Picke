@@ -33,8 +33,6 @@ import com.picke.domain.feature.classroom.model.ClassTopicVersionBoard
 import com.picke.domain.feature.classroom.model.MyClassBoard
 import com.picke.domain.feature.classroom.repository.ClassroomRepository
 
-private const val CLASSROOM_NOT_MIGRATED = "클래스 화면을 옮길 때 구현"
-
 internal class ClassroomRepositoryImpl(
     private val classroomApi: ClassroomApi
 ) : ClassroomRepository {
@@ -262,23 +260,46 @@ internal class ClassroomRepositoryImpl(
             .map { it.toDomainModel() }
     }
 
-    override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+    override suspend fun getClassResult(classId: Long): Result<ClassResultBoard> = apiCall {
+        classroomApi.getClassResult(classId)
+            .toResult("클래스 결과를 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun getClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.getClassResultMyReport(classId)
+                .toResult("클래스 내 리포트를 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.getClassResultInsight(classId)
+                .toResult("클래스 AI 인사이트를 불러오지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun getClassResultMyActivity(
         classId: Long,
         cursor: String?
-    ): Result<ClassResultMyActivityBoard> = TODO(CLASSROOM_NOT_MIGRATED)
+    ): Result<ClassResultMyActivityBoard> = apiCall {
+        classroomApi.getClassResultMyActivity(classId, cursor)
+            .toResult("클래스 내 활동을 불러오지 못했습니다.")
+            .map { it.toDomainModel() }
+    }
 
     override suspend fun retryClassResultInsight(classId: Long): Result<ClassResultInsightBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.retryClassResultInsight(classId)
+                .toResult("클래스 AI 인사이트를 다시 만들지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 
     override suspend fun retryClassResultMyReport(classId: Long): Result<ClassResultMyReportBoard> =
-        TODO(CLASSROOM_NOT_MIGRATED)
+        apiCall {
+            classroomApi.retryClassResultMyReport(classId)
+                .toResult("클래스 내 리포트를 다시 만들지 못했습니다.")
+                .map { it.toDomainModel() }
+        }
 }

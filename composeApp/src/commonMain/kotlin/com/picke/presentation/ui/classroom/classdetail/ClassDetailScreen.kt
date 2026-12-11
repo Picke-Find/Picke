@@ -83,6 +83,8 @@ fun ClassDetailScreen(
     onNavigateToClassDebate: (Long) -> Unit,
     onNavigateToClassPostVote: (Long) -> Unit,
     onNavigateToClassVoteResult: (Long) -> Unit,
+    onNavigateToClassPerspective: (battleId: Long, classId: Long) -> Unit,
+    onNavigateToClassResult: (Long) -> Unit,
     onNavigateToClassShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ClassDetailViewModel = koinViewModel()
@@ -111,6 +113,12 @@ fun ClassDetailScreen(
                 is ClassDetailUiEvent.NavigateToClassPostVote -> onNavigateToClassPostVote(event.classId)
 
                 is ClassDetailUiEvent.NavigateToClassVoteResult -> onNavigateToClassVoteResult(event.classId)
+
+                is ClassDetailUiEvent.NavigateToClassPerspective -> {
+                    onNavigateToClassPerspective(event.battleId, event.classId)
+                }
+
+                is ClassDetailUiEvent.NavigateToClassResult -> onNavigateToClassResult(event.classId)
 
                 is ClassDetailUiEvent.NavigateToClassShare -> onNavigateToClassShare(event.classId)
 
@@ -195,7 +203,7 @@ private fun ClassDetailContent(
                     Spacer(modifier = Modifier.height(SpacingTokens.s20))
                     ClassDetailActionSection(
                         onBattleClick = { onAction(ClassDetailUiAction.BattleClick) },
-                        onResultClick = {}
+                        onResultClick = { onAction(ClassDetailUiAction.ResultClick) }
                     )
                 }
             }

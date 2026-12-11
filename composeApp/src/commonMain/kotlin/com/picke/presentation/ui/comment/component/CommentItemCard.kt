@@ -31,6 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CommentItemCard(
     item: CommentUiModel,
     modifier: Modifier = Modifier,
+    isReadOnly: Boolean = false,
     onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null,
@@ -41,6 +42,7 @@ fun CommentItemCard(
     val stance = item.stance
     val menuItems = commentMenuItems(
         item = item,
+        isReadOnly = isReadOnly,
         onEditClick = onEditClick,
         onDeleteClick = onDeleteClick,
         onReportClick = onReportClick
@@ -65,7 +67,7 @@ fun CommentItemCard(
                 contentDescription = stringResource(Res.string.comment_like),
                 count = item.likeCount,
                 contentColor = likeColor,
-                onClick = onLikeClick
+                onClick = if (isReadOnly) null else onLikeClick
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -79,6 +81,7 @@ fun CommentItemCard(
 
 private fun commentMenuItems(
     item: CommentUiModel,
+    isReadOnly: Boolean,
     onEditClick: (() -> Unit)?,
     onDeleteClick: (() -> Unit)?,
     onReportClick: (() -> Unit)?
@@ -95,6 +98,7 @@ private fun commentMenuItems(
         }
         return listOfNotNull(reportItem)
     }
+    if (isReadOnly) return emptyList()
 
     val deleteItem = if (onDeleteClick != null) {
         PickeMoreMenuItem(

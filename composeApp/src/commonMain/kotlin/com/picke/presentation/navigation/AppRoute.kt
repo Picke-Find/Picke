@@ -98,6 +98,12 @@ sealed interface AppRoute {
     data class ClassVoteResult(val classId: Long) : AppRoute
 
     @Serializable
+    data class ClassResult(val classId: Long) : AppRoute
+
+    @Serializable
+    data class ClassMyOpinion(val classId: Long) : AppRoute
+
+    @Serializable
     data class NoticeEvent(val noticeEventTab: String? = null) : AppRoute
 
     @Serializable
@@ -130,6 +136,7 @@ sealed interface AppRoute {
     @Serializable
     data class Comment(
         val perspectiveId: Long,
-        val commentId: Long? = null
+        val commentId: Long? = null,
+        val classId: Long? = null
     ) : AppRoute
 }

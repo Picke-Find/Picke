@@ -46,6 +46,7 @@ fun PerspectiveItemCard(
     modifier: Modifier = Modifier,
     contentColor: Color = PickeTheme.colors.textMuted,
     isContentExpanded: Boolean = false,
+    isReadOnly: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLikeClick: (() -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
@@ -55,6 +56,7 @@ fun PerspectiveItemCard(
     val isReviewing = item.status != PerspectiveStatus.PUBLISHED
     val menuItems = perspectiveMenuItems(
         item = item,
+        isReadOnly = isReadOnly,
         onEditClick = onEditClick,
         onDeleteClick = onDeleteClick,
         onReportClick = onReportClick
@@ -65,7 +67,10 @@ fun PerspectiveItemCard(
         } else {
             {
                 if (!isReviewing) {
-                    PerspectiveItemCounts(item = item, onLikeClick = onLikeClick)
+                    PerspectiveItemCounts(
+                        item = item,
+                        onLikeClick = if (isReadOnly) null else onLikeClick
+                    )
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -99,6 +104,7 @@ fun PerspectiveItemCard(
 
 private fun perspectiveMenuItems(
     item: PerspectiveUiModel,
+    isReadOnly: Boolean,
     onEditClick: (() -> Unit)?,
     onDeleteClick: (() -> Unit)?,
     onReportClick: (() -> Unit)?
@@ -115,7 +121,7 @@ private fun perspectiveMenuItems(
         }
         return listOfNotNull(reportItem)
     }
-    if (item.status == PerspectiveStatus.PENDING) return emptyList()
+    if (isReadOnly || item.status == PerspectiveStatus.PENDING) return emptyList()
 
     val deleteItem = if (onDeleteClick != null && item.status == PerspectiveStatus.PUBLISHED) {
         PickeMoreMenuItem(

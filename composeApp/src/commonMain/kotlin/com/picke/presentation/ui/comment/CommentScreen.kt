@@ -47,6 +47,7 @@ import com.picke.presentation.ui.theme.tokens.SpacingTokens
 import com.picke.presentation.util.DummyData
 import com.picke.resources.Res
 import com.picke.resources.class_comment_delete_blocked
+import com.picke.resources.comment_class_closed_message
 import com.picke.resources.comment_delete_confirm
 import com.picke.resources.comment_input_hint_edit
 import com.picke.resources.comment_input_hint_reply
@@ -60,6 +61,7 @@ import com.picke.resources.comment_report_success
 import com.picke.resources.toast_action_failed
 import com.picke.resources.toast_load_failed
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -120,11 +122,12 @@ private fun CommentContent(
     val backgroundColor = PickeTheme.colors.backgroundBeige
 
     val perspective = uiState.perspective
-    val inputHint = if (uiState.editTarget != null) {
-        stringResource(Res.string.comment_input_hint_edit)
-    } else {
-        stringResource(Res.string.comment_input_hint_reply)
-    }
+    val isClassClosed = uiState.isClassClosed
+    val inputHintRes = commentInputHintRes(
+        isClassClosed = isClassClosed,
+        isEditing = uiState.editTarget != null
+    )
+    val inputHint = stringResource(inputHintRes)
     val deleteMessage = if (uiState.dialog == CommentDialog.PerspectiveDelete) {
         Res.string.comment_perspective_delete_message
     } else {
@@ -148,7 +151,8 @@ private fun CommentContent(
                 onSubmit = {
                     onAction(CommentUiAction.SubmitClick(inputFieldState.text.toString()))
                 },
-                editingId = uiState.editingId
+                editingId = uiState.editingId,
+                enabled = !isClassClosed
             )
         },
         containerColor = backgroundColor,
@@ -167,6 +171,7 @@ private fun CommentContent(
                         item = perspective,
                         contentColor = PickeTheme.colors.textBody,
                         isContentExpanded = true,
+                        isReadOnly = isClassClosed,
                         onLikeClick = {
                             val action = CommentUiAction.PerspectiveLikeClick(
                                 isLiked = perspective.isLiked,
@@ -184,6 +189,7 @@ private fun CommentContent(
                     CommentListSection(
                         comments = comments,
                         isRefreshing = uiState.isRefreshing,
+                        isClosed = isClassClosed,
                         scrollTargetCommentId = uiState.scrollTargetCommentId,
                         onRefresh = { onAction(CommentUiAction.Refresh) },
                         onLikeClick = { item ->
@@ -243,6 +249,7 @@ private fun CommentContent(
 private fun CommentListSection(
     comments: LazyPagingItems<CommentUiModel>,
     isRefreshing: Boolean,
+    isClosed: Boolean,
     scrollTargetCommentId: Long?,
     onRefresh: () -> Unit,
     onLikeClick: (CommentUiModel) -> Unit,
@@ -285,6 +292,7 @@ private fun CommentListSection(
             ) { item ->
                 CommentItemCard(
                     item = item,
+                    isReadOnly = isClosed,
                     onLikeClick = { onLikeClick(item) },
                     onEditClick = { onEditClick(item) },
                     onDeleteClick = { onDeleteClick(item.commentId) },
@@ -294,6 +302,13 @@ private fun CommentListSection(
         }
     }
 }
+
+private fun commentInputHintRes(isClassClosed: Boolean, isEditing: Boolean): StringResource =
+    when {
+        isClassClosed -> Res.string.comment_class_closed_message
+        isEditing -> Res.string.comment_input_hint_edit
+        else -> Res.string.comment_input_hint_reply
+    }
 
 @Preview(showBackground = true)
 @Composable

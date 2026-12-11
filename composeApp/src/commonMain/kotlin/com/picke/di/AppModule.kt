@@ -44,6 +44,10 @@ import com.picke.domain.feature.classroom.usecase.GetClassBattleUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassDetailUseCase
 import com.picke.domain.feature.classroom.usecase.GetClassMembersUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultInsightUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultMyActivityUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultMyReportUseCase
+import com.picke.domain.feature.classroom.usecase.GetClassResultUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.GetMyClassesUseCase
 import com.picke.domain.feature.classroom.usecase.JoinClassUseCase
@@ -53,6 +57,8 @@ import com.picke.domain.feature.classroom.usecase.PreviewClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RegisterClassTicketUseCase
 import com.picke.domain.feature.classroom.usecase.RemoveMemberUseCase
 import com.picke.domain.feature.classroom.usecase.RetryClassDebateUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassResultInsightUseCase
+import com.picke.domain.feature.classroom.usecase.RetryClassResultMyReportUseCase
 import com.picke.domain.feature.classroom.usecase.SelectClassTopicCandidateUseCase
 import com.picke.domain.feature.classroom.usecase.StartClassDebateUseCase
 import com.picke.domain.feature.classroom.usecase.SubmitClassDebateReplyUseCase
@@ -110,6 +116,8 @@ import com.picke.presentation.ui.classroom.classdetail.ClassDetailViewModel
 import com.picke.presentation.ui.classroom.classedit.ClassEditViewModel
 import com.picke.presentation.ui.classroom.classjoin.ClassJoinViewModel
 import com.picke.presentation.ui.classroom.classmember.ClassMemberViewModel
+import com.picke.presentation.ui.classroom.classmyopinion.ClassMyOpinionViewModel
+import com.picke.presentation.ui.classroom.classresult.ClassResultViewModel
 import com.picke.presentation.ui.classroom.classshare.ClassShareViewModel
 import com.picke.presentation.ui.classroom.classvote.ClassVoteViewModel
 import com.picke.presentation.ui.classroom.classvote.model.ClassVoteType
@@ -231,6 +239,12 @@ private val useCaseModule = module {
     factory { StartClassDebateUseCase(get()) }
     factory { SubmitClassDebateReplyUseCase(get()) }
     factory { RetryClassDebateUseCase(get()) }
+    factory { GetClassResultUseCase(get()) }
+    factory { GetClassResultMyReportUseCase(get()) }
+    factory { GetClassResultInsightUseCase(get()) }
+    factory { GetClassResultMyActivityUseCase(get()) }
+    factory { RetryClassResultInsightUseCase(get()) }
+    factory { RetryClassResultMyReportUseCase(get()) }
     factory { GetBattleDetailUseCase(get()) }
     factory { GetBattleStatusUseCase(get()) }
     factory { GetVoteStatsUseCase(get()) }
@@ -413,6 +427,27 @@ private val presentationModule = module {
             retryClassDebateUseCase = get()
         )
     }
+    viewModel {
+        ClassResultViewModel(
+            savedStateHandle = get(),
+            getClassResultUseCase = get(),
+            getClassResultMyReportUseCase = get(),
+            getClassResultInsightUseCase = get(),
+            getClassResultMyActivityUseCase = get(),
+            getClassDetailUseCase = get(),
+            getClassBattleUseCase = get(),
+            retryClassResultInsightUseCase = get(),
+            retryClassResultMyReportUseCase = get()
+        )
+    }
+    viewModel {
+        ClassMyOpinionViewModel(
+            savedStateHandle = get(),
+            getMyPerspectivesUseCase = get(),
+            getClassMembersUseCase = get(),
+            getClassResultMyActivityUseCase = get()
+        )
+    }
     viewModel { (classVoteType: ClassVoteType) ->
         ClassVoteViewModel(
             classVoteType = classVoteType,
@@ -496,6 +531,7 @@ private val presentationModule = module {
             deleteCommentUseCase = get(),
             toggleCommentLikeUseCase = get(),
             reportCommentUseCase = get(),
+            getClassDetailUseCase = get(),
             perspectiveChangeBus = get()
         )
     }

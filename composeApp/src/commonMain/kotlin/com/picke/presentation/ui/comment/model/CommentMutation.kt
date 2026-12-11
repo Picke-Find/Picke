@@ -8,7 +8,10 @@ internal sealed interface CommentMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class PerspectiveLoaded(val perspective: PerspectiveUiModel) : CommentMutation
+    data class PerspectiveLoaded(
+        val perspective: PerspectiveUiModel,
+        val isClassClosed: Boolean
+    ) : CommentMutation
 
     data object PerspectiveLoadFailed : CommentMutation
 

@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val MY_CLASS_SKELETON_COUNT = 3
+private const val MY_CLASS_SKELETON_COUNT = 6
 
 @Composable
 fun MyClassScreen(
