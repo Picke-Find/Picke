@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.deeplink.DeepLinkInbox
 import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.classroom.classGraph
@@ -21,6 +23,9 @@ import com.picke.presentation.ui.my.myGraph
 import com.picke.presentation.ui.sharedphilosophertype.sharedPhilosopherTypeGraph
 import com.picke.presentation.ui.todaybattle.todayBattleGraph
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
 
@@ -196,4 +201,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     LaunchedEffect(navController) {
         navController.bindBrowserNavigation()
     }
+
+    LaunchedEffect(navController) {
+        DeepLinkInbox.route.filterNotNull().collectLatest { route ->
+            navController.currentBackStackEntryFlow.first { entry ->
+                !entry.destination.hasRoute(AppRoute.Login::class)
+            }
+            DeepLinkInbox.consume(route)
+            navController.openDeepLink(route)
+        }
+    }
+}
+
+internal fun NavController.openDeepLink(route: AppRoute) {
+    navigateToTabScreen()
+    navigate(route)
 }
