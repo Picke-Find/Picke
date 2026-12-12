@@ -6,6 +6,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.toRoute
+import com.picke.presentation.deeplink.deepLinkRoute
 import com.picke.presentation.util.decodeUriComponent
 import com.picke.presentation.util.encodeUriComponent
 import com.picke.presentation.util.locationHref
@@ -21,6 +22,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val PENDING_ROUTE_STORAGE_KEY = "pending_route"
+private const val PENDING_DEEP_LINK_STORAGE_KEY = "pending_deep_link"
+private const val HOME_PATH = "/"
 
 private val routeArgumentPattern = Regex("""\{.*?\}""")
 
@@ -42,8 +45,10 @@ private fun removeAddressInputListener(listener: JsAny): Unit =
 @OptIn(ExperimentalBrowserHistoryApi::class)
 internal actual suspend fun NavController.bindBrowserNavigation() {
     savePendingRoute()
+    savePendingDeepLink()
     currentBackStackEntryFlow.first { entry -> !entry.destination.hasRoute(AppRoute.Login::class) }
     takePendingRoute()?.let { route -> restoreRoute(route) }
+    takePendingDeepLink()?.let { route -> openDeepLink(route) }
     replacePath(locationHref())
     coroutineScope {
         launch {
@@ -66,6 +71,20 @@ private fun takePendingRoute(): String? {
     val route = readSessionValue(PENDING_ROUTE_STORAGE_KEY)
     removeSessionValue(PENDING_ROUTE_STORAGE_KEY)
     return route.ifEmpty { null }
+}
+
+private fun savePendingDeepLink() {
+    val url = locationHref()
+    if (deepLinkRoute(url) == null) return
+
+    saveSessionValue(PENDING_DEEP_LINK_STORAGE_KEY, url)
+    replacePath(HOME_PATH)
+}
+
+private fun takePendingDeepLink(): AppRoute? {
+    val url = readSessionValue(PENDING_DEEP_LINK_STORAGE_KEY)
+    removeSessionValue(PENDING_DEEP_LINK_STORAGE_KEY)
+    return deepLinkRoute(url)
 }
 
 private fun addressInputs(): Flow<Unit> = callbackFlow {
