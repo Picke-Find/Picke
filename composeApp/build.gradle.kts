@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.io.StringReader
@@ -71,6 +72,48 @@ abstract class GenerateAppConfigTask : DefaultTask() {
     }
 }
 
+abstract class GenerateAppLinkFilesTask : DefaultTask() {
+    @get:Input
+    abstract val androidPackageName: Property<String>
+
+    @get:Input
+    abstract val androidCertFingerprints: ListProperty<String>
+
+    @get:Input
+    abstract val iosAppId: Property<String>
+
+    @get:Input
+    abstract val linkPaths: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val wellKnownDir = outputDir.get().dir(".well-known").asFile
+        wellKnownDir.mkdirs()
+        val assetLinks = listOf(
+            mapOf(
+                "relation" to listOf("delegate_permission/common.handle_all_urls"),
+                "target" to mapOf(
+                    "namespace" to "android_app",
+                    "package_name" to androidPackageName.get(),
+                    "sha256_cert_fingerprints" to androidCertFingerprints.get()
+                )
+            )
+        )
+        File(wellKnownDir, "assetlinks.json").writeText(JsonOutput.toJson(assetLinks))
+        val appSiteAssociation = mapOf(
+            "applinks" to mapOf(
+                "apps" to emptyList<String>(),
+                "details" to listOf(mapOf("appID" to iosAppId.get(), "paths" to linkPaths.get()))
+            )
+        )
+        File(wellKnownDir, "apple-app-site-association")
+            .writeText(JsonOutput.toJson(appSiteAssociation))
+    }
+}
+
 val localPropertiesText = providers.fileContents(
     rootProject.layout.projectDirectory.file("local.properties")
 ).asText
@@ -99,6 +142,33 @@ val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig
     iosConfigFile.set(
         rootProject.layout.projectDirectory.file("iosApp/Configuration/Local.xcconfig")
     )
+}
+
+val iosProjectConfig = providers.fileContents(
+    rootProject.layout.projectDirectory.file("iosApp/Configuration/Config.xcconfig")
+).asText.orElse("").map { text ->
+    text.lines()
+        .filter { line -> '=' in line && !line.startsWith("#") }
+        .associate { line -> line.substringBefore('=').trim() to line.substringAfter('=').trim() }
+}
+
+val generateAppLinkFiles = tasks.register<GenerateAppLinkFilesTask>("generateAppLinkFiles") {
+    androidPackageName.set("com.picke.app")
+    androidCertFingerprints.set(
+        localProperties.map { properties ->
+            properties.getProperty("ANDROID_APP_LINK_SHA256", "")
+                .split(",")
+                .map { fingerprint -> fingerprint.trim() }
+                .filter { fingerprint -> fingerprint.isNotEmpty() }
+        }
+    )
+    iosAppId.set(
+        iosProjectConfig.map { config ->
+            "${config["TEAM_ID"].orEmpty()}.${config["BUNDLE_ID"].orEmpty()}"
+        }
+    )
+    linkPaths.set(listOf("/recap/*", "/battle/*"))
+    outputDir.set(layout.buildDirectory.dir("generated/appLinks/resources"))
 }
 
 kotlin {
@@ -187,6 +257,7 @@ kotlin {
             }
         }
         wasmJsMain {
+            resources.srcDir(generateAppLinkFiles.map { it.outputDir })
             languageSettings {
                 optIn("kotlin.js.ExperimentalWasmJsInterop")
             }
