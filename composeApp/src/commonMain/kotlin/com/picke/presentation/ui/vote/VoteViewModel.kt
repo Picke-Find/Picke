@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.picke.domain.feature.battle.usecase.GetBattleDetailUseCase
-import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.navigation.AppRoute
@@ -15,6 +14,7 @@ import com.picke.presentation.share.InstagramStoryBackground
 import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
+import com.picke.presentation.share.battleShareUrl
 import com.picke.presentation.share.createBattleKakaoShareContent
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.vote.model.VoteMutation
@@ -38,8 +38,7 @@ class VoteViewModel(
     private val contentSharer: ContentSharer,
     savedStateHandle: SavedStateHandle,
     private val getBattleDetailUseCase: GetBattleDetailUseCase,
-    private val submitVoteUseCase: SubmitVoteUseCase,
-    private val getBattleShareLinkUseCase: GetBattleShareLinkUseCase
+    private val submitVoteUseCase: SubmitVoteUseCase
 ) : ViewModel() {
 
     private val battleId: Long = when (voteType) {
@@ -74,8 +73,6 @@ class VoteViewModel(
 
             VoteUiAction.BackClick -> sendEvent(VoteUiEvent.NavigateBack)
 
-            VoteUiAction.ShareClick -> fetchShareLink(state)
-
             VoteUiAction.SubmitClick -> submitVote(state)
 
             is VoteUiAction.ShareChannelClick -> shareBattle(state, action.channel)
@@ -94,46 +91,24 @@ class VoteViewModel(
         viewModelScope.launch {
             getBattleDetailUseCase(battleId)
                 .onSuccess { battleDetail ->
-                    _uiState.update {
-                        reduce(it, VoteMutation.BattleDetailLoaded(battleDetail.toUiModel()))
-                    }
+                    val battleDetailUiModel = battleDetail.toUiModel()
+                    val shareUrl = battleShareUrl(battleId)
+                    val kakaoShareContent = createBattleKakaoShareContent(
+                        title = battleDetailUiModel.title,
+                        description = battleDetailUiModel.description,
+                        thumbnailUrl = battleDetailUiModel.thumbnailUrl,
+                        shareUrl = shareUrl
+                    )
+                    val mutation = VoteMutation.BattleDetailLoaded(
+                        battleDetail = battleDetailUiModel,
+                        shareUrl = shareUrl,
+                        kakaoShareContent = kakaoShareContent
+                    )
+                    _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, VoteMutation.BattleDetailLoadFailed) }
                     sendEvent(VoteUiEvent.ShowLoadFailedToast)
-                }
-        }
-    }
-
-    private fun fetchShareLink(state: VoteUiState) {
-        if (!state.isShareLinkFetchNeeded) return
-
-        val battleDetail = state.battleDetail
-        if (battleDetail == null) {
-            _uiState.update { reduce(it, VoteMutation.RequestFailed) }
-            return
-        }
-        val description =
-            if (state.voteType == VoteType.PRE) battleDetail.summary else battleDetail.description
-
-        viewModelScope.launch {
-            getBattleShareLinkUseCase(battleId.toInt())
-                .onSuccess { shareLink ->
-                    val kakaoShareContent = createBattleKakaoShareContent(
-                        title = battleDetail.title,
-                        description = description,
-                        thumbnailUrl = battleDetail.thumbnailUrl,
-                        shareUrl = shareLink.shareUrl
-                    )
-                    _uiState.update {
-                        reduce(
-                            it,
-                            VoteMutation.ShareLinkLoaded(shareLink.shareUrl, kakaoShareContent)
-                        )
-                    }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, VoteMutation.RequestFailed) }
                 }
         }
     }

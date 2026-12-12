@@ -487,8 +487,7 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             savedStateHandle = get(),
             getBattleDetailUseCase = get(),
-            submitVoteUseCase = get(),
-            getBattleShareLinkUseCase = get()
+            submitVoteUseCase = get()
         )
     }
     viewModel { (audioPlayer: AudioPlayer) ->
@@ -540,8 +539,7 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             fetchTodayBattlesUseCase = get(),
             getBattleStatusUseCase = get(),
-            submitVoteUseCase = get(),
-            getBattleShareLinkUseCase = get()
+            submitVoteUseCase = get()
         )
     }
 }

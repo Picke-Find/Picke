@@ -12,7 +12,4 @@ data class TodayBattleUiState(
 ) {
     val isEnterEnabled: Boolean
         get() = selectedOptionId != null && !isRequesting
-
-    internal val isShareLinkFetchNeeded: Boolean
-        get() = share.shareUrl == null && !isRequesting
 }

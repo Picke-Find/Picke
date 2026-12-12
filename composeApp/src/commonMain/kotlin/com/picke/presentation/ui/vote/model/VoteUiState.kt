@@ -14,7 +14,4 @@ data class VoteUiState(
 ) {
     val isSubmitEnabled: Boolean
         get() = selectedOptionId != null && !isRequesting
-
-    internal val isShareLinkFetchNeeded: Boolean
-        get() = share.shareUrl == null && !isRequesting
 }

@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.battle.usecase.GetBattleStatusUseCase
-import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.todaybattle.usecase.FetchTodayBattlesUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteResult
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
@@ -13,6 +12,7 @@ import com.picke.presentation.share.InstagramStoryBackground
 import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
+import com.picke.presentation.share.battleShareUrl
 import com.picke.presentation.share.createBattleKakaoShareContent
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.battleentry.model.BattleStep
@@ -35,8 +35,7 @@ class TodayBattleViewModel(
     private val contentSharer: ContentSharer,
     private val fetchTodayBattlesUseCase: FetchTodayBattlesUseCase,
     private val getBattleStatusUseCase: GetBattleStatusUseCase,
-    private val submitVoteUseCase: SubmitVoteUseCase,
-    private val getBattleShareLinkUseCase: GetBattleShareLinkUseCase
+    private val submitVoteUseCase: SubmitVoteUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -63,8 +62,6 @@ class TodayBattleViewModel(
 
             TodayBattleUiAction.BackClick -> sendEvent(TodayBattleUiEvent.NavigateBack)
 
-            TodayBattleUiAction.ShareClick -> fetchShareLink(state)
-
             TodayBattleUiAction.EnterClick -> enterBattle(state)
 
             is TodayBattleUiAction.ShareChannelClick -> shareBattle(state, action.channel)
@@ -84,40 +81,26 @@ class TodayBattleViewModel(
             fetchTodayBattlesUseCase()
                 .onSuccess { todayBattle ->
                     val todayBattleUiModels = todayBattle.items.map { it.toUiModel() }
-                    val mutation = TodayBattleMutation.TodayBattlesLoaded(todayBattleUiModels)
+                    val firstTodayBattle = todayBattleUiModels.firstOrNull()
+                    val shareUrl = firstTodayBattle?.let { battleShareUrl(it.battleId) }
+                    val kakaoShareContent = firstTodayBattle?.let { battle ->
+                        createBattleKakaoShareContent(
+                            title = battle.title,
+                            description = battle.summary,
+                            thumbnailUrl = battle.thumbnailUrl,
+                            shareUrl = battleShareUrl(battle.battleId)
+                        )
+                    }
+                    val mutation = TodayBattleMutation.TodayBattlesLoaded(
+                        todayBattles = todayBattleUiModels,
+                        shareUrl = shareUrl,
+                        kakaoShareContent = kakaoShareContent
+                    )
                     _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, TodayBattleMutation.TodayBattlesLoadFailed) }
                     sendEvent(TodayBattleUiEvent.ShowLoadFailedToast)
-                }
-        }
-    }
-
-    private fun fetchShareLink(state: TodayBattleUiState) {
-        if (!state.isShareLinkFetchNeeded) return
-
-        val todayBattle = state.todayBattles?.firstOrNull()
-        if (todayBattle == null) {
-            _uiState.update { reduce(it, TodayBattleMutation.RequestFailed) }
-            return
-        }
-
-        viewModelScope.launch {
-            getBattleShareLinkUseCase(todayBattle.battleId.toInt())
-                .onSuccess { shareLink ->
-                    val kakaoShareContent = createBattleKakaoShareContent(
-                        title = todayBattle.title,
-                        description = todayBattle.summary,
-                        thumbnailUrl = todayBattle.thumbnailUrl,
-                        shareUrl = shareLink.shareUrl
-                    )
-                    val mutation =
-                        TodayBattleMutation.ShareLinkLoaded(shareLink.shareUrl, kakaoShareContent)
-                    _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, TodayBattleMutation.RequestFailed) }
                 }
         }
     }

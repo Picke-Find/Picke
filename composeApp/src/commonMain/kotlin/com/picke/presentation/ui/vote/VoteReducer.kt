@@ -8,12 +8,7 @@ import com.picke.presentation.ui.vote.model.VoteUiState
 internal fun reduce(state: VoteUiState, action: VoteUiAction): VoteUiState = when (action) {
     is VoteUiAction.SideEffectOnly -> state
 
-    VoteUiAction.ShareClick -> {
-        state.copy(
-            isRequesting = state.isRequesting || state.isShareLinkFetchNeeded,
-            share = state.share.copy(isDialogVisible = true)
-        )
-    }
+    VoteUiAction.ShareClick -> state.copy(share = state.share.copy(isDialogVisible = true))
 
     is VoteUiAction.OptionSelect -> state.copy(selectedOptionId = action.optionId)
 
@@ -40,21 +35,18 @@ internal fun reduce(state: VoteUiState, mutation: VoteMutation): VoteUiState {
         VoteMutation.RequestFailed -> state
 
         is VoteMutation.BattleDetailLoaded -> {
-            state.copy(
-                isLoading = false,
-                battleDetail = mutation.battleDetail
-            )
-        }
-
-        VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
-
-        is VoteMutation.ShareLinkLoaded -> {
             val share = state.share.copy(
                 shareUrl = mutation.shareUrl,
                 kakaoShareContent = mutation.kakaoShareContent
             )
-            state.copy(share = share)
+            state.copy(
+                isLoading = false,
+                battleDetail = mutation.battleDetail,
+                share = share
+            )
         }
+
+        VoteMutation.BattleDetailLoadFailed -> state.copy(isLoading = false, battleDetail = null)
 
         VoteMutation.PointShortage -> state.copy(isPointShortageDialogVisible = true)
     }
