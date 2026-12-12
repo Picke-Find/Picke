@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* iOSApp.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* ContentView.swift */; };
+		E697604430C529F100EF39E4 /* KakaoSDKCommon in Frameworks */ = {isa = PBXBuildFile; productRef = E697604330C529F100EF39E4 /* KakaoSDKCommon */; };
+		E697604630C529F100EF39E4 /* KakaoSDKShare in Frameworks */ = {isa = PBXBuildFile; productRef = E697604530C529F100EF39E4 /* KakaoSDKShare */; };
+		E697604830C529F100EF39E4 /* KakaoSDKTemplate in Frameworks */ = {isa = PBXBuildFile; productRef = E697604730C529F100EF39E4 /* KakaoSDKTemplate */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +27,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E697604430C529F100EF39E4 /* KakaoSDKCommon in Frameworks */,
+				E697604630C529F100EF39E4 /* KakaoSDKShare in Frameworks */,
+				E697604830C529F100EF39E4 /* KakaoSDKTemplate in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -35,6 +41,7 @@
 			children = (
 				C10000000000000000000003 /* Configuration */,
 				C10000000000000000000001 /* iosApp */,
+				E697603430C525B600EF39E4 /* Frameworks */,
 				C10000000000000000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,6 +70,13 @@
 				F10000000000000000000004 /* Config.xcconfig */,
 			);
 			path = Configuration;
+			sourceTree = "<group>";
+		};
+		E697603430C525B600EF39E4 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -111,6 +125,9 @@
 				Base,
 			);
 			mainGroup = C10000000000000000000000;
+			packageReferences = (
+				E697604230C529F100EF39E4 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
+			);
 			productRefGroup = C10000000000000000000002 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -305,6 +322,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E697604230C529F100EF39E4 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kakao/kakao-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E697604330C529F100EF39E4 /* KakaoSDKCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E697604230C529F100EF39E4 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
+			productName = KakaoSDKCommon;
+		};
+		E697604530C529F100EF39E4 /* KakaoSDKShare */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E697604230C529F100EF39E4 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
+			productName = KakaoSDKShare;
+		};
+		E697604730C529F100EF39E4 /* KakaoSDKTemplate */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E697604230C529F100EF39E4 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
+			productName = KakaoSDKTemplate;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D10000000000000000000001 /* Project object */;
 }

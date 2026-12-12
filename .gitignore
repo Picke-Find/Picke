@@ -24,7 +24,6 @@ google-services.json
 xcuserdata/
 *.xcuserstate
 DerivedData/
-*.xcworkspace/xcshareddata/swiftpm/
 iosApp/Pods/
 GoogleService-Info.plist
 
