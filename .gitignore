@@ -24,6 +24,7 @@ google-services.json
 xcuserdata/
 *.xcuserstate
 DerivedData/
+iosApp/Configuration/Local.xcconfig
 iosApp/Pods/
 GoogleService-Info.plist
 

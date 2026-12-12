@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.io.StringReader
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -43,6 +44,12 @@ abstract class GenerateAppConfigTask : DefaultTask() {
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
+    @get:Input
+    abstract val iosValues: MapProperty<String, String>
+
+    @get:OutputFile
+    abstract val iosConfigFile: RegularFileProperty
+
     @TaskAction
     fun generate() {
         val constants = values.get().toSortedMap().entries.joinToString("\n") { (key, value) ->
@@ -58,24 +65,40 @@ abstract class GenerateAppConfigTask : DefaultTask() {
         file.writeText(
             "package com.picke.config\n\nobject AppConfig {\n$constants\n$debugConstant\n}"
         )
+        val iosSettings = iosValues.get()
+            .toSortedMap().entries.joinToString("\n") { (key, value) -> "$key=$value" }
+        iosConfigFile.get().asFile.writeText(iosSettings)
     }
 }
 
 val localPropertiesText = providers.fileContents(
     rootProject.layout.projectDirectory.file("local.properties")
 ).asText
+val localProperties = localPropertiesText.orElse("").map { text ->
+    Properties().apply { load(StringReader(text)) }
+}
 
 val generateAppConfig = tasks.register<GenerateAppConfigTask>("generateAppConfig") {
     values.set(
-        localPropertiesText.orElse("").map { text ->
-            val properties = Properties()
-            properties.load(StringReader(text))
+        localProperties.map { properties ->
             appConfigKeys.associateWith { key -> properties.getProperty(key, "") } +
                 ("API_BASE_URL" to properties.getProperty(apiBaseUrlKey, ""))
         }
     )
     debug.set(!isReleaseBuild)
     outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
+    iosValues.set(
+        localProperties.map { properties ->
+            mapOf(
+                "KAKAO_APP_KEY" to properties.getProperty("KAKAO_DEBUG_APPKEY", ""),
+                "WEB_LINK_HOST" to URI(properties.getProperty("WEB_BASE_URL", "")).host.orEmpty(),
+                "APP_LINK_HOST" to properties.getProperty("APP_LINK_HOST", "")
+            )
+        }
+    )
+    iosConfigFile.set(
+        rootProject.layout.projectDirectory.file("iosApp/Configuration/Local.xcconfig")
+    )
 }
 
 kotlin {
