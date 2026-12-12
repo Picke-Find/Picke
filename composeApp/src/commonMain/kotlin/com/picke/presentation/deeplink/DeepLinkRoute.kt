@@ -16,9 +16,18 @@ internal fun deepLinkRoute(url: String): AppRoute? {
     val query = address.substringAfter('?', "")
     if (host == KAKAO_LINK_HOST) return kakaoLinkRoute(query)
 
-    val path = address.substringAfter('/', "").substringBefore('?')
-    return shareLinkRoute(path)
+    return shareLinkRoute(sharePath(url))
 }
+
+internal fun isShareLinkPath(url: String): Boolean {
+    val linkType = sharePath(url).substringBefore('/')
+    return linkType == PHILOSOPHER_TYPE_PATH || linkType == BATTLE_PATH
+}
+
+private fun sharePath(url: String): String = url.substringAfter(SCHEME_SEPARATOR, url)
+    .substringBefore('#')
+    .substringAfter('/', "")
+    .substringBefore('?')
 
 private fun kakaoLinkRoute(query: String): AppRoute? {
     val parameters = query.split('&').associate { parameter ->

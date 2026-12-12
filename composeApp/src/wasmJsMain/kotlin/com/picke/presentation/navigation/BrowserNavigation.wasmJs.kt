@@ -7,6 +7,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.toRoute
 import com.picke.presentation.deeplink.deepLinkRoute
+import com.picke.presentation.deeplink.isShareLinkPath
 import com.picke.presentation.util.decodeUriComponent
 import com.picke.presentation.util.encodeUriComponent
 import com.picke.presentation.util.locationHref
@@ -75,9 +76,9 @@ private fun takePendingRoute(): String? {
 
 private fun savePendingDeepLink() {
     val url = locationHref()
-    if (deepLinkRoute(url) == null) return
+    if (!isShareLinkPath(url)) return
 
-    saveSessionValue(PENDING_DEEP_LINK_STORAGE_KEY, url)
+    if (deepLinkRoute(url) != null) saveSessionValue(PENDING_DEEP_LINK_STORAGE_KEY, url)
     replacePath(HOME_PATH)
 }
 
