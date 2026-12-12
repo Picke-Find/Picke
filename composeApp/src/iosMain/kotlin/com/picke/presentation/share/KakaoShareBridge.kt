@@ -15,6 +15,7 @@ interface KakaoShareBridge {
         description: String,
         imageUrl: String,
         linkUrl: String,
+        executionParams: Map<String, String>,
         buttonTitle: String,
         onComplete: (Boolean) -> Unit
     )
@@ -22,6 +23,7 @@ interface KakaoShareBridge {
     fun shareText(
         text: String,
         linkUrl: String,
+        executionParams: Map<String, String>,
         buttonTitle: String,
         onComplete: (Boolean) -> Unit
     )

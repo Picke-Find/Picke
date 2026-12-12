@@ -97,7 +97,8 @@ class VoteViewModel(
                         title = battleDetailUiModel.title,
                         description = battleDetailUiModel.description,
                         thumbnailUrl = battleDetailUiModel.thumbnailUrl,
-                        shareUrl = shareUrl
+                        shareUrl = shareUrl,
+                        battleId = battleId
                     )
                     val mutation = VoteMutation.BattleDetailLoaded(
                         battleDetail = battleDetailUiModel,

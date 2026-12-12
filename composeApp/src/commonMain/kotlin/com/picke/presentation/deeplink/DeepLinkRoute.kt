@@ -47,3 +47,9 @@ private fun shareLinkRoute(path: String): AppRoute? {
         else -> null
     }
 }
+
+internal fun philosopherTypeKakaoExecutionParams(shareKey: String): Map<String, String> =
+    mapOf(REPORT_ID_PARAMETER to shareKey)
+
+internal fun battleKakaoExecutionParams(battleId: Long): Map<String, String> =
+    mapOf(BATTLE_ID_PARAMETER to battleId.toString())

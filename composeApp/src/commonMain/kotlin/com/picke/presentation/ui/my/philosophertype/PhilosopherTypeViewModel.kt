@@ -102,7 +102,8 @@ class PhilosopherTypeViewModel(
                         philosopherLabel = philosopher.philosopherLabel,
                         description = philosopher.description,
                         imageUrl = contentSharer.uploadKakaoImage(image),
-                        shareUrl = shareUrl
+                        shareUrl = shareUrl,
+                        shareKey = shareKey.shareKey
                     )
                     val mutation =
                         PhilosopherTypeMutation.ShareContentLoaded(shareUrl, kakaoShareContent)

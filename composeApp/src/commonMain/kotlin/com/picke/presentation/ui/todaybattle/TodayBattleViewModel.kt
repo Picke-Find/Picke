@@ -88,7 +88,8 @@ class TodayBattleViewModel(
                             title = battle.title,
                             description = battle.summary,
                             thumbnailUrl = battle.thumbnailUrl,
-                            shareUrl = battleShareUrl(battle.battleId)
+                            shareUrl = battleShareUrl(battle.battleId),
+                            battleId = battle.battleId
                         )
                     }
                     val mutation = TodayBattleMutation.TodayBattlesLoaded(
