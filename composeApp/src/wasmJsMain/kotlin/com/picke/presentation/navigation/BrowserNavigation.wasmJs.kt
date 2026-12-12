@@ -8,8 +8,10 @@ import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.toRoute
 import com.picke.presentation.util.decodeUriComponent
 import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.locationHref
 import com.picke.presentation.util.readSessionValue
 import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.replacePath
 import com.picke.presentation.util.saveSessionValue
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
@@ -23,9 +25,6 @@ private const val PENDING_ROUTE_STORAGE_KEY = "pending_route"
 private val routeArgumentPattern = Regex("""\{.*?\}""")
 
 private fun locationHash(): String = js("window.location.hash")
-
-private fun clearHistoryState(): Unit =
-    js("window.history.replaceState(null, '', window.location.href)")
 
 private fun addAddressInputListener(onAddressInput: () -> Unit): JsAny = js(
     """(() => {
@@ -45,7 +44,7 @@ internal actual suspend fun NavController.bindBrowserNavigation() {
     savePendingRoute()
     currentBackStackEntryFlow.first { entry -> !entry.destination.hasRoute(AppRoute.Login::class) }
     takePendingRoute()?.let { route -> restoreRoute(route) }
-    clearHistoryState()
+    replacePath(locationHref())
     coroutineScope {
         launch {
             bindToBrowserNavigation { entry -> entry.urlFragment() }
