@@ -2,12 +2,8 @@ package com.picke.domain.feature.share.repository
 
 import com.picke.domain.feature.mypage.model.PhilosopherTypeBoard
 import com.picke.domain.feature.share.model.ShareKey
-import com.picke.domain.feature.share.model.ShareUrl
 
 interface ShareRepository {
-    // 배틀 공유 링크 가져오기
-    suspend fun getBattleShareLink(battleId: Int): Result<ShareUrl>
-
     // 나의 철학자 유형 공유키 가져오기
     suspend fun getPhilosopherTypeShareKey(): Result<ShareKey>
 

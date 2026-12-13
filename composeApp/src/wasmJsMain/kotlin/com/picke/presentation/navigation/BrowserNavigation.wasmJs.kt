@@ -6,10 +6,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.toRoute
+import com.picke.presentation.deeplink.deepLinkRoute
+import com.picke.presentation.deeplink.isShareLinkPath
 import com.picke.presentation.util.decodeUriComponent
 import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.locationHref
 import com.picke.presentation.util.readSessionValue
 import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.replacePath
 import com.picke.presentation.util.saveSessionValue
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
@@ -19,13 +23,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val PENDING_ROUTE_STORAGE_KEY = "pending_route"
+private const val PENDING_DEEP_LINK_STORAGE_KEY = "pending_deep_link"
+private const val HOME_PATH = "/"
 
 private val routeArgumentPattern = Regex("""\{.*?\}""")
 
 private fun locationHash(): String = js("window.location.hash")
-
-private fun clearHistoryState(): Unit =
-    js("window.history.replaceState(null, '', window.location.href)")
 
 private fun addAddressInputListener(onAddressInput: () -> Unit): JsAny = js(
     """(() => {
@@ -43,9 +46,11 @@ private fun removeAddressInputListener(listener: JsAny): Unit =
 @OptIn(ExperimentalBrowserHistoryApi::class)
 internal actual suspend fun NavController.bindBrowserNavigation() {
     savePendingRoute()
+    savePendingDeepLink()
     currentBackStackEntryFlow.first { entry -> !entry.destination.hasRoute(AppRoute.Login::class) }
     takePendingRoute()?.let { route -> restoreRoute(route) }
-    clearHistoryState()
+    takePendingDeepLink()?.let { route -> openDeepLink(route) }
+    replacePath(locationHref())
     coroutineScope {
         launch {
             bindToBrowserNavigation { entry -> entry.urlFragment() }
@@ -67,6 +72,20 @@ private fun takePendingRoute(): String? {
     val route = readSessionValue(PENDING_ROUTE_STORAGE_KEY)
     removeSessionValue(PENDING_ROUTE_STORAGE_KEY)
     return route.ifEmpty { null }
+}
+
+private fun savePendingDeepLink() {
+    val url = locationHref()
+    if (!isShareLinkPath(url)) return
+
+    if (deepLinkRoute(url) != null) saveSessionValue(PENDING_DEEP_LINK_STORAGE_KEY, url)
+    replacePath(HOME_PATH)
+}
+
+private fun takePendingDeepLink(): AppRoute? {
+    val url = readSessionValue(PENDING_DEEP_LINK_STORAGE_KEY)
+    removeSessionValue(PENDING_DEEP_LINK_STORAGE_KEY)
+    return deepLinkRoute(url)
 }
 
 private fun addressInputs(): Flow<Unit> = callbackFlow {

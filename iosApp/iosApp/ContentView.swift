@@ -37,6 +37,7 @@ final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
         description: String,
         imageUrl: String,
         linkUrl: String,
+        executionParams: [String: String],
         buttonTitle: String,
         onComplete: @escaping (KotlinBoolean) -> Void
     ) {
@@ -48,7 +49,12 @@ final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
             return
         }
 
-        let link = Link(webUrl: shareURL, mobileWebUrl: shareURL)
+        let link = Link(
+            webUrl: shareURL,
+            mobileWebUrl: shareURL,
+            androidExecutionParams: executionParams,
+            iosExecutionParams: executionParams
+        )
         let template = FeedTemplate(
             content: Content(
                 title: title,
@@ -70,6 +76,7 @@ final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
     func shareText(
         text: String,
         linkUrl: String,
+        executionParams: [String: String],
         buttonTitle: String,
         onComplete: @escaping (KotlinBoolean) -> Void
     ) {
@@ -81,7 +88,12 @@ final class KakaoShareBridgeImpl: NSObject, KakaoShareBridge {
             return
         }
 
-        let link = Link(webUrl: shareURL, mobileWebUrl: shareURL)
+        let link = Link(
+            webUrl: shareURL,
+            mobileWebUrl: shareURL,
+            androidExecutionParams: executionParams,
+            iosExecutionParams: executionParams
+        )
         let template = TextTemplate(
             text: text,
             link: link,

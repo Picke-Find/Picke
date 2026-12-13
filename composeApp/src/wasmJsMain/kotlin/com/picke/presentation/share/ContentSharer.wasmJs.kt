@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import com.picke.config.AppConfig
+import com.picke.presentation.util.encodeUriComponent
 import kotlinx.coroutines.await
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
@@ -33,11 +34,13 @@ private class WebContentSharer : ContentSharer {
 
     override suspend fun shareToKakao(content: KakaoShareContent): Boolean = try {
         val imageUrl = content.imageUrl
+        val executionParams = content.executionParams.toQueryString()
         if (imageUrl == null) {
             sendKakaoText(
                 appKey = AppConfig.KAKAO_JS_KEY,
                 text = content.text,
                 linkUrl = content.linkUrl,
+                executionParams = executionParams,
                 buttonTitle = content.buttonTitle
             )
         } else {
@@ -47,6 +50,7 @@ private class WebContentSharer : ContentSharer {
                 description = content.description,
                 imageUrl = imageUrl,
                 linkUrl = content.linkUrl,
+                executionParams = executionParams,
                 buttonTitle = content.buttonTitle
             )
         }
@@ -84,13 +88,19 @@ private fun sendKakaoFeed(
     description: String,
     imageUrl: String,
     linkUrl: String,
+    executionParams: String,
     buttonTitle: String
 ): Boolean = js(
     """(() => {
         const kakao = window.Kakao;
         if (!kakao || !appKey) return false;
         if (!kakao.isInitialized()) kakao.init(appKey);
-        const link = { mobileWebUrl: linkUrl, webUrl: linkUrl };
+        const link = {
+            mobileWebUrl: linkUrl,
+            webUrl: linkUrl,
+            androidExecutionParams: executionParams,
+            iosExecutionParams: executionParams
+        };
         kakao.Share.sendDefault({
             objectType: "feed",
             content: { title: title, description: description, imageUrl: imageUrl, link: link },
@@ -104,13 +114,19 @@ private fun sendKakaoText(
     appKey: String,
     text: String,
     linkUrl: String,
+    executionParams: String,
     buttonTitle: String
 ): Boolean = js(
     """(() => {
         const kakao = window.Kakao;
         if (!kakao || !appKey) return false;
         if (!kakao.isInitialized()) kakao.init(appKey);
-        const link = { mobileWebUrl: linkUrl, webUrl: linkUrl };
+        const link = {
+            mobileWebUrl: linkUrl,
+            webUrl: linkUrl,
+            androidExecutionParams: executionParams,
+            iosExecutionParams: executionParams
+        };
         kakao.Share.sendDefault({
             objectType: "text",
             text: text,
@@ -120,6 +136,9 @@ private fun sendKakaoText(
         return true;
     })()"""
 )
+
+private fun Map<String, String>.toQueryString(): String =
+    entries.joinToString(separator = "&") { (key, value) -> "$key=${encodeUriComponent(value)}" }
 
 private fun ImageBitmap.encodeToPng(): ByteArray? =
     Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes

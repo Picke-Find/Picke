@@ -55,6 +55,7 @@ private class IosContentSharer(
                 bridge.shareText(
                     text = content.text,
                     linkUrl = content.linkUrl,
+                    executionParams = content.executionParams,
                     buttonTitle = content.buttonTitle,
                     onComplete = { isShared -> continuation.resume(isShared) }
                 )
@@ -64,6 +65,7 @@ private class IosContentSharer(
                     description = content.description,
                     imageUrl = imageUrl,
                     linkUrl = content.linkUrl,
+                    executionParams = content.executionParams,
                     buttonTitle = content.buttonTitle,
                     onComplete = { isShared -> continuation.resume(isShared) }
                 )

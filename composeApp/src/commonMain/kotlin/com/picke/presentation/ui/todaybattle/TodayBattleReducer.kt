@@ -9,12 +9,7 @@ internal fun reduce(state: TodayBattleUiState, action: TodayBattleUiAction): Tod
     when (action) {
         is TodayBattleUiAction.SideEffectOnly -> state
 
-        TodayBattleUiAction.ShareClick -> {
-            state.copy(
-                isRequesting = state.isRequesting || state.isShareLinkFetchNeeded,
-                share = state.share.copy(isDialogVisible = true)
-            )
-        }
+        TodayBattleUiAction.ShareClick -> state.copy(share = state.share.copy(isDialogVisible = true))
 
         is TodayBattleUiAction.OptionSelect -> state.copy(selectedOptionId = action.optionId)
 
@@ -37,19 +32,15 @@ internal fun reduce(state: TodayBattleUiState, mutation: TodayBattleMutation): T
         TodayBattleMutation.RequestFailed -> state
 
         is TodayBattleMutation.TodayBattlesLoaded -> {
-            state.copy(isLoading = false, todayBattles = mutation.todayBattles)
-        }
-
-        TodayBattleMutation.TodayBattlesLoadFailed -> {
-            state.copy(isLoading = false, todayBattles = null)
-        }
-
-        is TodayBattleMutation.ShareLinkLoaded -> {
             val share = state.share.copy(
                 shareUrl = mutation.shareUrl,
                 kakaoShareContent = mutation.kakaoShareContent
             )
-            state.copy(share = share)
+            state.copy(isLoading = false, todayBattles = mutation.todayBattles, share = share)
+        }
+
+        TodayBattleMutation.TodayBattlesLoadFailed -> {
+            state.copy(isLoading = false, todayBattles = null)
         }
     }
     return if (mutation is TodayBattleMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced

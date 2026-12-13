@@ -95,7 +95,6 @@ import com.picke.domain.feature.perspective.usecase.TogglePerspectiveLikeUseCase
 import com.picke.domain.feature.perspective.usecase.UpdatePerspectiveUseCase
 import com.picke.domain.feature.scenario.usecase.FetchBattleScenarioUseCase
 import com.picke.domain.feature.scenario.usecase.ScenarioUseCases
-import com.picke.domain.feature.share.usecase.GetBattleShareLinkUseCase
 import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.domain.feature.share.usecase.GetSharedPhilosopherTypeUseCase
 import com.picke.domain.feature.todaybattle.usecase.FetchTodayBattlesUseCase
@@ -250,7 +249,6 @@ private val useCaseModule = module {
     factory { GetVoteStatsUseCase(get()) }
     factory { GetMyVoteHistoryUseCase(get()) }
     factory { SubmitVoteUseCase(get()) }
-    factory { GetBattleShareLinkUseCase(get()) }
     factory { GetPhilosopherTypeShareKeyUseCase(get()) }
     factory { GetSharedPhilosopherTypeUseCase(get()) }
     factory { SubmitBattleProposalUseCase(get()) }
@@ -487,8 +485,7 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             savedStateHandle = get(),
             getBattleDetailUseCase = get(),
-            submitVoteUseCase = get(),
-            getBattleShareLinkUseCase = get()
+            submitVoteUseCase = get()
         )
     }
     viewModel { (audioPlayer: AudioPlayer) ->
@@ -540,8 +537,7 @@ private val presentationModule = module {
             contentSharer = contentSharer,
             fetchTodayBattlesUseCase = get(),
             getBattleStatusUseCase = get(),
-            submitVoteUseCase = get(),
-            getBattleShareLinkUseCase = get()
+            submitVoteUseCase = get()
         )
     }
 }

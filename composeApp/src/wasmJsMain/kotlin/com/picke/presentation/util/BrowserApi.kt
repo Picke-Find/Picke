@@ -11,3 +11,7 @@ internal fun readSessionValue(key: String): String =
     js("window.sessionStorage.getItem(key) || ''")
 
 internal fun removeSessionValue(key: String): Unit = js("window.sessionStorage.removeItem(key)")
+
+internal fun locationHref(): String = js("window.location.href")
+
+internal fun replacePath(path: String): Unit = js("window.history.replaceState(null, '', path)")

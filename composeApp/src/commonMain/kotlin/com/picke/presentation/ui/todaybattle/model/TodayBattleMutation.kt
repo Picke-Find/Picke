@@ -8,12 +8,11 @@ internal sealed interface TodayBattleMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class TodayBattlesLoaded(val todayBattles: List<TodayBattleUiModel>) : TodayBattleMutation
+    data class TodayBattlesLoaded(
+        val todayBattles: List<TodayBattleUiModel>,
+        val shareUrl: String?,
+        val kakaoShareContent: KakaoShareContent?
+    ) : TodayBattleMutation
 
     data object TodayBattlesLoadFailed : TodayBattleMutation
-
-    data class ShareLinkLoaded(
-        val shareUrl: String,
-        val kakaoShareContent: KakaoShareContent?
-    ) : RequestFinished
 }

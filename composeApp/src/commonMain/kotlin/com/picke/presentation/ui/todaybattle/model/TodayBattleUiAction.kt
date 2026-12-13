@@ -11,7 +11,7 @@ sealed interface TodayBattleUiAction {
 
     data object BackClick : SideEffectOnly
 
-    data object ShareClick : TodayBattleUiAction
+    data object ShareClick : StateOnly
 
     data class OptionSelect(val optionId: Long) : StateOnly
 

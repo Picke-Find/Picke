@@ -10,8 +10,10 @@ import com.picke.config.AppConfig
 import com.picke.presentation.ui.login.model.Provider
 import com.picke.presentation.ui.login.model.SocialLoginResult
 import com.picke.presentation.util.encodeUriComponent
+import com.picke.presentation.util.locationHref
 import com.picke.presentation.util.readSessionValue
 import com.picke.presentation.util.removeSessionValue
+import com.picke.presentation.util.replacePath
 import com.picke.presentation.util.saveSessionValue
 
 private const val KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
@@ -33,8 +35,6 @@ private const val KAKAOTALK_OPEN_EXTERNAL_URL = "kakaotalk://web/openExternal?ur
 
 private fun userAgent(): String = js("window.navigator.userAgent")
 
-private fun locationHref(): String = js("window.location.href")
-
 private fun locationOrigin(): String = js("window.location.origin")
 
 private fun locationPathname(): String = js("window.location.pathname")
@@ -43,8 +43,6 @@ private fun queryParameter(name: String): String =
     js("new URLSearchParams(window.location.search).get(name) || ''")
 
 private fun navigateTo(url: String): Unit = js("window.location.assign(url)")
-
-private fun replacePath(path: String): Unit = js("window.history.replaceState(null, '', path)")
 
 private fun createRandomState(): String =
     js("Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')")

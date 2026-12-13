@@ -8,14 +8,13 @@ internal sealed interface VoteMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class BattleDetailLoaded(val battleDetail: BattleDetailUiModel) : VoteMutation
+    data class BattleDetailLoaded(
+        val battleDetail: BattleDetailUiModel,
+        val shareUrl: String,
+        val kakaoShareContent: KakaoShareContent
+    ) : VoteMutation
 
     data object BattleDetailLoadFailed : VoteMutation
-
-    data class ShareLinkLoaded(
-        val shareUrl: String,
-        val kakaoShareContent: KakaoShareContent?
-    ) : RequestFinished
 
     data object PointShortage : RequestFinished
 }

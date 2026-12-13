@@ -68,7 +68,12 @@ private class AndroidContentSharer(
     }
 
     override suspend fun shareToKakao(content: KakaoShareContent): Boolean {
-        val link = Link(webUrl = content.linkUrl, mobileWebUrl = content.linkUrl)
+        val link = Link(
+            webUrl = content.linkUrl,
+            mobileWebUrl = content.linkUrl,
+            androidExecutionParams = content.executionParams,
+            iosExecutionParams = content.executionParams
+        )
         val buttons = listOf(Button(title = content.buttonTitle, link = link))
         val imageUrl = content.imageUrl
         val template = if (imageUrl == null) {

@@ -1,4 +1,5 @@
 import java.io.StringReader
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -25,6 +26,9 @@ android {
 
         manifestPlaceholders["kakaoDebugAppKey"] =
             localProperties.getProperty("KAKAO_DEBUG_APPKEY", "")
+        manifestPlaceholders["webLinkHost"] =
+            URI(localProperties.getProperty("WEB_BASE_URL", "")).host.orEmpty()
+        manifestPlaceholders["appLinkHost"] = localProperties.getProperty("APP_LINK_HOST", "")
     }
 
     buildTypes {

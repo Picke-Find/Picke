@@ -3,7 +3,6 @@ package com.picke.presentation.ui.my.philosophertype
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.picke.config.AppConfig
 import com.picke.domain.feature.mypage.usecase.GetPhilosopherTypeUseCase
 import com.picke.domain.feature.share.usecase.GetPhilosopherTypeShareKeyUseCase
 import com.picke.presentation.share.ContentSharer
@@ -12,6 +11,7 @@ import com.picke.presentation.share.ShareChannel
 import com.picke.presentation.share.ShareResult
 import com.picke.presentation.share.ShareUiState
 import com.picke.presentation.share.createPhilosopherTypeKakaoShareContent
+import com.picke.presentation.share.philosopherTypeShareUrl
 import com.picke.presentation.share.share
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeLoadState
 import com.picke.presentation.ui.my.philosophertype.model.PhilosopherTypeMutation
@@ -28,8 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-private const val PHILOSOPHER_TYPE_SHARE_PATH = "recap/"
 
 class PhilosopherTypeViewModel(
     private val contentSharer: ContentSharer,
@@ -99,13 +97,13 @@ class PhilosopherTypeViewModel(
         viewModelScope.launch {
             getPhilosopherTypeShareKeyUseCase()
                 .onSuccess { shareKey ->
-                    val shareUrl =
-                        "${AppConfig.API_BASE_URL}$PHILOSOPHER_TYPE_SHARE_PATH${shareKey.shareKey}"
+                    val shareUrl = philosopherTypeShareUrl(shareKey.shareKey)
                     val kakaoShareContent = createPhilosopherTypeKakaoShareContent(
                         philosopherLabel = philosopher.philosopherLabel,
                         description = philosopher.description,
                         imageUrl = contentSharer.uploadKakaoImage(image),
-                        shareUrl = shareUrl
+                        shareUrl = shareUrl,
+                        shareKey = shareKey.shareKey
                     )
                     val mutation =
                         PhilosopherTypeMutation.ShareContentLoaded(shareUrl, kakaoShareContent)
