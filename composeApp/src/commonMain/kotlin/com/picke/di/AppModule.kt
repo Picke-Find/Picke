@@ -180,6 +180,8 @@ private val useCaseModule = module {
         )
     }
     factory { CheckRefreshToken(get()) }
+    factory { SaveNotificationPermissionAskedUseCase(get()) }
+    factory { CheckNotificationPermissionAskedUseCase(get()) }
     factory { SaveFcmTokenUseCase(get()) }
     factory { GetFcmTokenUseCase(get()) }
     factory { LoginUseCase(get()) }
@@ -270,10 +272,13 @@ private val presentationModule = module {
     single { PerspectiveChangeBus() }
     viewModel {
         AppViewModel(
+            isPushSupported = devicePlatform != null,
             registerDeviceUseCase = get(),
             getFcmTokenUseCase = get(),
             saveFcmTokenUseCase = get(),
-            checkRefreshToken = get()
+            checkRefreshToken = get(),
+            checkNotificationPermissionAskedUseCase = get(),
+            saveNotificationPermissionAskedUseCase = get()
         )
     }
     viewModel {
