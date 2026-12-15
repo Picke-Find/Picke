@@ -76,7 +76,6 @@ class PreferencesManager(
         settings.remove(KEY_USER_STATUS)
         settings.remove(KEY_USER_TAG)
         settings.remove(KEY_LOGIN_PROVIDER)
-        settings.remove(KEY_FCM_TOKEN)
         settings.remove(KEY_NOTIFICATION_PERMISSION_ASKED)
         settings.remove(KEY_LAST_ATTENDANCE_DATE)
         settings.remove(KEY_LAST_ATTENDANCE_SHEET_SHOWN_DATE)

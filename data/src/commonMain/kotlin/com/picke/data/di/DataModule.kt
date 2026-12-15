@@ -18,6 +18,7 @@ import com.picke.data.feature.classroom.datasource.ClassroomApi
 import com.picke.data.feature.classroom.repository.ClassroomRepositoryImpl
 import com.picke.data.feature.comment.datasource.CommentApi
 import com.picke.data.feature.comment.repository.CommentRepositoryImpl
+import com.picke.data.feature.device.datasource.DeviceApi
 import com.picke.data.feature.device.repository.DeviceRepositoryImpl
 import com.picke.data.feature.explore.datasource.ExploreApi
 import com.picke.data.feature.explore.repository.ExploreRepositoryImpl
@@ -87,6 +88,7 @@ fun dataModule(
     single { BattleProposalApi(get()) }
     single { AttendanceApi(get()) }
     single { TodayBattleApi(get()) }
+    single { DeviceApi(get()) }
 
     single<LocalPreferencesRepository> { LocalPreferencesRepositoryImpl(get()) }
     single<AuthRepository> {
@@ -97,7 +99,7 @@ fun dataModule(
             httpClient = get()
         )
     }
-    single<DeviceRepository> { DeviceRepositoryImpl() }
+    single<DeviceRepository> { DeviceRepositoryImpl(get()) }
     single<HomeRepository> { HomeRepositoryImpl(get()) }
     single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
     single<CommentRepository> { CommentRepositoryImpl(get()) }
