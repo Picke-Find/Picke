@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.picke.domain.feature.mypage.usecase.GetNotificationSettingsUseCase
 import com.picke.domain.feature.mypage.usecase.UpdateNotificationSettingsUseCase
+import com.picke.presentation.notification.NotificationPermissionChecker
 import com.picke.presentation.ui.my.setting.alarm.model.NotificationSetting
 import com.picke.presentation.ui.my.setting.alarm.model.SettingAlarmMutation
 import com.picke.presentation.ui.my.setting.alarm.model.SettingAlarmUiAction

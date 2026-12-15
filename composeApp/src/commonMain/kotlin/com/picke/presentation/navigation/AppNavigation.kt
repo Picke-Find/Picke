@@ -5,17 +5,24 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.AppViewModel
 import com.picke.presentation.deeplink.DeepLinkInbox
+import com.picke.presentation.model.AppUiAction
+import com.picke.presentation.model.AppUiEvent
+import com.picke.presentation.notification.rememberNotificationPermissionLauncher
 import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.classroom.classGraph
+import com.picke.presentation.ui.component.PickeNotificationPermissionBottomSheet
 import com.picke.presentation.ui.explore.exploreGraph
 import com.picke.presentation.ui.home.homeGraph
 import com.picke.presentation.ui.login.LoginScreen
@@ -26,13 +33,20 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    viewModel: AppViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     val navController = rememberNavController()
     val homeTabReselectEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
+    val notificationPermissionLauncher = rememberNotificationPermissionLauncher(onResult = {})
 
     val onNavigateToBattle: (Long) -> Unit = { battleId ->
         navController.navigate(AppRoute.BattleRouting(battleId))
@@ -54,6 +68,28 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                AppUiEvent.RequestNotificationPermission -> notificationPermissionLauncher.launch()
+            }
+        }
+    }
+
+    LaunchedEffect(navController) {
+        navController.bindBrowserNavigation()
+    }
+
+    LaunchedEffect(navController) {
+        DeepLinkInbox.route.filterNotNull().collectLatest { route ->
+            navController.currentBackStackEntryFlow.first { entry ->
+                !entry.destination.hasRoute(AppRoute.Login::class)
+            }
+            DeepLinkInbox.consume(route)
+            navController.openDeepLink(route)
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = AppRoute.Login,
@@ -63,7 +99,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             exitTransition = { fadeOut(animationSpec = tween(LOGIN_EXIT_FADE_MILLIS)) }
         ) {
             LoginScreen(
-                onNavigateToMain = {
+                onNavigateToMain = { isNewUser ->
+                    viewModel.onAction(AppUiAction.MainEnter(isNewUser))
                     navController.navigate(AppRoute.Home) {
                         popUpTo(AppRoute.Login) { inclusive = true }
                     }
@@ -75,7 +112,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             onNavigateToBattle = onNavigateToBattle,
             onNavigateToAlarm = onNavigateToAlarm,
             onTabClick = onTabClick,
-            tabReselectEvents = homeTabReselectEvents
+            tabReselectEvents = homeTabReselectEvents,
+            isAttendanceSheetDeferred = uiState.isNotificationPermissionSheetVisible
         )
 
         exploreGraph(
@@ -198,18 +236,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         sharedPhilosopherTypeGraph(navController = navController)
     }
 
-    LaunchedEffect(navController) {
-        navController.bindBrowserNavigation()
-    }
-
-    LaunchedEffect(navController) {
-        DeepLinkInbox.route.filterNotNull().collectLatest { route ->
-            navController.currentBackStackEntryFlow.first { entry ->
-                !entry.destination.hasRoute(AppRoute.Login::class)
-            }
-            DeepLinkInbox.consume(route)
-            navController.openDeepLink(route)
-        }
+    if (uiState.isNotificationPermissionSheetVisible) {
+        PickeNotificationPermissionBottomSheet(
+            onAgree = { viewModel.onAction(AppUiAction.NotificationPermissionAgreeClick) },
+            onDismiss = { viewModel.onAction(AppUiAction.NotificationPermissionSheetDismiss) }
+        )
     }
 }
 

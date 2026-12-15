@@ -74,6 +74,7 @@ import com.picke.domain.feature.comment.usecase.LoadCommentsUseCase
 import com.picke.domain.feature.comment.usecase.ReportCommentUseCase
 import com.picke.domain.feature.comment.usecase.ToggleCommentLikeUseCase
 import com.picke.domain.feature.comment.usecase.UpdateCommentUseCase
+import com.picke.domain.feature.device.usecase.RegisterDeviceUseCase
 import com.picke.domain.feature.explore.usecase.SearchBattlesUseCase
 import com.picke.domain.feature.home.usecase.FetchHomeDataUseCase
 import com.picke.domain.feature.home.usecase.HomeUseCases
@@ -101,7 +102,9 @@ import com.picke.domain.feature.todaybattle.usecase.FetchTodayBattlesUseCase
 import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
+import com.picke.presentation.AppViewModel
 import com.picke.presentation.audio.AudioPlayer
+import com.picke.presentation.notification.NotificationPermissionChecker
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
@@ -134,7 +137,6 @@ import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.NoticeEventDet
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
-import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmViewModel
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawViewModel
 import com.picke.presentation.ui.my.ticket.TicketViewModel
@@ -177,10 +179,15 @@ private val useCaseModule = module {
             clearAll = ClearAllPreferencesUseCase(get())
         )
     }
+    factory { CheckRefreshToken(get()) }
+    factory { SaveNotificationPermissionAskedUseCase(get()) }
+    factory { CheckNotificationPermissionAskedUseCase(get()) }
+    factory { SaveFcmTokenUseCase(get()) }
     factory { GetFcmTokenUseCase(get()) }
     factory { LoginUseCase(get()) }
     factory { RefreshAccessTokenUseCase(get()) }
     factory { LogoutUseCase(get(), get()) }
+    factory { RegisterDeviceUseCase(get()) }
     factory { WithdrawUseCase(get()) }
     factory { HomeUseCases(fetchHomeDataUseCase = FetchHomeDataUseCase(get())) }
     factory { LoadPerspectivesUseCase(get()) }
@@ -263,6 +270,17 @@ private val presentationModule = module {
     single { AlarmChangeBus() }
     single { ClassChangeBus() }
     single { PerspectiveChangeBus() }
+    viewModel {
+        AppViewModel(
+            isPushSupported = devicePlatform != null,
+            registerDeviceUseCase = get(),
+            getFcmTokenUseCase = get(),
+            saveFcmTokenUseCase = get(),
+            checkRefreshToken = get(),
+            checkNotificationPermissionAskedUseCase = get(),
+            saveNotificationPermissionAskedUseCase = get()
+        )
+    }
     viewModel {
         LoginViewModel(
             loginUseCase = get(),
@@ -547,7 +565,11 @@ fun appModules(): List<Module> {
         if (AppConfig.IS_DEBUG) { message -> logDebug(HTTP_LOG_TAG, message) } else null
 
     return listOf(
-        dataModule(baseUrl = AppConfig.API_BASE_URL, httpLogger = httpLogger),
+        dataModule(
+            baseUrl = AppConfig.API_BASE_URL,
+            httpLogger = httpLogger,
+            devicePlatform = devicePlatform
+        ),
         useCaseModule,
         presentationModule
     )

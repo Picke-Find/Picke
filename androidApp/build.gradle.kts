@@ -5,6 +5,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.google.services)
 }
 
 val localProperties = Properties().apply {
@@ -49,4 +50,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.activity.compose)
     implementation(libs.kakao.sdk.user)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 }

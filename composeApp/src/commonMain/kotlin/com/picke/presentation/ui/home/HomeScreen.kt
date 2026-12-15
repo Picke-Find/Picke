@@ -105,6 +105,7 @@ fun HomeScreen(
     onNavigateToAlarm: () -> Unit,
     modifier: Modifier = Modifier,
     tabReselectEvents: Flow<Unit> = emptyFlow(),
+    isAttendanceSheetDeferred: Boolean = false,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -127,6 +128,7 @@ fun HomeScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
         tabReselectEvents = tabReselectEvents,
+        isAttendanceSheetDeferred = isAttendanceSheetDeferred,
         modifier = modifier
     )
 }
@@ -136,6 +138,7 @@ private fun HomeContent(
     uiState: HomeUiState,
     onAction: (HomeUiAction) -> Unit,
     tabReselectEvents: Flow<Unit>,
+    isAttendanceSheetDeferred: Boolean,
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = PickeTheme.colors.backgroundBeige
@@ -205,7 +208,8 @@ private fun HomeContent(
         }
     }
 
-    uiState.attendance?.let { attendance ->
+    val attendance = uiState.attendance
+    if (attendance != null && !isAttendanceSheetDeferred) {
         AttendanceCheckBottomSheet(
             attendance = attendance,
             onDismiss = { onAction(HomeUiAction.AttendanceSheetDismiss) }
@@ -524,7 +528,8 @@ private fun HomeContentPreview() {
                 newBattles = DummyData.dummyNewBattles
             ),
             onAction = {},
-            tabReselectEvents = emptyFlow()
+            tabReselectEvents = emptyFlow(),
+            isAttendanceSheetDeferred = false
         )
     }
 }
@@ -543,7 +548,8 @@ private fun HomeContentPartlyEmptyPreview() {
                 newBattles = DummyData.dummyNewBattles
             ),
             onAction = {},
-            tabReselectEvents = emptyFlow()
+            tabReselectEvents = emptyFlow(),
+            isAttendanceSheetDeferred = false
         )
     }
 }
@@ -555,7 +561,8 @@ private fun HomeContentLoadFailedPreview() {
         HomeContent(
             uiState = HomeUiState(isLoading = false),
             onAction = {},
-            tabReselectEvents = emptyFlow()
+            tabReselectEvents = emptyFlow(),
+            isAttendanceSheetDeferred = false
         )
     }
 }

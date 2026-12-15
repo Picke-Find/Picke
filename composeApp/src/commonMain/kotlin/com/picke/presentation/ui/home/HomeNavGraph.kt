@@ -11,7 +11,8 @@ fun NavGraphBuilder.homeGraph(
     onNavigateToBattle: (Long) -> Unit,
     onNavigateToAlarm: () -> Unit,
     onTabClick: (BottomNavItem) -> Unit,
-    tabReselectEvents: Flow<Unit>
+    tabReselectEvents: Flow<Unit>,
+    isAttendanceSheetDeferred: Boolean
 ) {
     composable<AppRoute.Home> { backStackEntry ->
         TabScreen(
@@ -22,7 +23,8 @@ fun NavGraphBuilder.homeGraph(
                 onNavigateToBattle = onNavigateToBattle,
                 onNavigateToAlarm = onNavigateToAlarm,
                 modifier = contentModifier,
-                tabReselectEvents = tabReselectEvents
+                tabReselectEvents = tabReselectEvents,
+                isAttendanceSheetDeferred = isAttendanceSheetDeferred
             )
         }
     }
