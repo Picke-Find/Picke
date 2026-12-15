@@ -12,6 +12,10 @@ object DeepLinkInbox {
 
     fun receive(url: String) {
         val route = deepLinkRoute(url) ?: return
+        receive(route)
+    }
+
+    fun receive(route: AppRoute) {
         _route.value = route
     }
 

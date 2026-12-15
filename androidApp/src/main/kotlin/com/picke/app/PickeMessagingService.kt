@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.picke.presentation.notification.PushInbox
@@ -13,6 +14,7 @@ import com.picke.presentation.notification.PushInbox
 private const val CHANNEL_ID = "picke_default"
 private const val KEY_TITLE = "title"
 private const val KEY_BODY = "body"
+internal const val EXTRA_PUSH_DATA = "push_data"
 
 class PickeMessagingService : FirebaseMessagingService() {
 
@@ -29,12 +31,15 @@ class PickeMessagingService : FirebaseMessagingService() {
         val title = data[KEY_TITLE] ?: getString(R.string.push_default_title)
         val body = data[KEY_BODY].orEmpty()
 
-        showNotification(title, body)
+        showNotification(title, body, data)
     }
 
-    private fun showNotification(title: String, body: String) {
+    private fun showNotification(title: String, body: String, data: Map<String, String>) {
+        val pushData = Bundle()
+        data.forEach { (key, value) -> pushData.putString(key, value) }
         val intent = Intent(this, MainActivity::class.java)
             .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(EXTRA_PUSH_DATA, pushData)
         val requestCode = System.currentTimeMillis().toInt()
         val pendingIntent = PendingIntent.getActivity(
             this,
