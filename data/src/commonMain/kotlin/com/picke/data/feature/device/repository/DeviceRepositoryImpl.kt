@@ -3,15 +3,20 @@ package com.picke.data.feature.device.repository
 import com.picke.data.common.model.toUnitResult
 import com.picke.data.common.network.apiCall
 import com.picke.data.feature.device.datasource.DeviceApi
+import com.picke.data.feature.device.model.DeviceRegisterRequestDto
 import com.picke.domain.feature.device.repository.DeviceRepository
 
-private const val PUSH_NOT_MIGRATED = "푸시 알림을 옮길 때 구현"
-
 internal class DeviceRepositoryImpl(
-    private val deviceApi: DeviceApi
+    private val deviceApi: DeviceApi,
+    private val devicePlatform: String?
 ) : DeviceRepository {
 
-    override suspend fun registerDevice(fcmToken: String): Result<Unit> = TODO(PUSH_NOT_MIGRATED)
+    override suspend fun registerDevice(fcmToken: String): Result<Unit> = apiCall {
+        val platform = checkNotNull(devicePlatform) { "푸시 기기를 등록하지 않는 플랫폼입니다." }
+        val request = DeviceRegisterRequestDto(fcmToken = fcmToken, platform = platform)
+        deviceApi.registerDevice(request)
+            .toUnitResult("푸시 기기를 등록하지 못했습니다.")
+    }
 
     override suspend fun unregisterDevice(fcmToken: String): Result<Unit> = apiCall {
         deviceApi.unregisterDevice(fcmToken)

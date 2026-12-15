@@ -59,7 +59,8 @@ import org.koin.dsl.module
 
 fun dataModule(
     baseUrl: String,
-    httpLogger: ((String) -> Unit)?
+    httpLogger: ((String) -> Unit)?,
+    devicePlatform: String?
 ): Module = module {
     single<Settings> { Settings() }
     single { PreferencesManager(get()) }
@@ -99,7 +100,9 @@ fun dataModule(
             httpClient = get()
         )
     }
-    single<DeviceRepository> { DeviceRepositoryImpl(get()) }
+    single<DeviceRepository> {
+        DeviceRepositoryImpl(deviceApi = get(), devicePlatform = devicePlatform)
+    }
     single<HomeRepository> { HomeRepositoryImpl(get()) }
     single<PerspectiveRepository> { PerspectiveRepositoryImpl(get()) }
     single<CommentRepository> { CommentRepositoryImpl(get()) }

@@ -12,7 +12,9 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.picke.presentation.AppViewModel
 import com.picke.presentation.deeplink.DeepLinkInbox
+import com.picke.presentation.model.AppUiAction
 import com.picke.presentation.ui.alarm.alarmGraph
 import com.picke.presentation.ui.battleentry.battleGraph
 import com.picke.presentation.ui.classroom.classGraph
@@ -26,11 +28,15 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val LOGIN_EXIT_FADE_MILLIS = 100
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    viewModel: AppViewModel = koinViewModel()
+) {
     val navController = rememberNavController()
     val homeTabReselectEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
 
@@ -64,6 +70,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) {
             LoginScreen(
                 onNavigateToMain = {
+                    viewModel.onAction(AppUiAction.MainEnter)
                     navController.navigate(AppRoute.Home) {
                         popUpTo(AppRoute.Login) { inclusive = true }
                     }
