@@ -76,6 +76,20 @@ fun AppNavigation(
         }
     }
 
+    LaunchedEffect(navController) {
+        navController.bindBrowserNavigation()
+    }
+
+    LaunchedEffect(navController) {
+        DeepLinkInbox.route.filterNotNull().collectLatest { route ->
+            navController.currentBackStackEntryFlow.first { entry ->
+                !entry.destination.hasRoute(AppRoute.Login::class)
+            }
+            DeepLinkInbox.consume(route)
+            navController.openDeepLink(route)
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = AppRoute.Login,
@@ -220,20 +234,6 @@ fun AppNavigation(
         battleGraph(navController = navController)
 
         sharedPhilosopherTypeGraph(navController = navController)
-    }
-
-    LaunchedEffect(navController) {
-        navController.bindBrowserNavigation()
-    }
-
-    LaunchedEffect(navController) {
-        DeepLinkInbox.route.filterNotNull().collectLatest { route ->
-            navController.currentBackStackEntryFlow.first { entry ->
-                !entry.destination.hasRoute(AppRoute.Login::class)
-            }
-            DeepLinkInbox.consume(route)
-            navController.openDeepLink(route)
-        }
     }
 
     if (uiState.isNotificationPermissionSheetVisible) {
