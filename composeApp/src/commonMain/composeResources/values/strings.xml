@@ -283,6 +283,11 @@
     <string name="notification_permission_sheet_guide">설정 &gt; 앱 &gt; 픽케에서\n알림설정 변경이 가능합니다.</string>
     <string name="notification_permission_sheet_agree">동의</string>
 
+    <!-- 푸시 알림 -->
+    <string name="push_default_title">픽케</string>
+    <string name="push_channel_name">픽케 알림</string>
+    <string name="push_channel_description">픽케 배틀, 관점, 공지 알림</string>
+
     <!-- 이용권 -->
     <string name="ticket_title">클래스 이용권</string>
     <string name="ticket_in_use">사용 중인 이용권</string>

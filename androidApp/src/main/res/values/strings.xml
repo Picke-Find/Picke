@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="push_default_title">픽케</string>
-    <string name="push_channel_name">픽케 알림</string>
-    <string name="push_channel_description">픽케 배틀, 관점, 공지 알림</string>
-</resources>
