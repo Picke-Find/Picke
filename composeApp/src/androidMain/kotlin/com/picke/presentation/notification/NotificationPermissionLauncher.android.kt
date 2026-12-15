@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.setting.alarm
+package com.picke.presentation.notification
 
 import android.Manifest
 import android.content.Context

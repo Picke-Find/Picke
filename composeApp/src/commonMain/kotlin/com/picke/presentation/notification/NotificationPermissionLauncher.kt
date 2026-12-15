@@ -1,4 +1,4 @@
-package com.picke.presentation.ui.my.setting.alarm
+package com.picke.presentation.notification
 
 import androidx.compose.runtime.Composable
 

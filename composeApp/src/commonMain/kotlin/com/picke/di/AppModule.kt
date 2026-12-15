@@ -102,6 +102,7 @@ import com.picke.domain.feature.vote.usecase.GetMyVoteHistoryUseCase
 import com.picke.domain.feature.vote.usecase.GetVoteStatsUseCase
 import com.picke.domain.feature.vote.usecase.SubmitVoteUseCase
 import com.picke.presentation.audio.AudioPlayer
+import com.picke.presentation.notification.NotificationPermissionChecker
 import com.picke.presentation.share.ContentSharer
 import com.picke.presentation.ui.alarm.AlarmChangeBus
 import com.picke.presentation.ui.alarm.AlarmViewModel
@@ -134,7 +135,6 @@ import com.picke.presentation.ui.my.noticeevent.noticeeventdetail.NoticeEventDet
 import com.picke.presentation.ui.my.philosophertype.PhilosopherTypeViewModel
 import com.picke.presentation.ui.my.point.PointViewModel
 import com.picke.presentation.ui.my.setting.SettingViewModel
-import com.picke.presentation.ui.my.setting.alarm.NotificationPermissionChecker
 import com.picke.presentation.ui.my.setting.alarm.SettingAlarmViewModel
 import com.picke.presentation.ui.my.setting.withdraw.WithdrawViewModel
 import com.picke.presentation.ui.my.ticket.TicketViewModel
